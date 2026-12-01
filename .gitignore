@@ -2,3 +2,5 @@
 .yomiyasu/
 evals/results/
 __pycache__/
+node_modules/
+packages/*/dist/

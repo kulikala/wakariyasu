@@ -1,0 +1,228 @@
+import { computePosition } from './position.js'
+
+const STYLE_ID = 'wakariyasu-copy-selection-style'
+
+const COPY_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"></rect><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"></path></svg>'
+
+const CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"></path></svg>'
+
+const STYLE = `
+.wakariyasu-copy-selection {
+  position: fixed;
+  z-index: 50;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  padding: 4px;
+  border: 1px solid var(--copy-selection-border, color-mix(in oklab, CanvasText 20%, transparent));
+  border-radius: 6px;
+  background: var(--copy-selection-bg, Canvas);
+  color: var(--copy-selection-fg, CanvasText);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12), 0 2px 8px rgb(0 0 0 / 0.08);
+  font: inherit;
+  line-height: 0;
+  cursor: pointer;
+}
+.wakariyasu-copy-selection[hidden] {
+  display: none;
+}
+.wakariyasu-copy-selection:focus-visible {
+  outline: 2px solid var(--copy-selection-fg, CanvasText);
+  outline-offset: 2px;
+}
+.wakariyasu-copy-selection-notice {
+  position: fixed;
+  z-index: 50;
+  box-sizing: border-box;
+  max-width: min(20rem, calc(100vw - 16px));
+  margin: 0;
+  padding: 3px 8px;
+  border: 1px solid var(--copy-selection-border, color-mix(in oklab, CanvasText 20%, transparent));
+  border-radius: 6px;
+  background: var(--copy-selection-bg, Canvas);
+  color: var(--copy-selection-error, #b3372b);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.12);
+  font-size: 12px;
+  line-height: 1.4;
+}
+.wakariyasu-copy-selection-notice[hidden] {
+  display: none;
+}
+`
+
+function ensureStyle() {
+  if (document.getElementById(STYLE_ID)) return
+  const style = document.createElement('style')
+  style.id = STYLE_ID
+  style.textContent = STYLE
+  document.head.append(style)
+}
+
+async function copyText(value) {
+  try {
+    await navigator.clipboard.writeText(value)
+    return true
+  } catch {}
+  const area = document.createElement('textarea')
+  area.value = value
+  area.style.cssText = 'position:fixed;opacity:0'
+  document.body.append(area)
+  area.select()
+  let ok = false
+  try {
+    ok = document.execCommand('copy')
+  } catch {}
+  area.remove()
+  return ok
+}
+
+export function installCopySelection(options = {}) {
+  const root = options.root || document.body
+  const words = {
+    copy: options.copy ?? 'Copy',
+    copied: options.copied ?? 'Copied',
+    failed: options.failed ?? 'Copy failed',
+  }
+
+  ensureStyle()
+
+  const button = document.createElement('button')
+  button.type = 'button'
+  button.className = 'wakariyasu-copy-selection'
+  if (options.className) {
+    for (const name of options.className.split(/\s+/)) {
+      if (name) button.classList.add(name)
+    }
+  }
+  button.hidden = true
+  button.innerHTML = COPY_ICON
+  button.setAttribute('aria-label', words.copy)
+  button.title = words.copy
+
+  const notice = document.createElement('p')
+  notice.className = 'wakariyasu-copy-selection-notice'
+  notice.setAttribute('role', 'status')
+  notice.textContent = words.failed
+  notice.hidden = true
+
+  document.body.append(button, notice)
+
+  let text = ''
+  let copied = false
+  let failed = false
+  let x = 0
+  let y = 0
+  let timer = 0
+  let resetTimer = 0
+  let disposed = false
+
+  function place() {
+    if (disposed) return
+    const selection = typeof window.getSelection === 'function' ? window.getSelection() : null
+    const selected = selection && !selection.isCollapsed ? selection.toString() : ''
+    const anchorNode = selection ? selection.anchorNode : null
+    const anchor = anchorNode
+      ? anchorNode.nodeType === 1
+        ? anchorNode
+        : anchorNode.parentElement
+      : null
+    const blocked = !selected.trim() ||
+      !anchor ||
+      !root.contains(anchor) ||
+      anchor.closest('input, textarea') ||
+      (document.activeElement && document.activeElement.matches('input, textarea')) ||
+      !selection.rangeCount
+
+    if (blocked) {
+      notice.hidden = true
+      failed = false
+      if (!copied) button.hidden = true
+      return
+    }
+
+    const range = selection.getRangeAt(selection.rangeCount - 1)
+    const rects = range.getClientRects()
+    const box = rects[rects.length - 1] || range.getBoundingClientRect()
+    const position = computePosition(box, window.innerWidth)
+
+    if (selected !== text) {
+      failed = false
+      // A new selection starts with the copy icon, as the copied mark belongs to the text that was copied
+      if (copied) {
+        copied = false
+        clearTimeout(resetTimer)
+      }
+    }
+    text = selected
+    x = position.x
+    y = position.y
+
+    button.hidden = false
+    button.style.left = `${x}px`
+    button.style.top = `${y}px`
+    button.innerHTML = copied ? CHECK_ICON : COPY_ICON
+    const label = copied ? words.copied : words.copy
+    button.setAttribute('aria-label', label)
+    button.title = label
+
+    notice.hidden = !failed
+    if (failed) {
+      notice.style.left = `${x}px`
+      notice.style.top = `${y + 32}px`
+    }
+  }
+
+  function schedule() {
+    clearTimeout(timer)
+    timer = setTimeout(place, 120)
+  }
+
+  async function copySelection() {
+    failed = false
+    notice.hidden = true
+    const ok = await copyText(text)
+    if (disposed) return
+    if (!ok) {
+      failed = true
+      notice.hidden = false
+      notice.style.left = `${x}px`
+      notice.style.top = `${y + 32}px`
+      return
+    }
+    copied = true
+    failed = false
+    notice.hidden = true
+    button.innerHTML = CHECK_ICON
+    button.setAttribute('aria-label', words.copied)
+    button.title = words.copied
+    clearTimeout(resetTimer)
+    resetTimer = setTimeout(() => {
+      copied = false
+      place()
+    }, 1200)
+  }
+
+  function onMouseDown(event) {
+    event.preventDefault()
+  }
+
+  button.addEventListener('mousedown', onMouseDown)
+  button.addEventListener('click', copySelection)
+  document.addEventListener('selectionchange', schedule)
+  document.addEventListener('scroll', schedule, true)
+
+  return function uninstall() {
+    disposed = true
+    clearTimeout(timer)
+    clearTimeout(resetTimer)
+    document.removeEventListener('selectionchange', schedule)
+    document.removeEventListener('scroll', schedule, true)
+    button.removeEventListener('mousedown', onMouseDown)
+    button.removeEventListener('click', copySelection)
+    button.remove()
+    notice.remove()
+  }
+}
+
+export default installCopySelection

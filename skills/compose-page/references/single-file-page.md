@@ -40,6 +40,12 @@ Vue is loaded from jsDelivr's `+esm` build of the bundler file, which includes t
       }
       body { @apply bg-{{background role}} text-{{text role}}; }
     }
+    @layer components {
+      .read { border-radius: 0.375rem; transition: background-color 0.15s; }
+      @media (hover: hover) {
+        .read:hover { background-color: color-mix(in oklab, var(--color-{{text role}}) 6%, transparent); }
+      }
+    }
   </style>
 </head>
 <body>
@@ -105,6 +111,8 @@ Vue is loaded from jsDelivr's `+esm` build of the bundler file, which includes t
 - Set `lang` to the language the page is written in. Browsers choose the default font from it, so a page with the wrong `lang` can show text in a typeface meant for another language.
 - The page specifies no font and uses the browser's default.
 - Keep the copy button, the `copyText` function and the selection code in `setup`. Replace `{{copy word}}` and `{{copied word}}` with the words for copy and copied in the page's language, and `{{border role}}`, `{{background role}}` and `{{text role}}` with the names of the page's color roles, as in the `body` rule. Its icons, position and timing may be adjusted to the page; its behavior stays: it appears next to selected text outside input fields and copies that text.
+- Put the class `read` on each unit that readers read as one: paragraphs, list items, table rows and cards. The tint is mixed from the text color, so it follows the light and dark appearance without a value of its own. A unit whose text starts at its edge, such as a paragraph, can take `-mx-1.5 px-1.5`, so the tint reaches a little beyond the text.
+- When the page carries data beyond a few KB (records, texts, file contents), embed it packed with utfpack (https://www.npmjs.com/package/utfpack) rather than as a JSON or string literal. The page becomes about half as large or smaller, and the data stays one string that is safe inside a script. Pack the data with utfpack's packer (Node.js 22 or later, or its Python packer), load its decoder from jsDelivr in the version of the packer, and read the files from the result. For a page that must open without a network connection, embed the decoder too. The utfpack README gives the commands and options. Data of a few hundred bytes stays as a literal, because the decoder would cost more than the packing saves.
 - Decide the color roles and their values from what the page shows and what its cues must tell apart. The roles include one for the page background and one for the body text. A role's name becomes part of Tailwind class names, so use a name that is valid there. Define each role once in `@theme` with its light value, and redefine it with its dark value under `prefers-color-scheme: dark`. Utilities built from a token (`bg-{{role}}`, `text-{{role}}`) then follow the device's setting without a `dark:` variant on every element. Give `body` its background and text color from the tokens.
 
 ## Writing Lucide icons in the template

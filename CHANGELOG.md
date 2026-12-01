@@ -9,9 +9,10 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Changed
 
-- The SessionStart hook loads the list of phrases to avoid for each language that has one, as it did before the language packs, so the list stays in the conversation after `/compact`. The list of phrases to check in context is still read when needed.
+- When the user writes in a language that has phrase lists (Japanese), a hook adds that language's list of phrases to avoid to the conversation, once per session and again after `/compact`. Sessions in other languages do not load it. The list of phrases to check in context is still read when needed.
 - Japanese list of phrases to avoid: adds 早送り (for git's fast-forward), 誤り (meaning a mistake) and 変わり (meaning a change), and moves 決まり (meaning a rule) and 道具 (meaning a tool) from the list of phrases to check in context.
-- Before asking the user to approve a final action such as publishing or sending, the agent lists the steps between the current state and that action, does its own, and asks about a step that needs the user (such as the content of a draft) instead of the final yes or no.
+- Before asking the user to approve a final action such as publishing or sending, the agent works out the steps that lie before it, does its own, and asks about a step that needs the user instead of the final action.
+- A skill that refines prose is used for the languages it works on even when its description does not name a language: the agent reads the start of the skill's body. Before, a skill that named its language only in its body (such as one calibrated for English) was never used.
 
 ## [1.1.0] - 2026-12-01
 

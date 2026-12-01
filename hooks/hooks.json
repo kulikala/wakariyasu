@@ -22,11 +22,21 @@
           },
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/load-rules.sh\" terms"
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/load-rules.sh\" index"
           },
           {
             "type": "command",
-            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/load-rules.sh\" index"
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/load-rules.sh\" terms-reset"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "sh \"${CLAUDE_PLUGIN_ROOT}/hooks/load-rules.sh\" terms"
           }
         ]
       }

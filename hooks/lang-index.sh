@@ -4,7 +4,7 @@
 set -eu
 W="$1"; T="$2"; S="$3"
 printf '# wakariyasu: file locations and language packs\n\n'
-printf 'The text above holds the rules (writing-to-user.md, writing-documents.md, polishing.md), asking.md and, for each language that has phrase lists, the list of phrases to avoid (terms.tsv). Do not read them again.\n\n'
+printf 'The text above holds the rules (writing-to-user.md, writing-documents.md, polishing.md), asking.md. Do not read them again. When the user writes in a language that has phrase lists, a hook adds the list of phrases to avoid of that language (terms.tsv) to the conversation.\n\n'
 printf '## Language packs\n\n'
 printf 'Choose the pack for each thing you are about to write by the language of that thing, not by the language of the conversation. A user who writes in one language and asks for a document in another gets the reply in the user'"'"'s language and the document in the requested one, so one turn can need two packs. Read only the file for that kind of text in that language'"'"'s pack, unless its text is already in the conversation:\n\n'
 printf -- '- reply.md: a reply to the user\n'

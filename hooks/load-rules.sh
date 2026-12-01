@@ -5,9 +5,10 @@
 # so hooks/hooks.json runs this script once per part, and each part stays well under the limit (dev/test checks).
 # Claude Code plugins do not load rule files, so the hook passes them through its output.
 # Language pack files are not loaded here: the agent reads only the pack file it needs.
-# The lists of phrases to avoid are loaded, one per language that has them: they apply from the first sentence the
-# agent writes in that language, and a list the agent was only told to read is gone after /compact.
-# Usage: load-rules.sh writing-to-user | writing-documents | polishing | asking | terms | index
+# The list of phrases to avoid for a language is printed by the UserPromptSubmit hook ("terms") when the user first
+# writes in that language, so that sessions in other languages do not carry it; "terms-reset" at SessionStart lets it
+# be printed again after /compact or /clear. A list the agent is only told to read is easy to skip and is gone after /compact.
+# Usage: load-rules.sh writing-to-user | writing-documents | polishing | asking | index | terms-reset | terms
 set -eu
 
 W="${CLAUDE_PLUGIN_ROOT}/skills/writing-rules"
@@ -20,13 +21,32 @@ case "${1:-}" in
         printf '<!-- asking.md -->\n\n'
         cat "$W/references/asking.md"
         ;;
+    terms-reset)
+        # SessionStart: the conversation no longer holds the lists, so forget which were given in this session.
+        sid="$(tr -d '\n' | sed -n 's/.*"session_id" *: *"\([A-Za-z0-9_-]*\)".*/\1/p')"
+        [ -n "$sid" ] && rm -f "${TMPDIR:-/tmp}/wakariyasu-terms/$sid"
+        exit 0
+        ;;
     terms)
+        # UserPromptSubmit: when the user's message is in a language with phrase lists (the "#detect:" line of its
+        # terms.tsv matches), print that language's list of phrases to avoid, once per session.
+        input="$(tr -d '\n')"
+        sid="$(printf '%s' "$input" | sed -n 's/.*"session_id" *: *"\([A-Za-z0-9_-]*\)".*/\1/p')"
+        [ -n "$sid" ] || exit 0
+        prompt="$(printf '%s' "$input" | sed -n 's/.*"prompt" *: *"\(.*\)$/\1/p')"
+        state="${TMPDIR:-/tmp}/wakariyasu-terms/$sid"
         T="${CLAUDE_PLUGIN_ROOT}/skills/check-terms"
         for d in "$T"/lang/*/; do
             [ -e "${d}terms.tsv" ] || continue
             code="$(basename "$d")"
+            detect="$(sed -n 's/^#detect: //p' "${d}terms.tsv")"
+            [ -n "$detect" ] || continue
+            grep -qx "$code" "$state" 2>/dev/null && continue
+            printf '%s\n' "$prompt" | LC_ALL=en_US.UTF-8 grep -Eq "$detect" 2>/dev/null ||
+                printf '%s\n' "$prompt" | LC_ALL=C.UTF-8 grep -Eq "$detect" || continue
+            mkdir -p "$(dirname "$state")" && printf '%s\n' "$code" >>"$state"
             printf '<!-- phrase lists: %s -->\n\n' "$code"
-            printf 'Apply this list when you write in language %s; ignore it otherwise. The list of phrases to check in context is %sterms-caution.tsv.\n\n' "$code" "$d"
+            printf 'The user writes in language %s. Apply this list to everything you write in that language in this session. The list of phrases to check in context is %sterms-caution.tsv.\n\n' "$code" "$d"
             sh "$T/scripts/terms-table" "$code" avoid
             printf '\n'
         done
@@ -35,7 +55,7 @@ case "${1:-}" in
         sh "${CLAUDE_PLUGIN_ROOT}/hooks/lang-index.sh" "$W" "${CLAUDE_PLUGIN_ROOT}/skills/check-terms" "${CLAUDE_PLUGIN_ROOT}/skills/session-status"
         ;;
     *)
-        echo "usage: load-rules.sh writing-to-user | writing-documents | polishing | asking | terms | index" >&2
+        echo "usage: load-rules.sh writing-to-user | writing-documents | polishing | asking | index | terms-reset | terms" >&2
         exit 2
         ;;
 esac

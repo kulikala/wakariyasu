@@ -1,0 +1,25 @@
+import { createApp } from 'vue'
+import css from './style.css?inline'
+import App from './App.vue'
+import installCopySelection from '@wakariyasu/copy-selection'
+
+const style = document.createElement('style')
+style.textContent = css
+document.head.append(style)
+
+const page = globalThis.wakariyasuPage || {}
+const dataEl = document.getElementById('data')
+const data = dataEl ? JSON.parse(dataEl.textContent) : { title: '', tasks: [], decisions: [] }
+const labels = { ...(page.labels || {}), ...(data.labels || {}) }
+const lang = page.lang || data.lang || 'en'
+
+const app = createApp(App, { data, L: labels })
+app.mount('#app')
+
+const appEl = document.getElementById('app')
+installCopySelection({
+  root: appEl || document.body,
+  copy: labels.copySelection,
+  copied: labels.copied,
+  failed: labels.copySelectionFailed
+})

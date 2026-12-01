@@ -41,29 +41,33 @@ def rejects(name, change):
 page = build.make_html(report, template)
 check('full page keeps the document skeleton', page.startswith('<!DOCTYPE html>') and page.rstrip().endswith('</html>'))
 check('title is filled in', '<title>Docs site migration</title>' in page)
-check('data is filled in once', '/*__DATA__*/' not in page and page.count('"Docs site migration"') == 1)
+check('data is filled in once', page.count('"Docs site migration"') == 1 and page.count('id="data"') == 1)
+check('the page loads the package of the pinned version', f'src="https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@{build.PACKAGE_VERSION}/+esm"' in page)
 
 artifact = build.make_html(report, template, artifact=True)
 check('artifact starts with the title', artifact.startswith('<title>Docs site migration</title>'))
 check('artifact has no skeleton, charset or viewport', not re.search(r'(?i)<!doctype|<html[\s>]|<head[\s>]|</head>|<body[\s>]|</body>|</html>|charset|name="viewport"', artifact))
-check('artifact keeps the viewport-fit meta right after the title', artifact.startswith('<title>Docs site migration</title>\n  <meta name="claude:viewport-fit-sides" content="cover">'))
+check('artifact keeps the viewport-fit meta right after the title', artifact.startswith('<title>Docs site migration</title>\n<meta name="claude:viewport-fit-sides" content="cover">'))
 check('plain page has charset, viewport, html lang and body', all(t in page for t in ('<html lang="en">', '<meta charset="UTF-8">', 'name="viewport"', '<head>', '<body>')) and 'claude:viewport-fit-sides' not in page)
 def in_order(text, tokens):
     positions = [text.find(t) for t in tokens]
     return -1 not in positions and positions == sorted(positions)
-parts = ['<title>', '@tailwindcss/browser', 'type="text/tailwindcss"', 'prefers-color-scheme', '<div id="app"', '<script type="module">']
-check('artifact has no import map and imports by full URL', 'importmap' not in artifact and "from 'https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-bundler.js/+esm'" in artifact and "from 'vue'" not in artifact)
-check('plain page has an import map in the head', page.index('<head>') < page.index('type="importmap"') < page.index('</head>') and "from 'vue'" in page and '"@lucide/vue"' in page)
+parts = ['<title>', 'globalThis.wakariyasuPage', 'id="data"', '@wakariyasu/session-status@', '<div id="app"']
+check('neither page has an import map', 'importmap' not in artifact and 'importmap' not in page)
 check('artifact parts are in order', in_order(artifact, parts))
-check('plain page parts are in order', in_order(page, ['<!DOCTYPE html>', '<head>', '<title>', 'type="importmap"', *parts[1:], '</body>', '</html>']))
-check('the app element carries lang', '<div id="app" v-cloak lang="en">' in artifact)
+check('plain page parts are in order', in_order(page, ['<!DOCTYPE html>', '<head>', *parts[:-1], '</head>', '<body>', parts[-1], '</body>', '</html>']))
+check('the app element carries lang', '<div id="app" lang="en"></div>' in artifact)
+dev = build.make_html(report, template, dev_package='http://127.0.0.1:8000/packages/')
+check('a page for a local build loads it through an import map', 'src="http://127.0.0.1:8000/packages/session-status/dist/index.js"' in dev and '"@wakariyasu/copy-selection": "http://127.0.0.1:8000/packages/copy-selection/dist/index.js"' in dev and 'cdn.jsdelivr.net/npm/@wakariyasu' not in dev)
+version = json.loads((ROOT / 'packages' / 'session-status' / 'package.json').read_text(encoding='utf-8'))['version']
+check('build.py names the version of packages/session-status', build.PACKAGE_VERSION == version)
 
 tricky = json.loads(json.dumps(report))
 tricky['title'] = 'A & B <c>'
 tricky['goal'] = '</script><script>alert(1)</script>'
 page = build.make_html(tricky, template)
 check('title is escaped', '<title>A &amp; B &lt;c&gt;</title>' in page)
-check('data cannot close the script element', '</script><script>alert' not in page and page.count('</script>') == template.count('</script>') + 1)
+check('data cannot close the script element', '</script><script>alert' not in page and page.count('</script>') == template.count('</script>') + 2)
 
 rejects('an unknown state', lambda r: r['tasks'][0].update(state='doing'))
 rejects('an unknown key', lambda r: r.update(summary='x'))
@@ -85,8 +89,8 @@ labels_module.check(ja, complete=True)
 japanese = {**json.loads(json.dumps(report)), 'lang': 'ja'}
 page_ja = build.make_html(japanese, template, labels_module.resolve('ja', None, 'build.py'))
 check('the ja page carries the ja words', json.dumps(ja['decisions'], ensure_ascii=False)[1:-1] in page_ja)
-check('the English words are put into the template once', page_ja.count('"stateWaitingProcess":"Waiting on a process"') + page_ja.count('"stateWaitingProcess": "Waiting on a process"') == 1)
-check('the English page carries no extra labels', '"labels":{' not in page)
+check('the ja page carries no English words', '"stateWaitingProcess":"Waiting on a process"' not in page_ja)
+check('the English page carries every English word', all(json.dumps(v, ensure_ascii=False) in build.make_html(report, template) for v in labels.values()))
 
 
 def stops(name, call, message):

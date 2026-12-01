@@ -12,11 +12,15 @@ import labels as labels_module  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 STATES = ('done', 'in_progress', 'waiting_process', 'waiting_decision', 'not_started', 'problem', 'cancelled')
-# The libraries the page imports: module specifier -> URL. A plain HTML file reaches them through an import map, and an
-# artifact through the full URL in each import statement, so both forms come from this one table.
-LIBRARIES = {
-    'vue': 'https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-bundler.js/+esm',
-    '@lucide/vue': 'https://cdn.jsdelivr.net/npm/@lucide/vue/+esm',
+# The package that renders the page, loaded from jsDelivr. The version is kept equal to packages/session-status/package.json
+# (dev/test checks it), so the page loads the code that matches this build.py.
+PACKAGE = '@wakariyasu/session-status'
+PACKAGE_VERSION = '0.1.0'
+CDN = 'https://cdn.jsdelivr.net/npm/'
+# Libraries the package imports, for a page that loads the package from a local build (--dev-package) through an import map.
+DEV_LIBRARIES = {
+    'vue': CDN + 'vue@3/+esm',
+    'lucide/dist/esm/icons/': CDN + 'lucide@1/dist/esm/icons/',
 }
 TEXT_FIELDS = ('goal', 'instruction', 'status')
 TOP_KEYS = {'title', 'lang', 'asOf', *TEXT_FIELDS, 'tasks', 'decisions'}
@@ -120,51 +124,55 @@ def validate(report):
     return report
 
 
-def make_html(report, template, labels=None, artifact=False):
-    """Build the page. labels is the complete set of words for the report's language (default: English)."""
-    english = labels_module.english()
-    labels = labels or english
+def safe_json(value):
+    """JSON that cannot close the script element it sits in or start markup inside it."""
+    return json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
+
+
+def make_html(report, template, labels=None, artifact=False, dev_package=None):
+    """Build the page. labels is the complete set of words for the report's language (default: English).
+
+    dev_package is a URL prefix that serves the repository's packages/ folder; the page then loads the local builds of
+    the package and of @wakariyasu/copy-selection instead of the published version.
+    """
+    labels = labels or labels_module.english()
     validate(report)
-    if labels != english:
-        report = {**report, 'labels': labels}
-    payload = json.dumps(report, ensure_ascii=False, separators=(',', ':'))
-    # Keep the JSON from closing the script element or starting markup inside it.
-    payload = payload.replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
-    if template.count('/*__DATA__*/null') != 1:
-        raise ReportError('the template must contain /*__DATA__*/null exactly once')
-    for marker in ('<!--__BODY__-->', '<!--__IMPORTMAP__-->', '__LANG__'):
+    for marker in ('<!--__BODY__-->', '<!--__IMPORTMAP__-->', '<!--__PACKED__-->', '__LANG__', '__TITLE__', '__VERSION__'):
         if template.count(marker) != 1:
             raise ReportError(f'the template must contain {marker} exactly once')
-    before, after = assemble(template, report.get('lang') or 'en', artifact).split('/*__DATA__*/null')
-    after, replaced = re.subn(r'/\*__LABELS__\*/\{\}/\*__LABELS_END__\*/', lambda _: json.dumps(english, ensure_ascii=False).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e'), after, count=1)
-    if replaced != 1:
-        raise ReportError('the template must contain /*__LABELS__*/{}/*__LABELS_END__*/ once')
-    title = html.escape(report['title'])
-    page = before.replace('__TITLE__', title, 1) + payload + after
-    return page
+    lang = report.get('lang') or 'en'
+    page_globals = {'lang': lang, 'labels': labels}
+    packed = (f'<script>globalThis.wakariyasuPage = {safe_json(page_globals)}</script>\n'
+              f'<script type="application/json" id="data">{safe_json(report)}</script>\n')
+    template = template.replace('__VERSION__', PACKAGE_VERSION).replace('__TITLE__', html.escape(report['title']))
+    import_map = None
+    if dev_package:
+        base = dev_package.rstrip('/') + '/'
+        template = template.replace(f'{CDN}{PACKAGE}@{PACKAGE_VERSION}/+esm', base + 'session-status/dist/index.js')
+        import_map = {'imports': {**DEV_LIBRARIES, '@wakariyasu/copy-selection': base + 'copy-selection/dist/index.js'}}
+    before, after = assemble(template, lang, artifact, import_map).split('<!--__PACKED__-->\n')
+    # The report goes in last, so no replacement can touch it.
+    return before + packed + after
 
 
-def assemble(template, lang, artifact):
+def assemble(template, lang, artifact, import_map=None):
     """Put the template's parts into the shape of the destination.
 
-    The template holds the head parts (title, import map marker, styles), the marker <!--__BODY__-->, and the body
-    parts (#app and the module script). A destination that wraps pages in its own document skeleton gets the parts
-    alone, starting with the title and the viewport-fit meta, and no import map (an import map cannot sit in a body),
-    so each import statement of the module names its full URL. A plain HTML file gets a complete document whose head
-    carries the import map.
+    The template holds the head parts (title, import map marker, data marker, the package's module script), the marker
+    <!--__BODY__-->, and the body part (#app). A destination that wraps pages in its own document skeleton gets the
+    parts alone, starting with the title and the viewport-fit meta. A plain HTML file gets a complete document. The
+    package imports its libraries from jsDelivr by itself, so only a page that loads a local build has an import map.
     """
     head, body = template.split('<!--__BODY__-->')
     body = body.replace('__LANG__', html.escape(lang, quote=True)).lstrip('\n')
+    map_text = '<script type="importmap">\n' + json.dumps(import_map, indent=2) + '\n</script>\n' if import_map else ''
+    head = head.replace('<!--__IMPORTMAP__-->\n', map_text)
     if artifact:
-        for name, url in LIBRARIES.items():
-            body = body.replace(f"from '{name}'", f"from '{url}'")
-        head = head.replace('<!--__IMPORTMAP__-->\n', '')
         title, rest = head.split('</title>\n', 1)
-        return title + '</title>\n  <meta name="claude:viewport-fit-sides" content="cover">\n' + rest + body
-    import_map = '<script type="importmap">\n' + json.dumps({'imports': LIBRARIES}, indent=2) + '\n</script>\n'
+        return title + '</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n' + rest + body
     return ('<!DOCTYPE html>\n' + f'<html lang="{html.escape(lang, quote=True)}">\n<head>\n'
             '<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">\n'
-            + head.replace('<!--__IMPORTMAP__-->\n', import_map) + '</head>\n<body>\n' + body + '</body>\n</html>\n')
+            + head + '</head>\n<body>\n' + body + '</body>\n</html>\n')
 
 
 def main(argv=None):
@@ -176,6 +184,7 @@ def main(argv=None):
     parser.add_argument('--init', metavar='CODE', help='write the English words to translate for this language (with -o), then stop')
     parser.add_argument('--check', action='store_true', help='only validate the report')
     parser.add_argument('--template', type=Path, default=HERE / 'template.html', help='the page template')
+    parser.add_argument('--dev-package', metavar='URL', help='for developing the package: a URL that serves the repository\'s packages/ folder; the page loads the local builds instead of the published version')
     args = parser.parse_args(argv)
     if args.init:
         if not args.output:
@@ -200,7 +209,7 @@ def main(argv=None):
             validate(report)
             print('ok')
             return 0
-        page = make_html(report, template, labels, args.artifact)
+        page = make_html(report, template, labels, args.artifact, args.dev_package)
     except (OSError, json.JSONDecodeError, ReportError, labels_module.LabelsError) as error:
         print(f'build.py: {error}', file=sys.stderr)
         return 2

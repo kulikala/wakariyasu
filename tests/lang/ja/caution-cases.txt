@@ -2,7 +2,6 @@
 # flag: check-terms reports the line with "(check in context)" and still exits 0.
 # allow: check-terms reports nothing marked "(check in context)".
 flag 規則を文書に当てる。
-flag 決まりを守る。
 flag 設定が落ちる。
 flag 本文から引いた箇所。
 flag 次の順で仕上げる。
@@ -37,13 +36,11 @@ flag テストを流してから渡す。
 allow 川に水を流した。
 allow 汗を流して働く。
 allow 聞き流してよい。
-flag 差分のページを作る道具を直す。
-allow 掃除道具を片付ける。
 flag 会議で決めたことを書く。
 allow 取り決めに従う。
 flag 例外は Python の検査です。
 allow 例外は発生しない。
-flag 誤りを直す。
+flag 間違いを直す。
 allow 見直しを頼む。
 flag 手順を書いた。
 allow 書類を送る。

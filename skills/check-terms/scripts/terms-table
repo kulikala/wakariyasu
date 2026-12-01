@@ -1,14 +1,21 @@
 #!/bin/sh
 # Print the phrase lists of one language as Markdown tables, for dev/build.
-# Usage: terms-table CODE
-# Each list (lang/CODE/terms.tsv, then lang/CODE/terms-caution.tsv) becomes a section. The heading, the lead text and
+# Usage: terms-table CODE [avoid|caution]
+# Each list (lang/CODE/terms.tsv, then lang/CODE/terms-caution.tsv) becomes a section; "avoid" prints only terms.tsv
+# (for the SessionStart hook) and "caution" only terms-caution.tsv. The heading, the lead text and
 # the column names come from the list's "#title:", "#intro:" and "#columns:" lines; the rows are the first two columns.
 set -eu
 
 DIR=$(cd "$(dirname "$0")/.." && pwd)
-[ $# -eq 1 ] || { echo "usage: terms-table CODE" >&2; exit 2; }
+case "$#:${2:-}" in
+    1:) lists="terms terms-caution" ;;
+    2:avoid) lists="terms" ;;
+    2:caution) lists="terms-caution" ;;
+    *) echo "usage: terms-table CODE [avoid|caution]" >&2; exit 2 ;;
+esac
 first=1
-for list in "$DIR/lang/$1/terms.tsv" "$DIR/lang/$1/terms-caution.tsv"; do
+for name in $lists; do
+    list="$DIR/lang/$1/$name.tsv"
     [ -e "$list" ] || continue
     [ "$first" = 1 ] || printf '\n'
     first=0

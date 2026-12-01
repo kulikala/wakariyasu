@@ -64,6 +64,11 @@ printf '%s\n' "$out" | grep -q "$ROOT/skills/writing-rules/references/" || ng "t
 printf '%s\n' "$out" | grep -q 'not by the language of the conversation' || ng "the hook output does not say that a pack is chosen by the language of what is written"
 printf '%s\n' "$out" | grep -q '^## Fixed words$' || ng "the hook output lacks the Fixed words section"
 printf '%s\n' "$out" | sed -n '/^# wakariyasu: file locations/,$p' | grep -q '|---|' && ng "the index of the hook output holds a table (labels reach the agent only through templates and tools)"
+for d in skills/check-terms/lang/*/; do
+    [ -e "${d}terms.tsv" ] || continue
+    row="$(grep -v '^#' "${d}terms.tsv" | head -1 | cut -f1)"
+    printf '%s\n' "$out" | grep -qF "| $row |" || ng "the hook output lacks the list of phrases to avoid of $(basename "$d")"
+done
 for d in skills/writing-rules/lang/*/; do
     code="$(basename "$d")"
     printf '%s\n' "$out" | grep -q "^- $code: $ROOT/${d%/}/ (" || ng "the hook output lacks the location of language pack $code"

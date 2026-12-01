@@ -1,6 +1,6 @@
 ---
 name: clarify-skill
-description: Review a finished skill (SKILL.md, references, and the guidance for bundled tools) as instructions for agents, and plan how to fix it (rewrite it when asked). Checks whether an agent reading it can decide from its purpose, whether it over-constrains or contains needless sentences, and whether each piece sits in the right place. Use it when asked to review a skill, generalize it, rewrite a skill that has turned into a procedure, or review several skills. It does not create new skills. Also use it, without being asked, after writing or changing a skill, before remove-meta-narrative and review-for-readers. To polish a SKILL.md only as a general document from the reader's viewpoint, use review-for-readers. To remove only meta-narrative, use remove-meta-narrative. Also applies when the user says the same thing in another language.
+description: Review a finished skill (SKILL.md, references, and the guidance for bundled tools) as instructions for agents, and plan how to fix it (rewrite it when asked). Checks whether the skill loads (its frontmatter parses), whether an agent reading it can decide from its purpose, whether it over-constrains or contains needless sentences, and whether each piece sits in the right place. Use it when asked to review a skill, generalize it, rewrite a skill that has turned into a procedure, or review several skills. It does not create new skills. Also use it, without being asked, after writing or changing a skill, before remove-meta-narrative and review-for-readers. To polish a SKILL.md only as a general document from the reader's viewpoint, use review-for-readers. To remove only meta-narrative, use remove-meta-narrative. Also applies when the user says the same thing in another language.
 ---
 
 # Purpose of the review
@@ -25,7 +25,7 @@ review-for-readers rereads a document meant for people from the viewpoint of a r
 
 ## Checkpoints
 
-Apply every checkpoint. For a checkpoint that does not fit the target, state that it does not apply and why. How to check and how to fix each checkpoint is in `references/skill-checkpoints.md`. Checks specific to a language are in the `skills.md` of the pack for the language of the target (see checkpoint 16).
+Apply every checkpoint. For a checkpoint that does not fit the target, state that it does not apply and why. How to check and how to fix each checkpoint is in `references/skill-checkpoints.md`. Checks specific to a language are in the `skills.md` of the pack for the language of the target (see checkpoint 16). For checkpoint 17, run `scripts/check-frontmatter` on each SKILL.md you review; where you cannot run it, check the same conditions by reading the frontmatter. A skill that fails checkpoint 17 does not load at all, so report it first.
 
 | # | Checkpoint | Condition to meet |
 |---|---|---|
@@ -45,6 +45,7 @@ Apply every checkpoint. For a checkpoint that does not fit the target, state tha
 | 14 | How the skill gets invoked | The description states, as situations, when to use the skill, when not to use it, and how it divides work with neighboring skills. It does not contradict the body. Example phrasings of requests are added only as far as they help choose the skill by filling in situations. The skill works whether the caller is a person, an automated mechanism, or another agent |
 | 15 | Reference links | After a rewrite, both the places that refer to this skill (referrers) and the places this skill refers to (referents) still connect. The links include documents, code imports and paths, column numbers in tables, and evaluation scenarios |
 | 16 | Wording | Each sentence has one point. Each instruction has its purpose. The skill has no names coined by the writer |
+| 17 | Format | The skill loads in every runtime it is meant for: the frontmatter parses as YAML, the name follows the naming rules and matches the folder, and the description fits the length the runtimes store |
 
 ## Preserving the rules
 

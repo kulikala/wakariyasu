@@ -276,6 +276,19 @@ For each checkpoint in the table in SKILL.md, this reference describes where to 
 - Apply the section for clarify-skill in the `skills.md` of the language pack for the language the target is written in, if any. The language packs are in the `lang/` folder of the `writing-rules` skill. How to treat terms defined by the environment's documents is as in the "Handling terms" section of SKILL.md.
 - Treat rules for how output is written (rules on style or form of documents the skill produces) as domain rules and keep them as they are.
 
+## 17. Format
+
+### How to check
+
+- Run `scripts/check-frontmatter` on the SKILL.md. It reports a frontmatter that does not parse as YAML, a name that breaks the naming rules or differs from the folder name, and a description that is missing or longer than the 1,024 characters that claude.ai stores. A runtime that cannot read the frontmatter rejects the skill without telling the user why.
+- Where you cannot run the script, read the frontmatter. An unquoted value breaks YAML when it contains a colon followed by a space, contains a space followed by `#`, or starts with a character that YAML reads as syntax (brackets, braces, `*`, `&`, `!`, `|`, `>` and the like).
+- If the environment has its own rules for the frontmatter (other keys, other limits), check those too.
+
+### How to fix
+
+- Put a value that breaks YAML in quotes, or reword it. Rewording a description is also checkpoint 14, so keep what it says about when to use the skill.
+- Shorten a description over the limit by moving details the agent needs only after it chose the skill into the body.
+
 ## Re-reading after a rewrite
 
 - To check that the skill can be read without the writer's understanding filling gaps, have an agent that does not have the context in which it was made read the rewritten skill, and fix the places where that agent was unsure. Hand over the purpose and the rewritten files. Do not hand over the files from before the rewrite or the reasons for the rewrite (knowing the reasons, the reader would fill in what the text does not say). The review-for-readers skill can be used.

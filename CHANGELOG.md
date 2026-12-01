@@ -5,6 +5,12 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [Unreleased]
+
+### Added
+
+- `clarify-skill` checks that a skill loads at all: its frontmatter parses as YAML, its name matches its folder, and its description fits the 1,024 characters that claude.ai stores. It comes with a script for the check.
+
 ## [1.2.0] - 2026-12-01
 
 ### Changed
@@ -218,6 +224,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - A hook that loads the rules at the start of a session, and `AGENTS.snippet.md` for other agents.
 
+[Unreleased]: https://github.com/kulikala/wakariyasu/compare/v1.2.0...HEAD
 [1.2.0]: https://github.com/kulikala/wakariyasu/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/kulikala/wakariyasu/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/kulikala/wakariyasu/compare/v1.0.2...v1.0.3

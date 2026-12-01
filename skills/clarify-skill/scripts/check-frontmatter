@@ -1,0 +1,85 @@
+#!/bin/sh
+# Check that the frontmatter of each SKILL.md loads: it parses as YAML, the name fits the naming rules and matches the
+# folder, and the description fits the length that the Claude apps store.
+# Usage: check-frontmatter SKILL.md...
+# Prints each problem as "FILE: problem" and exits 1 if there is any; exits 0 when every file passes.
+# The checks are line based and the character count uses wc, so they run without Python. When python3 with the yaml module is available, the
+# frontmatter is also parsed with it, which catches what the line checks miss.
+set -eu
+[ $# -ge 1 ] || { echo "usage: check-frontmatter SKILL.md..." >&2; exit 2; }
+LIMIT=1024
+fail=0
+for f in "$@"; do
+    [ -r "$f" ] || { echo "$f: cannot read"; fail=1; continue; }
+    folder="$(basename "$(cd "$(dirname "$f")" && pwd)")"
+    out="$(LC_ALL=C awk -v folder="$folder" '
+        function problem(m) { print m; bad = 1 }
+        NR == 1 { if ($0 != "---") { problem("the file does not start with a --- line"); exit } next }
+        $0 == "---" { closed = 1; exit }
+        /^\t/ { problem("line " NR " is indented with a tab, which YAML does not accept"); next }
+        /^[ #]/ || /^$/ { next }
+        {
+            if (!match($0, /^[A-Za-z0-9_-]+:/)) { problem("line " NR " is not a key: value line"); next }
+            key = substr($0, 1, RLENGTH - 1); val = substr($0, RLENGTH + 1); sub(/^ +/, "", val)
+            seen[key]++
+            if (seen[key] > 1) problem("the key " key " appears twice")
+            if (val == "" || val ~ /^[|>]/) { block[key] = 1; next }
+            c = substr(val, 1, 1)
+            if (c == "\"" || c == "\x27") {
+                if (substr(val, length(val), 1) != c) problem("the value of " key " opens a quote it does not close on the same line")
+            } else {
+                if (index(val, ": ") || val ~ /:$/) problem("the value of " key " contains \": \" without quotes, which YAML cannot parse; put the value in quotes")
+                if (index(val, " #")) problem("the value of " key " contains \" #\" without quotes, so YAML drops the rest as a comment; put the value in quotes")
+                if (c ~ /[][{}*&!%@`,|>?]/ || val ~ /^- /) problem("the value of " key " starts with \"" c "\", which YAML reads as syntax; put the value in quotes")
+            }
+            v[key] = val
+        }
+        END {
+            if (bad == "" && !closed && NR > 1) problem("the frontmatter has no closing --- line")
+            if (!("name" in seen)) problem("there is no name")
+            else if (!("name" in block)) {
+                n = v["name"]; gsub(/^["\x27]|["\x27]$/, "", n)
+                if (n !~ /^[a-z0-9-]+$/ || length(n) > 64) problem("the name " n " is not lowercase letters, digits and hyphens of at most 64 characters")
+                if (n != folder) problem("the name " n " differs from the folder name " folder)
+            }
+            if (!("description" in seen)) problem("there is no description")
+            else if (!("description" in block)) {
+                d = v["description"]; gsub(/^["\x27]|["\x27]$/, "", d)
+                if (d == "") problem("the description is empty")
+                else print "@@description " d
+            }
+        }
+    ' "$f")" || true
+    desc="$(printf '%s\n' "$out" | sed -n 's/^@@description //p')"
+    out="$(printf '%s\n' "$out" | grep -v '^@@description ' || true)"
+    if [ -n "$desc" ]; then
+        n="$(printf '%s' "$desc" | LC_ALL=en_US.UTF-8 wc -m 2>/dev/null || printf '%s' "$desc" | LC_ALL=C.UTF-8 wc -m)"
+        n="$(echo $n)"
+        [ "$n" -le "$LIMIT" ] || out="${out:+$out
+}the description has $n characters, over $LIMIT"
+    fi
+    if [ -z "$out" ] && command -v python3 >/dev/null 2>&1 && python3 -c 'import yaml' 2>/dev/null; then
+        out="$(python3 -B -c '
+import sys, yaml
+text = open(sys.argv[1], encoding="utf-8").read().split("\n")
+end = text.index("---", 1)
+try:
+    data = yaml.safe_load("\n".join(text[1:end]))
+except yaml.YAMLError as e:
+    print("the frontmatter does not parse as YAML: " + str(e).replace("\n", " ")); sys.exit()
+if not isinstance(data, dict):
+    print("the frontmatter is not a mapping of keys to values"); sys.exit()
+for k in ("name", "description"):
+    if not isinstance(data.get(k), str) or not data[k].strip():
+        print("the " + k + " is not a non-empty string")
+d = data.get("description")
+if isinstance(d, str) and len(d) > int(sys.argv[2]):
+    print("the description has %d characters, over %s" % (len(d), sys.argv[2]))
+' "$f" "$LIMIT")" || true
+    fi
+    if [ -n "$out" ]; then
+        printf '%s\n' "$out" | sed "s|^|$f: |"
+        fail=1
+    fi
+done
+exit "$fail"

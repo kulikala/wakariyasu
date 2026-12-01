@@ -5,6 +5,12 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [Unreleased]
+
+### Changed
+
+- `remove-meta-narrative` also finds sentences that state only the part an item plays in the document ("this figure is the baseline for the comparisons that follow"), labels that mark a heading's weight, and passages divided by the writer's work. It judges a sentence by who performs its action and whom it addresses, not only by its grammatical subject.
+
 ## [1.0.3] - 2026-11-28
 
 ### Fixed

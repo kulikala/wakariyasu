@@ -82,6 +82,16 @@ for d in skills/check-terms/lang/*/; do
     hook terms '{"session_id":"test-other","prompt":"Please write the README in English."}' | grep -q . &&
         ng "the UserPromptSubmit hook prints the list of $code for a message in English"
 done
+# 5a'. The PreToolUse hook adds the reference for a file with a conventional name once per session, as valid JSON.
+for pair in CHANGELOG.md:changelog README.ja.md:readme SKILL.md:writing-instructions; do
+    in="{\"session_id\":\"test-ref\",\"tool_input\":{\"file_path\":\"/x/${pair%%:*}\"}}"
+    o="$(printf '%s' "$in" | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)"
+    printf '%s' "$o" | python3 -c 'import json,sys; c=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; sys.exit(0 if sys.argv[1]+".md" in c else 1)' "${pair#*:}" ||
+        ng "the PreToolUse hook does not add ${pair#*:}.md as valid JSON for ${pair%%:*}"
+    [ -z "$(printf '%s' "$in" | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)" ] || ng "the PreToolUse hook adds ${pair#*:}.md twice in one session"
+done
+[ -z "$(printf '%s' '{"session_id":"test-ref2","tool_input":{"file_path":"/x/main.py"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)" ] ||
+    ng "the PreToolUse hook prints something for a file without a conventional name"
 rm -r "$TMPDIR"; unset TMPDIR
 for d in skills/writing-rules/lang/*/; do
     code="$(basename "$d")"

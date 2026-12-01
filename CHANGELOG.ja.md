@@ -5,10 +5,12 @@
 バージョンの番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
 規則やスキルの書き方が変わり、エージェントの振る舞いが変わる変更は、マイナーバージョンを上げます。
 
-## [Unreleased]
+## [1.2.0] - 2026-12-01
 
 ### 変更
 
+- エージェントが変更履歴・README・SKILL.md に書き込むとき、1行を足すだけでも、その種類の文書の書き方を読み込むようにした。
+- エージェントが書く変更履歴で、修正を症状と起きはじめた版で記述し、言語ごとの版の項目をそろえ、版のリンクを更新するようにした。
 - 公開や送信の承認を求める前に、エージェントがその前の段取りを済ませ、ユーザーが関わる段取り（下書きの確認など）があれば、そちらについて問いかけるようにした。
 - 日本語の使わない言い回しを増やした。
 
@@ -216,7 +218,7 @@
 - スキル `session-status`・`explain-clearly`・`remove-meta-narrative`・`review-for-readers`。
 - セッションの始めに規則を読み込むフックと、ほかのエージェントに貼る `AGENTS.snippet.md`。
 
-[Unreleased]: https://github.com/kulikala/wakariyasu/compare/v1.1.0...HEAD
+[1.2.0]: https://github.com/kulikala/wakariyasu/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/kulikala/wakariyasu/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/kulikala/wakariyasu/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/kulikala/wakariyasu/compare/v1.0.1...v1.0.2

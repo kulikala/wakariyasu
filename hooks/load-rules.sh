@@ -8,7 +8,7 @@
 # The list of phrases to avoid for a language is printed by the UserPromptSubmit hook ("terms") when the user first
 # writes in that language, so that sessions in other languages do not carry it; "terms-reset" at SessionStart lets it
 # be printed again after /compact or /clear. A list the agent is only told to read is easy to skip and is gone after /compact.
-# Usage: load-rules.sh writing-to-user | writing-documents | polishing | asking | index | terms-reset | terms
+# Usage: load-rules.sh writing-to-user | writing-documents | polishing | asking | index | terms-reset | terms | references
 set -eu
 
 W="${CLAUDE_PLUGIN_ROOT}/skills/writing-rules"
@@ -51,11 +51,41 @@ case "${1:-}" in
             printf '\n'
         done
         ;;
+    references)
+        # PreToolUse (Edit, Write): when the file about to be written has the name that convention gives a kind of
+        # document with its own reference, add that reference to the conversation once per session. The agent
+        # treats adding a line to such a file as part of other work and skips reading the reference.
+        input="$(tr -d '\n')"
+        sid="$(printf '%s' "$input" | sed -n 's/.*"session_id" *: *"\([A-Za-z0-9_-]*\)".*/\1/p')"
+        file="$(printf '%s' "$input" | sed -n 's/.*"file_path" *: *"\([^"]*\)".*/\1/p')"
+        [ -n "$sid" ] && [ -n "$file" ] || exit 0
+        name="$(basename "$file" | tr '[:lower:]' '[:upper:]')"
+        case "$name" in
+            CHANGELOG* | CHANGES* | HISTORY* | NEWS* | RELEASE_NOTES* | RELEASE-NOTES*) ref=changelog; kind="the changelog of a published tool" ;;
+            README*) ref=readme; kind="the top-level README of a repository that publishes a tool" ;;
+            SKILL.MD | AGENTS.MD | CLAUDE.MD) ref=writing-instructions; kind="a document that agents read and act on" ;;
+            *) exit 0 ;;
+        esac
+        state="${TMPDIR:-/tmp}/wakariyasu-terms/$sid"
+        grep -qx "ref:$ref" "$state" 2>/dev/null && exit 0
+        mkdir -p "$(dirname "$state")" && printf 'ref:%s\n' "$ref" >>"$state"
+        body="$W/references/$ref.md"
+        head="You are about to write $file. If it is $kind, rule writing-documents.md asks you to follow $ref.md; check the change against it and revise the change if it does not follow it."
+        if [ "$(wc -m <"$body" | tr -d ' ')" -le 8000 ]; then
+            text="$head The text of $ref.md follows.
+
+$(cat "$body")"
+        else
+            text="$head Read $body now, unless its text is already in the conversation."
+        fi
+        printf '%s' "$text" | awk 'BEGIN { ORS = "" } { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\t/, "\\t"); gsub(/\r/, ""); if (NR > 1) print "\\n"; print }' |
+            { printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"'; cat; printf '"}}\n'; }
+        ;;
     index)
         sh "${CLAUDE_PLUGIN_ROOT}/hooks/lang-index.sh" "$W" "${CLAUDE_PLUGIN_ROOT}/skills/check-terms" "${CLAUDE_PLUGIN_ROOT}/skills/session-status"
         ;;
     *)
-        echo "usage: load-rules.sh writing-to-user | writing-documents | polishing | asking | index | terms-reset | terms" >&2
+        echo "usage: load-rules.sh writing-to-user | writing-documents | polishing | asking | index | terms-reset | terms | references" >&2
         exit 2
         ;;
 esac

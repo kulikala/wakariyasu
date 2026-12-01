@@ -1,0 +1,34 @@
+{
+  "name": "@wakariyasu/show-changes",
+  "version": "0.1.0",
+  "description": "Renders the show-changes diff review page from packed diff data and the wakariyasuPage globals.",
+  "license": "MIT",
+  "author": "Kaz Namba",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kulikala/wakariyasu.git",
+    "directory": "packages/show-changes"
+  },
+  "homepage": "https://github.com/kulikala/wakariyasu/tree/main/packages/show-changes#readme",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "exports": "./dist/index.js",
+  "files": [
+    "dist"
+  ],
+  "dependencies": {
+    "@wakariyasu/copy-selection": "^0.1.0",
+    "highlight.js": "^11.11.0",
+    "lucide": "^1.85.0",
+    "vue": "^3.5.0"
+  },
+  "scripts": {
+    "build": "vp build",
+    "test": "node --test test/",
+    "prepack": "vp build"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

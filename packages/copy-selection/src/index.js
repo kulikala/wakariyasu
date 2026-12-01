@@ -64,6 +64,9 @@ async function copyText(value) {
     await navigator.clipboard.writeText(value)
     return true
   } catch {}
+  // Selecting the hidden textarea clears the reader's selection; keep its ranges and put them back.
+  const selection = window.getSelection()
+  const ranges = selection ? Array.from({ length: selection.rangeCount }, (_, i) => selection.getRangeAt(i)) : []
   const area = document.createElement('textarea')
   area.value = value
   area.style.cssText = 'position:fixed;opacity:0'
@@ -74,6 +77,10 @@ async function copyText(value) {
     ok = document.execCommand('copy')
   } catch {}
   area.remove()
+  if (selection) {
+    selection.removeAllRanges()
+    ranges.forEach(range => selection.addRange(range))
+  }
   return ok
 }
 

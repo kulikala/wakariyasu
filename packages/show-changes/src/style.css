@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@source ".";
+
+@theme {
+  --color-page: #f6f7f6;
+  --color-panel: #ffffff;
+  --color-ink: #1d2422;
+  --color-muted: #5f6b67;
+  --color-line: #d9dfdc;
+  --color-hover: #e2f0ed;
+  --color-add: #e6f4ea;
+  --color-del: #fbeaea;
+  --color-add-word: #a6e7b6;
+  --color-del-word: #f7b9b9;
+  --color-hunk: #eef2f6;
+  --color-chg: #f6e08a;
+  --color-del-mark: #d6453d;
+}
+
+@layer base {
+  body { @apply bg-page text-ink; }
+}
+
+@layer components {
+  /* Whitespace marks are drawn by CSS so copying and searching still see the real characters. */
+  .ws { color: var(--color-muted) }
+  .ws-space { background: radial-gradient(circle, var(--color-muted) 0 1px, transparent 1.5px) left center / 1ch 1em repeat-x }
+  .ws-tab, .ws-nbsp, .ws-other { position: relative }
+  .ws-tab::before { content: '→'; position: absolute; left: 0 }
+  .ws-nbsp::after, .ws-other::after { content: '⍽'; position: absolute; inset: 0; text-align: center }
+  .ws-ideo { outline: 1px dashed var(--color-muted); outline-offset: -2px }
+  .ws-cr::after, .ws-zwsp::after, .ws-bom::after { margin: 0 1px; border: 1px solid var(--color-muted); border-radius: 3px; padding: 0 2px; font-size: 9px; vertical-align: 1px }
+  .ws-cr::after { content: 'CR' }
+  .ws-zwsp::after { content: 'ZWSP' }
+  .ws-bom::after { content: 'BOM' }
+  /* The inline layout: a changed span or a deletion mark shows the earlier text when hovered or focused. The text sits in
+     data-old and is shown in the one floating #popup (user-select: none), so selecting and copying never take it along. */
+  .inline-change[data-old], .inline-del, .inline-band-mark { cursor: help }
+  .inline-change { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 2px }
+  .inline-del { position: relative; display: inline-block; width: 3px; height: 1.15em; margin: 0 1px; vertical-align: text-bottom; border-radius: 1px; background: var(--color-del-mark) }
+  .inline-band-mark { position: relative; display: block; height: 4px; margin: 2px 0; border-radius: 2px; background: var(--color-del-mark) }
+  /* The deletion bars grow on hover and focus without moving anything: a box-shadow thickens the bar, and a transparent
+     absolutely positioned ::before is the hit area, a little wider than the bar at rest and wider than the thick bar when it is hovered. */
+  .inline-del::before, .inline-band-mark::before { content: ''; position: absolute; inset: 0 -2px }
+  .inline-band-mark::before { inset: -3px 0 }
+  .inline-del:is(:hover, :focus)::before { inset: -2px -6px }
+  .inline-band-mark:is(:hover, :focus)::before { inset: -6px 0 }
+  .inline-del:is(:hover, :focus), .inline-band-mark:is(:hover, :focus) { box-shadow: 0 0 0 2px var(--color-del-mark) }
+  :is(.inline-change[data-old], .inline-del, .inline-band-mark):focus { outline: 2px solid #0d9488; outline-offset: 1px }
+  /* The line or file heading the search has moved to. */
+  .hit-current { outline: 2px solid #0d9488; outline-offset: -2px; background-image: linear-gradient(rgba(13, 148, 136, .22), rgba(13, 148, 136, .22)) }
+}
+
+/* The light values stay in @theme */
+:root { color-scheme: light; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-page: #101714;
+    --color-panel: #1b2420;
+    --color-ink: #e3e8e6;
+    --color-muted: #a3b5ac;
+    --color-line: #34453b;
+    --color-hover: #2a3d32;
+    --color-add: #14301e;
+    --color-del: #3a1d1d;
+    --color-add-word: #2f7d48;
+    --color-del-word: #a3403f;
+    --color-hunk: #253142;
+    --color-chg: #6b5a14;
+    --color-del-mark: #f07a72;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --color-page: #101714;
+  --color-panel: #1b2420;
+  --color-ink: #e3e8e6;
+  --color-muted: #a3b5ac;
+  --color-line: #34453b;
+  --color-hover: #2a3d32;
+  --color-add: #14301e;
+  --color-del: #3a1d1d;
+  --color-add-word: #2f7d48;
+  --color-del-word: #a3403f;
+  --color-hunk: #253142;
+  --color-chg: #6b5a14;
+  --color-del-mark: #f07a72;
+  color-scheme: dark;
+}
+
+.wakariyasu-copy-selection {
+  --copy-selection-bg: var(--color-panel);
+  --copy-selection-fg: var(--color-ink);
+  --copy-selection-border: var(--color-line);
+  --copy-selection-error: var(--color-del-mark);
+}

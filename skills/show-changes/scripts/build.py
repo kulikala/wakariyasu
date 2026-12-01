@@ -25,15 +25,18 @@ UTFPACK_PACKER_URL = 'https://cdn.jsdelivr.net/npm/utfpack@0/python/utfpack_pack
 utfpack_pack = None
 UTFPACK_VERSION = None
 UTFPACK_MODULE_URL = None
-# The libraries the page imports: module specifier -> URL. A plain HTML file reaches them through an import map,
-# and an artifact through the full URL in each import statement, so both forms come from this one table.
 CDN = 'https://cdn.jsdelivr.net/npm/'
-LIBRARIES = {
-    'vue': CDN + 'vue@3/dist/vue.esm-bundler.js/+esm',
-    '@lucide/vue': CDN + '@lucide/vue/+esm',
-    'highlight.js/core': CDN + 'highlight.js@11/es/core.js/+esm',
-    **{f'highlight.js/languages/{name}': CDN + f'highlight.js@11/es/languages/{name}.js/+esm'
-       for name in ('javascript', 'typescript', 'python', 'bash', 'yaml', 'xml', 'css', 'json', 'sql')},
+# The package that renders the page, loaded from jsDelivr. The version is kept equal to packages/show-changes/package.json
+# (dev/test checks it), so the page loads the code that matches this build.py.
+PACKAGE = '@wakariyasu/show-changes'
+PACKAGE_VERSION = '0.1.0'
+# Libraries the package imports, for a page that loads the package from a local build (--dev-package) through an import map.
+HIGHLIGHT_LANGUAGES = ('javascript', 'typescript', 'python', 'bash', 'yaml', 'xml', 'css', 'json', 'sql')
+DEV_LIBRARIES = {
+    'vue': CDN + 'vue@3/+esm',
+    'lucide/dist/esm/icons/': CDN + 'lucide@1/dist/esm/icons/',
+    'highlight.js/lib/core': CDN + 'highlight.js@11/lib/core/+esm',
+    **{f'highlight.js/lib/languages/{name}': CDN + f'highlight.js@11/lib/languages/{name}/+esm' for name in HIGHLIGHT_LANGUAGES},
 }
 # Dates offer more words than a language needs, so these labels may leave some out.
 LOOSE_LABELS = {'dayFormat': {'{y}', '{m}', '{d}', '{mm}', '{dd}', '{w}'}, 'monthDay': {'{m}', '{d}', '{mm}', '{dd}'}}
@@ -613,7 +616,12 @@ def module_integrity():
         return None
 
 
-def make_html(data, template, artifact=False, embed_decoder=False):
+def make_html(data, template, artifact=False, embed_decoder=False, dev_package=None):
+    """Build the page: the packed data, the words and the decoder's URL for the package, and the package's script.
+
+    dev_package is a URL prefix that serves the repository's packages/ folder; the page then loads the local builds of
+    the package and of @wakariyasu/copy-selection instead of the published version.
+    """
     data = validate(data)
     load_packer()
     payload = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
@@ -624,60 +632,54 @@ def make_html(data, template, artifact=False, embed_decoder=False):
             break
     else:
         raise ValueError('The packed data contains "</script" or "<!--" in every format, so it cannot be put in an HTML page safely')
-    markers = ('<!--__PACKED__-->', '<!--__IMPORTMAP__-->', '<!--__BODY__-->', '__LANG__', '/*__UNPACK__*/', '/*__LABELS__*/{}/*__LABELS_END__*/', '/*__LOAD_WORDS__*/{}/*__LOAD_WORDS_END__*/')
-    for marker in markers:
+    for marker in ('<!--__PACKED__-->', '<!--__IMPORTMAP__-->', '<!--__BODY__-->', '__LANG__', '__TITLE__', '__VERSION__'):
         if template.count(marker) != 1:
             raise ValueError(f'The template must contain {marker} exactly once')
-    safe = lambda value: json.dumps(value, ensure_ascii=False).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
-    english = labels_module.english()
-    # The words for the loading and error messages stay outside the packed data, in the page's language, so they show when the data cannot be opened.
-    words = {key: (data.get('labels') or {}).get(key, english[key]) for key in ('loadingData', 'dataLoadError')}
-    # The data is a JSON string that the page's module reads and unpacks. With --embed-decoder the decoder is a classic
-    # inline script that defines the global `utfpack`; otherwise the module imports the decoder module.
+    safe = lambda value: json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
+    # Every word goes to the package, so the words for loading and for a failure show even when the data cannot be opened.
+    words = {**labels_module.english(), **(data.get('labels') or {})}
+    page_globals = {'lang': data.get('lang') or 'en', 'labels': words, 'decoder': UTFPACK_MODULE_URL}
     # The packed string is plain text, not JSON: it goes into a script element that the browser does not run, as is.
-    data_script = f'<script type="text/plain" id="packed">{packed["string"]}</script>\n'
-    if embed_decoder:
-        data_script = f'<script>{utfpack_pack.decoder_script(packed["entry"])}</script>\n' + data_script
-    libraries = dict(LIBRARIES)
-    if embed_decoder:
-        unpack = 'const { unpack } = globalThis.utfpack'
-    elif artifact:
-        unpack = f"import {{ unpack }} from '{UTFPACK_MODULE_URL}'"
-    else:
-        libraries['utfpack'] = UTFPACK_MODULE_URL
-        unpack = "import { unpack } from 'utfpack'"
-    # Replace in the template first and put the data in last, so no replacement can touch the data.
-    template = assemble(template, data.get('lang') or 'en', artifact, libraries, module_integrity() if 'utfpack' in libraries else None)
-    page = (template.replace('/*__UNPACK__*/', unpack)
-                    .replace('/*__LABELS__*/{}/*__LABELS_END__*/', safe(english))
-                    .replace('/*__LOAD_WORDS__*/{}/*__LOAD_WORDS_END__*/', safe(words))
-                    .replace('__TITLE__', html.escape(data['title'])))
-    before, after = page.split('<!--__PACKED__-->')
+    # With --embed-decoder the decoder is a classic inline script that defines the global `utfpack`, which the package uses.
+    data_script = (f'<script>globalThis.wakariyasuPage = {safe(page_globals)}</script>\n'
+                   + (f'<script>{utfpack_pack.decoder_script(packed["entry"])}</script>\n' if embed_decoder else '')
+                   + f'<script type="text/plain" id="packed">{packed["string"]}</script>\n')
+    template = template.replace('__VERSION__', PACKAGE_VERSION).replace('__TITLE__', html.escape(data['title']))
+    imports, integrity = {}, None
+    if dev_package:
+        base = dev_package.rstrip('/') + '/'
+        template = template.replace(f'{CDN}{PACKAGE}@{PACKAGE_VERSION}/+esm', base + 'show-changes/dist/index.js')
+        imports = {**DEV_LIBRARIES, '@wakariyasu/copy-selection': base + 'copy-selection/dist/index.js'}
+    # A plain HTML file keeps the check that the decoder module is the published file (an artifact cannot hold an import map).
+    if not embed_decoder and not artifact:
+        integrity = module_integrity()
+    import_map = {}
+    if imports:
+        import_map['imports'] = imports
+    if integrity:
+        import_map['integrity'] = {UTFPACK_MODULE_URL: integrity}
+    # Put the data in last, so no replacement can touch it.
+    before, after = assemble(template, data.get('lang') or 'en', artifact, import_map).split('<!--__PACKED__-->\n')
     return before + data_script + after
 
 
-def assemble(template, lang, artifact, libraries, integrity=None):
+def assemble(template, lang, artifact, import_map=None):
     """Put the template's parts into the shape of the destination.
 
-    The template holds the head parts (title, import map marker, packed data marker, styles), the marker
-    <!--__BODY__-->, and the body parts (#app, loading message, module script). A destination that wraps pages in
-    its own document skeleton gets the parts alone, starting with the title, and no import map (an import map cannot
-    sit in a body), so each import statement of the module names its full URL. A plain HTML file gets a complete
-    document whose head carries the import map.
+    The template holds the head parts (title, import map marker, data marker, the package's module script), the marker
+    <!--__BODY__-->, and the body part (#app). A destination that wraps pages in its own document skeleton gets the
+    parts alone, starting with the title. A plain HTML file gets a complete document. The package imports its libraries
+    from jsDelivr by itself, so the import map only checks the decoder or points to local builds.
     """
     head, body = template.split('<!--__BODY__-->')
     body = body.replace('__LANG__', html.escape(lang, quote=True)).lstrip('\n')
+    map_text = '<script type="importmap">\n' + json.dumps(import_map, indent=2) + '\n</script>\n' if import_map else ''
+    head = head.replace('<!--__IMPORTMAP__-->\n', map_text)
     if artifact:
-        for name, url in libraries.items():
-            body = body.replace(f"from '{name}'", f"from '{url}'")
-        return head.replace('<!--__IMPORTMAP__-->\n', '') + body
-    imports = {'imports': libraries}
-    if integrity:
-        imports['integrity'] = {libraries['utfpack']: integrity}
-    import_map = '<script type="importmap">\n' + json.dumps(imports, indent=2) + '\n</script>\n'
+        return head + body
     return ('<!DOCTYPE html>\n' + f'<html lang="{html.escape(lang, quote=True)}">\n<head>\n'
             '<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
-            + head.replace('<!--__IMPORTMAP__-->\n', import_map) + '</head>\n<body>\n' + body + '</body>\n</html>\n')
+            + head + '</head>\n<body>\n' + body + '</body>\n</html>\n')
 
 
 def repository_paths(location):
@@ -755,6 +757,7 @@ def main(argv=None):
     parser.add_argument('--json-out', metavar='PATH', help='write the diff data as JSON; - writes to standard output')
     parser.add_argument('--artifact', action='store_true', help='write the HTML without the DOCTYPE, html, head and body tags (for destinations that add a document skeleton)')
     parser.add_argument('--embed-decoder', action='store_true', help='put the decoder into the page instead of loading it from the CDN')
+    parser.add_argument('--dev-package', metavar='URL', help='for developing the package: a URL that serves the repository\'s packages/ folder; the page loads the local builds instead of the published version')
     parser.add_argument('-o', '--output', metavar='PATH', help='the HTML output path; - writes to standard output')
     args = parser.parse_args(argv)
     if args.init:
@@ -816,7 +819,7 @@ def main(argv=None):
         for output in (args.output, args.json_out):
             if output:
                 check_output(output, protected_paths, data_only=bool(args.data))
-        page = make_html(data, template, args.artifact, args.embed_decoder) if args.output else None
+        page = make_html(data, template, args.artifact, args.embed_decoder, args.dev_package) if args.output else None
         if args.json_out:
             write(args.json_out, json.dumps(data, ensure_ascii=False, indent=2) + '\n')
         if args.output:

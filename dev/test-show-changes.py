@@ -51,37 +51,31 @@ def command(args, stdin=None):
 
 
 def check_page_structure(page, artifact=False, embedded=False):
-    """Read the HTML text of a built page: how the libraries and the decoder are loaded, the data string, and a packed string that cannot break out of its script."""
+    """Read the HTML text of a built page: the words and the decoder's URL for the package, the data string, the package's script, and a packed string that cannot break out of its script."""
     match = re.search(r'<script type="text/plain" id="packed">(.*?)</script>', page, re.S)
     assert match and page.count('id="packed"') == 1
     packed = match.group(1)
     assert '</script' not in packed and '<!--' not in packed
-    assert page.count('<!--__PACKED__-->') == 0 and page.count('<!--__IMPORTMAP__-->') == 0 and '/*__LABELS__*/' not in page and '/*__UNPACK__*/' not in page
-    assert '"layoutInline"' in page and "id: 'inline'" in page and 'data-old' in page, 'the inline layout is in the page'
+    for marker in ('<!--__PACKED__-->', '<!--__IMPORTMAP__-->', '<!--__BODY__-->', '__VERSION__', '__LANG__'):
+        assert marker not in page, marker
     assert 'globalThis.utfpackData' not in page and '<script src=' not in page, 'no classic decoder script from the CDN and no global data'
-    module = re.findall(r'<script type="module">(.*?)</script>', page, re.S)[-1]
+    page_globals = json.loads(re.search(r'<script>globalThis.wakariyasuPage = (.*?)</script>', page, re.S).group(1))
+    assert set(page_globals['labels']) == set(labels_module.english()), 'the package gets every word'
+    assert page_globals['decoder'] == build.UTFPACK_MODULE_URL
+    package = f'<script type="module" src="https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@{build.PACKAGE_VERSION}/+esm"></script>'
+    assert page.count(package) == 1, 'the page loads the package of the pinned version'
     if embedded:
-        assert 'var utfpack=' in page and 'const { unpack } = globalThis.utfpack' in module
-        assert build.UTFPACK_MODULE_URL not in page and 'utfpack@' not in page, 'an embedded decoder loads nothing from the CDN'
+        assert 'var utfpack=' in page and 'utfpack@' not in page.replace(build.UTFPACK_MODULE_URL, ''), 'an embedded decoder is in the page'
         decoder_part = 'var utfpack='
     else:
         decoder_part = None
-    if artifact:
-        assert 'type="importmap"' not in page, 'an import map cannot sit in a body'
-        assert "from 'https://cdn.jsdelivr.net/npm/vue@3/dist/vue.esm-bundler.js/+esm'" in module and "from 'https://cdn.jsdelivr.net/npm/@lucide/vue/+esm'" in module
-        assert "from 'vue'" not in module and "from '@lucide/vue'" not in module
-        if not embedded:
-            assert f"import {{ unpack }} from '{build.UTFPACK_MODULE_URL}'" in module
-    else:
-        import_map = json.loads(re.search(r'<script type="importmap">(.*?)</script>', page, re.S).group(1))
-        assert import_map['imports']['vue'].endswith('vue.esm-bundler.js/+esm') and '@lucide/vue' in import_map['imports']
-        assert "from 'vue'" in module
-        if embedded:
-            assert 'utfpack' not in import_map['imports']
-        else:
-            assert import_map['imports']['utfpack'] == build.UTFPACK_MODULE_URL and "import { unpack } from 'utfpack'" in module
-            assert 'integrity' not in import_map or import_map['integrity'][build.UTFPACK_MODULE_URL].startswith('sha384-')
-    parts = ['<title>', *([] if artifact else ['type="importmap"']), *([decoder_part] if decoder_part else []), 'id="packed"', '@tailwindcss/browser', 'type="text/tailwindcss"', 'prefers-color-scheme', '<div id="app" lang="', '<script type="module">']
+    import_map = re.search(r'<script type="importmap">(.*?)</script>', page, re.S)
+    if artifact or embedded:
+        assert not import_map, 'an artifact or a page with the decoder inside has no import map'
+    elif import_map:
+        assert json.loads(import_map.group(1)) == {'integrity': {build.UTFPACK_MODULE_URL: json.loads(import_map.group(1))['integrity'][build.UTFPACK_MODULE_URL]}}
+        assert json.loads(import_map.group(1))['integrity'][build.UTFPACK_MODULE_URL].startswith('sha384-')
+    parts = ['<title>', *(['type="importmap"'] if import_map else []), 'globalThis.wakariyasuPage', *([decoder_part] if decoder_part else []), 'id="packed"', package, '<div id="app" lang="']
     positions = [page.find(part) for part in parts]
     assert -1 not in positions and positions == sorted(positions), 'the page parts are out of order'
     skeleton = re.compile(r'(?i)<!doctype|<html[\s>]|<head>|</head>|<body[\s>]|</body>|</html>|charset|name="viewport"')
@@ -231,7 +225,7 @@ def main():
         first_file['body'] += '\n+</script><script>throw Error("unsafe")</script>'
     template = (SCRIPTS / 'template.html').read_text()
     escaped = build.make_html(hostile, template)
-    assert escaped.count('</script>') == template.count('</script>') + 2  # the import map and the data string
+    assert escaped.count('</script>') == template.count('</script>') + 2 + ('type="importmap"' in escaped)  # the words, the data string and the import map
     assert '</script><script>throw Error("unsafe")</script>' not in escaped
     assert '<title>' + html.escape(hostile['title']) + '</title>' in escaped
     assert 'id="packed"' in escaped

@@ -26,6 +26,9 @@ dev/build                        Prints asking-template.md and reply-template.md
 dev/test                         Checks the repository's rules
 dev/test-show-changes.py         Test to run after changing build.py and template.html of show-changes (docs/show-changes.md)
 dev/test-session-status.py       Test to run after changing build.py, template.html or a labels.json of session-status (dev/test runs it)
+dev/test-packages.py             Checks that build.py names the versions of the page packages, the templates keep their short form, and the words the packages use exist (dev/test runs it)
+packages/                        The page packages published to npm: copy-selection, show-changes and session-status (see "Page packages")
+package.json                     The npm workspace of the page packages and their build tools
 .github/workflows/test.yml       GitHub Actions configuration that runs dev/test on every push and pull request
 evals/                           Cases for claude plugin eval that measure whether skills are called
 docs/                            Development guides
@@ -37,7 +40,7 @@ The hooks, `check-terms` and `terms-table` run with only `sh` and standard comma
 
 `build.py`, which builds the page of the skill `show-changes`, runs on the Python 3 standard library. When it builds a page, it downloads utfpack's packer from jsDelivr, so `dev/test-show-changes.py` needs a network connection. How the page is built and the steps for changing it are in [How to modify show-changes](show-changes.md).
 
-`build.py`, which builds the page of the skill `session-status`, and the scripts that print templates (`skeleton.py`, `asking-skeleton`) also run on the Python 3 standard library. After changing `build.py`, `template.html` or a `labels.json`, run `python3 dev/test-session-status.py` (`dev/test` runs it too). The behavior of a page in a browser is not tested by a script: after changing a `template.html`, build a page and open it by hand in any browser.
+`build.py`, which builds the page of the skill `session-status`, and the scripts that print templates (`skeleton.py`, `asking-skeleton`) also run on the Python 3 standard library. After changing `build.py`, `template.html` or a `labels.json`, run `python3 dev/test-session-status.py` (`dev/test` runs it too). The page itself is drawn by a package in `packages/` (see "Page packages"). The behavior of a page in a browser is not tested by a script: after changing a package, build a page with `--dev-package` and open it by hand in any browser.
 
 ## Changing the body
 
@@ -125,6 +128,36 @@ claude plugin eval . --model sonnet --allow-tools Write Edit --no-publish --max-
 That no Japanese is mixed in is checked with a regular expression of kana and kanji.
 
 By default it runs two ways, with the plugin installed and without, and compares them. To check quickly with only one way, add `--runs 1 --ablation none`. Results go to `evals/results/` (not registered in git).
+
+## Page packages
+
+The pages of `show-changes` and `session-status` are drawn by npm packages that the pages load from jsDelivr, and `compose-page`'s template loads the copy button from one:
+
+| Package | Folder | Used by |
+|---|---|---|
+| `@wakariyasu/copy-selection` | `packages/copy-selection/` | the other two packages, and the template in `skills/compose-page/references/single-file-page.md` |
+| `@wakariyasu/show-changes` | `packages/show-changes/` | `skills/show-changes/scripts/build.py` |
+| `@wakariyasu/session-status` | `packages/session-status/` | `skills/session-status/scripts/build.py` |
+
+Only working on the packages needs Node.js (22 or later); the skills and their `build.py` do not. The workspace at the repository root holds the build tools (Vite+, the Vue plugin and Tailwind CSS). Install them from the lock file, then build and test every package:
+
+```sh
+npm ci
+npm run build
+npm test
+```
+
+Each package builds into `dist/index.js`, which git does not track; `npm publish` builds it again (`prepack`). Vue, the Lucide icons, highlight.js and the other `@wakariyasu/` packages stay outside the build, and jsDelivr rewrites their imports to fixed versions when it serves the package.
+
+To check a change in a browser before publishing, serve the repository over HTTP with CORS allowed (the page and the packages may come from different ports), and build a page with `--dev-package <URL of packages/>`. The page then loads the local builds of the package and of `copy-selection` through an import map, and the libraries from jsDelivr. Compare it with a page built from the published version and the same data (`--data` with a JSON written by `--json-out`).
+
+The version of a package and the `PACKAGE_VERSION` in its skill's `build.py` must be the same (`dev/test-packages.py` checks it). To publish a changed package:
+
+1. Raise `version` in the package's `package.json`, and `PACKAGE_VERSION` in `build.py` to the same value. For `copy-selection`, also raise the range in the `dependencies` of the packages that use it when they need the change.
+2. Run `npm pack --dry-run` in the package's folder and check that the package holds only `dist/`, `package.json`, `README.md` and `LICENSE`.
+3. Publish in the order of the table above (`copy-selection` first): `npm publish` in the package's folder. npm may ask for a code of two-factor authentication.
+4. Check that `https://cdn.jsdelivr.net/npm/<package>@<version>/+esm` returns the module, build a page with the published version, and open it.
+5. Then release the plugin version that names it (below). A plugin version that names an unpublished package builds pages that do not open.
 
 ## Raising the version and publishing
 

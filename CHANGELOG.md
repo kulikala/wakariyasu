@@ -9,10 +9,13 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Changed
 
-- When the user writes in a language that has phrase lists (Japanese), a hook adds that language's list of phrases to avoid to the conversation, once per session and again after `/compact`. Sessions in other languages do not load it. The list of phrases to check in context is still read when needed.
-- Japanese list of phrases to avoid: adds 早送り (for git's fast-forward), 誤り (meaning a mistake) and 変わり (meaning a change), and moves 決まり (meaning a rule) and 道具 (meaning a tool) from the list of phrases to check in context.
-- Before asking the user to approve a final action such as publishing or sending, the agent works out the steps that lie before it, does its own, and asks about a step that needs the user instead of the final action.
-- A skill that refines prose is used for the languages it works on even when its description does not name a language: the agent reads the start of the skill's body. Before, a skill that named its language only in its body (such as one calibrated for English) was never used.
+- Before asking you to approve publishing or sending, the agent first finishes the steps that come before it, and asks you about a step that needs you (such as checking a draft) instead.
+- More Japanese phrases to avoid.
+
+### Fixed
+
+- The phrases to avoid are applied for the whole session in the language you write in, including after `/compact`. Since 1.0.0 they were sometimes not applied.
+- A prose-refining skill that names its language only in its body, such as one for English, is used for documents in that language.
 
 ## [1.1.0] - 2026-12-01
 
@@ -213,6 +216,8 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - A hook that loads the rules at the start of a session, and `AGENTS.snippet.md` for other agents.
 
+[Unreleased]: https://github.com/kulikala/wakariyasu/compare/v1.1.0...HEAD
+[1.1.0]: https://github.com/kulikala/wakariyasu/compare/v1.0.3...v1.1.0
 [1.0.3]: https://github.com/kulikala/wakariyasu/compare/v1.0.2...v1.0.3
 [1.0.2]: https://github.com/kulikala/wakariyasu/compare/v1.0.1...v1.0.2
 [1.0.1]: https://github.com/kulikala/wakariyasu/compare/v1.0.0...v1.0.1

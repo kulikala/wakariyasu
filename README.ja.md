@@ -4,7 +4,7 @@
 
 [![Release](https://img.shields.io/github/v/release/kulikala/wakariyasu)](https://github.com/kulikala/wakariyasu/releases/latest) [![License: MIT](https://img.shields.io/github/license/kulikala/wakariyasu)](LICENSE)
 
-wakariyasu は、AI エージェントの書く文章を、作業の経緯を知らない人が読んでも分かるようにする、Claude Code と Claude のアプリ向けのプラグインです。エージェントからの報告や質問と、エージェントが書く文書（README・仕様書・コミットメッセージなど）の両方が対象です。
+wakariyasu は、AI エージェントの書く文章を、作業の経緯を知らない人が読んでも分かるようにする規則とスキルです。Claude Code・Claude のアプリ・Codex・Cursor・GitHub Copilot などのエージェントで使えます。エージェントからの報告や質問と、エージェントが書く文書（README・仕様書・コミットメッセージなど）の両方が対象です。
 
 エージェントに長い作業を任せると、報告は、作業の途中で付けた呼び名や、黙って置いた前提のまま書かれがちです。読んだ人は「結局どういうこと？」と聞き返すことになります。wakariyasu は規則とスキルを足して、何をしたのかを読み手の知っている言葉で書かせます。
 

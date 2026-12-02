@@ -4,7 +4,7 @@ English | [日本語](README.ja.md)
 
 [![Release](https://img.shields.io/github/v/release/kulikala/wakariyasu)](https://github.com/kulikala/wakariyasu/releases/latest) [![License: MIT](https://img.shields.io/github/license/kulikala/wakariyasu)](LICENSE)
 
-wakariyasu is a plugin for Claude Code and the Claude apps that makes an AI agent write for someone who hasn't followed its work. It covers the agent's reports and questions to you, and the documents it writes: READMEs, specs, commit messages and the like.
+wakariyasu is a set of rules and skills that makes an AI agent write for someone who hasn't followed its work. It works with Claude Code, the Claude apps, Codex, Cursor, GitHub Copilot and other agents. It covers the agent's reports and questions to you, and the documents it writes: READMEs, specs, commit messages and the like.
 
 Give an agent a long task and its reports fill up with names it made up along the way and assumptions it settled on without telling you. You end up asking, "So what does that mean?" wakariyasu adds rules and skills that make the agent say what it did, in words you already know.
 

@@ -60,7 +60,12 @@ def check_page_structure(page, artifact=False, embedded=False):
         assert marker not in page, marker
     assert 'globalThis.utfpackData' not in page and '<script src=' not in page, 'no classic decoder script from the CDN and no global data'
     page_globals = json.loads(re.search(r'<script>globalThis.wakariyasuPage = (.*?)</script>', page, re.S).group(1))
-    assert set(page_globals['labels']) == set(labels_module.english()), 'the package gets every word'
+    assert {'loadingData', 'dataLoadError'} <= set(page_globals['labels']), 'the words for loading and for a failure are in the page'
+    lang = page_globals['lang']
+    if labels_module.pack_code(lang):
+        assert page_globals['labelsModule'] == f'https://cdn.jsdelivr.net/npm/@wakariyasu/lang-{labels_module.pack_code(lang)}@{build.LANG_VERSION}/dist/show-changes.js/+esm'
+    else:
+        assert 'labelsModule' not in page_globals and set(page_globals['labels']) == set(labels_module.english()), 'a language without a pack carries every word'
     assert page_globals['decoder'] == build.UTFPACK_MODULE_URL
     package = f'<script type="module" src="https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@{build.PACKAGE_VERSION}/+esm"></script>'
     assert page.count(package) == 1, 'the page loads the package of the pinned version'
@@ -186,7 +191,7 @@ def main():
         partial = subprocess.run([*build_py, '--data', '-', '-o', '-', '--lang', 'fr', '--labels', str(started)], input=english, text=True, capture_output=True)
         assert partial.returncode == 2 and 'missing label keys: sidebar' in partial.stderr
         page_en = command(['--data', '-', '-o', '-'], english)
-        assert page_en.count('"sidebar": "Changed files"') + page_en.count('"sidebar":"Changed files"') == 1
+        assert '"sidebar":"Changed files"' not in page_en and f'@wakariyasu/lang-en@{build.LANG_VERSION}/dist/show-changes.js/+esm' in page_en, 'an English page loads the English words'
     missing = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'build.py'), *cli, '--json-out', '-'], capture_output=True, text=True)
     assert missing.returncode == 2 and '--data-version' in missing.stderr
     assert build.numstats(b'2\t1\t\0old\tname\0new\nname\0' + b'1\t0\told\tname\0') == {'new\nname': (b'2', b'1'), 'old\tname': (b'1', b'0')}

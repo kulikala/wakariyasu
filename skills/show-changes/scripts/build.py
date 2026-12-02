@@ -30,6 +30,9 @@ CDN = 'https://cdn.jsdelivr.net/npm/'
 # (dev/test checks it), so the page loads the code that matches this build.py.
 PACKAGE = '@wakariyasu/show-changes'
 PACKAGE_VERSION = '0.1.0'
+# The words of each language with a pack are published as @wakariyasu/lang-<code> (made from lang/<code>/labels.json);
+# the page loads them from jsDelivr instead of carrying them. The version is kept equal to packages/lang-*/package.json.
+LANG_VERSION = '0.1.0'
 # Libraries the package imports, for a page that loads the package from a local build (--dev-package) through an import map.
 HIGHLIGHT_LANGUAGES = ('javascript', 'typescript', 'python', 'bash', 'yaml', 'xml', 'css', 'json', 'sql')
 DEV_LIBRARIES = {
@@ -624,7 +627,20 @@ def make_html(data, template, artifact=False, embed_decoder=False, dev_package=N
     """
     data = validate(data)
     load_packer()
-    payload = json.dumps(data, ensure_ascii=False, separators=(',', ':'))
+    lang = data.get('lang') or 'en'
+    words = {**labels_module.english(), **(data.get('labels') or {})}
+    pack = labels_module.pack_code(lang)
+    page_data, page_words, labels_url = data, words, None
+    if pack:
+        # The page loads the pack's words and carries only the words that --labels changed, plus the words for loading
+        # and for a failure, which show even when the words cannot be loaded.
+        base = labels_module.read(labels_module.LANG_DIR / pack / 'labels.json')
+        changed = {key: value for key, value in words.items() if base.get(key) != value}
+        page_data = {key: value for key, value in data.items() if key != 'labels'}
+        page_words = {**changed, **{key: words[key] for key in ('loadingData', 'dataLoadError')}}
+        labels_url = (dev_package.rstrip('/') + f'/lang-{pack}/dist/show-changes.js' if dev_package
+                      else f'{CDN}@wakariyasu/lang-{pack}@{LANG_VERSION}/dist/show-changes.js/+esm')
+    payload = json.dumps(page_data, ensure_ascii=False, separators=(',', ':'))
     # The text that closes a script or opens a comment cannot go into the page; pack again in a plainer format.
     for options in ({}, {'ascii': True}, {'format': 'base64'}):
         packed = utfpack_pack.pack({'data.json': payload}, emit='html', embed_decoder=embed_decoder, **options)
@@ -636,9 +652,9 @@ def make_html(data, template, artifact=False, embed_decoder=False, dev_package=N
         if template.count(marker) != 1:
             raise ValueError(f'The template must contain {marker} exactly once')
     safe = lambda value: json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
-    # Every word goes to the package, so the words for loading and for a failure show even when the data cannot be opened.
-    words = {**labels_module.english(), **(data.get('labels') or {})}
-    page_globals = {'lang': data.get('lang') or 'en', 'labels': words, 'decoder': UTFPACK_MODULE_URL}
+    page_globals = {'lang': lang, 'labels': page_words, 'decoder': UTFPACK_MODULE_URL}
+    if labels_url:
+        page_globals['labelsModule'] = labels_url
     # The packed string is plain text, not JSON: it goes into a script element that the browser does not run, as is.
     # With --embed-decoder the decoder is a classic inline script that defines the global `utfpack`, which the package uses.
     data_script = (f'<script>globalThis.wakariyasuPage = {safe(page_globals)}</script>\n'

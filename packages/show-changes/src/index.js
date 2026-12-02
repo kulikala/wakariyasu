@@ -34,9 +34,19 @@ try {
   if (appEl) appEl.hidden = true
   throw error
 }
+// The words of a language with a pack come from its module; the page carries only the words it changed.
+let packWords = {}
+if (page.labelsModule) {
+  try {
+    packWords = (await import(/* @vite-ignore */ page.labelsModule)).default
+  } catch (error) {
+    loading.textContent = page.labels?.dataLoadError ?? ''
+    if (appEl) appEl.hidden = true
+    throw error
+  }
+}
+const labels = { ...packWords, ...(page.labels || {}), ...(DATA.labels || {}) }
 loading.remove()
-
-const labels = { ...(page.labels || {}), ...(DATA.labels || {}) }
 setLabels(labels)
 setDiffLanguage(DATA.lang)
 await loadLanguages((DATA.sources || []).flatMap(source => source.files || []))

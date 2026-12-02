@@ -16,6 +16,9 @@ STATES = ('done', 'in_progress', 'waiting_process', 'waiting_decision', 'not_sta
 # (dev/test checks it), so the page loads the code that matches this build.py.
 PACKAGE = '@wakariyasu/session-status'
 PACKAGE_VERSION = '0.1.0'
+# The words of each language with a pack are published as @wakariyasu/lang-<code> (made from lang/<code>/labels.json);
+# the page loads them from jsDelivr instead of carrying them. The version is kept equal to packages/lang-*/package.json.
+LANG_VERSION = '0.1.0'
 CDN = 'https://cdn.jsdelivr.net/npm/'
 # Libraries the package imports, for a page that loads the package from a local build (--dev-package) through an import map.
 DEV_LIBRARIES = {
@@ -141,7 +144,14 @@ def make_html(report, template, labels=None, artifact=False, dev_package=None):
         if template.count(marker) != 1:
             raise ReportError(f'the template must contain {marker} exactly once')
     lang = report.get('lang') or 'en'
+    pack = labels_module.pack_code(lang)
     page_globals = {'lang': lang, 'labels': labels}
+    if pack:
+        # The page loads the pack's words and carries only the words that --labels changed.
+        base = labels_module.read(labels_module.LANG_DIR / pack / 'labels.json')
+        page_globals['labels'] = {key: value for key, value in labels.items() if base.get(key) != value}
+        page_globals['labelsModule'] = (dev_package.rstrip('/') + f'/lang-{pack}/dist/session-status.js' if dev_package
+                                        else f'{CDN}@wakariyasu/lang-{pack}@{LANG_VERSION}/dist/session-status.js/+esm')
     packed = (f'<script>globalThis.wakariyasuPage = {safe_json(page_globals)}</script>\n'
               f'<script type="application/json" id="data">{safe_json(report)}</script>\n')
     template = template.replace('__VERSION__', PACKAGE_VERSION).replace('__TITLE__', html.escape(report['title']))

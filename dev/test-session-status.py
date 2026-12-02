@@ -88,9 +88,16 @@ for key in labels:
 labels_module.check(ja, complete=True)
 japanese = {**json.loads(json.dumps(report)), 'lang': 'ja'}
 page_ja = build.make_html(japanese, template, labels_module.resolve('ja', None, 'build.py'))
-check('the ja page carries the ja words', json.dumps(ja['decisions'], ensure_ascii=False)[1:-1] in page_ja)
-check('the ja page carries no English words', '"stateWaitingProcess":"Waiting on a process"' not in page_ja)
-check('the English page carries every English word', all(json.dumps(v, ensure_ascii=False) in build.make_html(report, template) for v in labels.values()))
+def page_globals(page):
+    return json.loads(re.search(r'<script>globalThis.wakariyasuPage = (.*?)</script>', page, re.S).group(1))
+check('the ja page loads the ja words from @wakariyasu/lang-ja', page_globals(page_ja) == {'lang': 'ja', 'labels': {}, 'labelsModule': f'https://cdn.jsdelivr.net/npm/@wakariyasu/lang-ja@{build.LANG_VERSION}/dist/session-status.js/+esm'})
+check('the English page loads the English words from @wakariyasu/lang-en', page_globals(build.make_html(report, template))['labelsModule'].startswith('https://cdn.jsdelivr.net/npm/@wakariyasu/lang-en@'))
+changed = build.make_html(japanese, template, labels_module.resolve('ja', {'copy': 'コピーする'}, 'build.py'))
+check('a word changed with --labels is carried by the page', page_globals(changed)['labels'] == {'copy': 'コピーする'})
+without_pack = build.make_html({**json.loads(json.dumps(report)), 'lang': 'fr'}, template, {**labels, 'copy': 'Copier'})
+check('a language without a pack carries every word and no module', 'labelsModule' not in page_globals(without_pack) and page_globals(without_pack)['labels']['copy'] == 'Copier' and len(page_globals(without_pack)['labels']) == len(labels))
+dev_ja = build.make_html(japanese, template, labels_module.resolve('ja', None, 'build.py'), dev_package='http://127.0.0.1:8000/packages/')
+check('a page for a local build loads the local words', page_globals(dev_ja)['labelsModule'] == 'http://127.0.0.1:8000/packages/lang-ja/dist/session-status.js')
 
 
 def stops(name, call, message):

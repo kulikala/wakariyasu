@@ -27,7 +27,8 @@ dev/test                         Checks the repository's rules
 dev/test-show-changes.py         Test to run after changing build.py and template.html of show-changes (docs/show-changes.md)
 dev/test-session-status.py       Test to run after changing build.py, template.html or a labels.json of session-status (dev/test runs it)
 dev/test-packages.py             Checks that build.py names the versions of the page packages, the templates keep their short form, and the words the packages use exist (dev/test runs it)
-packages/                        The page packages published to npm: copy-selection, show-changes and session-status (see "Page packages")
+packages/                        The page packages published to npm: copy-selection, show-changes, session-status and lang-<code> (see "Page packages")
+dev/lang-package.mjs             Writes the modules of a lang-<code> package from the labels.json of show-changes and session-status
 package.json                     The npm workspace of the page packages and their build tools
 .github/workflows/test.yml       GitHub Actions configuration that runs dev/test on every push and pull request
 evals/                           Cases for claude plugin eval that measure whether skills are called

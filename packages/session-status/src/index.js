@@ -10,7 +10,9 @@ document.head.append(style)
 const page = globalThis.wakariyasuPage || {}
 const dataEl = document.getElementById('data')
 const data = dataEl ? JSON.parse(dataEl.textContent) : { title: '', tasks: [], decisions: [] }
-const labels = { ...(page.labels || {}), ...(data.labels || {}) }
+// The words of a language with a pack come from its module; the page carries only the words it changed.
+const packWords = page.labelsModule ? (await import(/* @vite-ignore */ page.labelsModule)).default : {}
+const labels = { ...packWords, ...(page.labels || {}), ...(data.labels || {}) }
 const lang = page.lang || data.lang || 'en'
 
 const app = createApp(App, { data, L: labels })

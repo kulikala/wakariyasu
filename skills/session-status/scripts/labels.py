@@ -33,6 +33,13 @@ def english():
     return read(LANG_DIR / 'en' / 'labels.json')
 
 
+def pack_code(lang):
+    """The code of the language pack that holds the words of lang (en without lang), or None for a language without one."""
+    if not lang or lang == 'en':
+        return 'en'
+    return lang if (LANG_DIR / lang / 'labels.json').is_file() else None
+
+
 def init_text():
     """The English labels as a file to translate: one key and value per line."""
     return json.dumps(english(), ensure_ascii=False, indent=2) + '\n'

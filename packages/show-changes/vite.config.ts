@@ -13,6 +13,8 @@ export default defineConfig({
     },
     rollupOptions: {
       external: [/^(vue|lucide|highlight\.js|@wakariyasu\/)/],
+      // Vite keeps the whitespace of an ES library; minify the output too.
+      output: { minify: true },
     },
     cssCodeSplit: false,
     minify: true,

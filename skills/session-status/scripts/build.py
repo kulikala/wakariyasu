@@ -15,7 +15,7 @@ STATES = ('done', 'in_progress', 'waiting_process', 'waiting_decision', 'not_sta
 # The package that renders the page, loaded from jsDelivr. The version is kept equal to packages/session-status/package.json
 # (dev/test checks it), so the page loads the code that matches this build.py.
 PACKAGE = '@wakariyasu/session-status'
-PACKAGE_VERSION = '0.1.0'
+PACKAGE_VERSION = '0.1.1'
 # The package carries the words of each language with a pack as dist/lang-<code>.json (copied from lang/<code>/labels.json
 # when it is built); the page loads that file from jsDelivr instead of carrying the words.
 CDN = 'https://cdn.jsdelivr.net/npm/'

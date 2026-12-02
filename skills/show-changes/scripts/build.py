@@ -29,7 +29,7 @@ CDN = 'https://cdn.jsdelivr.net/npm/'
 # The package that renders the page, loaded from jsDelivr. The version is kept equal to packages/show-changes/package.json
 # (dev/test checks it), so the page loads the code that matches this build.py.
 PACKAGE = '@wakariyasu/show-changes'
-PACKAGE_VERSION = '0.1.0'
+PACKAGE_VERSION = '0.1.1'
 # The package carries the words of each language with a pack as dist/lang-<code>.json (copied from lang/<code>/labels.json
 # when it is built); the page loads that file from jsDelivr instead of carrying the words.
 # Libraries the package imports, for a page that loads the package from a local build (--dev-package) through an import map.

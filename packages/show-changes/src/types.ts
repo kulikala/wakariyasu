@@ -8,15 +8,15 @@ export type SourceKind = 'git' | 'plain' | 'patch' | 'files'
 
 export interface DiffFile {
   path: string
-  old: string | null
+  old?: string | null
   status: string
-  added: number | null
-  deleted: number | null
+  added?: number | null
+  deleted?: number | null
   binary: boolean
   body: string
   notice: string
-  old_mode: string | null
-  new_mode: string | null
+  old_mode?: string | null
+  new_mode?: string | null
   full_body?: string | null
 }
 
@@ -53,6 +53,6 @@ export interface FileItem {
 }
 
 export interface Counts {
-  added: number | null
-  deleted: number | null
+  added?: number | null
+  deleted?: number | null
 }

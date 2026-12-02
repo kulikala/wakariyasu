@@ -110,7 +110,8 @@ export function renderDiff (file: DiffFile, layout: string, scope: string, query
       if (entry.kind === 'band') return `<tr><td colspan="2" class="px-1 py-0"><div class="inline-band-mark" tabindex="0" data-old="${esc(entry.old || '↵')}"></div></td></tr>`
       if (entry.kind === 'inline') return `<tr>${ln(entry.row.current)}${inlineCell(entry.row, entry.diff, false)}</tr>`
       if (entry.kind === 'line') return `<tr>${ln(entry.row.current)}${inlineCell(entry.row, { changes: entry.row.text ? [[0, entry.row.text.length, '']] : [], dels: [] }, true)}</tr>`
-      return ''
+      // Every other entry (the unchanged lines) is a line too, so the rows stay in step with the search hits.
+      return 'row' in entry && entry.row ? `<tr>${ln(entry.row.current)}${inlineCell(entry.row, null, false)}</tr>` : ''
     })
     return lines.length ? `<table data-layout="inline" data-scope="${scope}" class="w-full table-fixed border-collapse font-mono text-xs leading-relaxed"><colgroup>${gutter('current')}<col></colgroup><tbody>${lines.join('')}</tbody></table>` : '<p class="p-3 text-muted">' + T('noTextRows') + '</p>'
   }

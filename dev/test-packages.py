@@ -45,18 +45,4 @@ for name in ('show-changes', 'session-status'):
     missing = sorted(used - english)
     check(f'{name}: every word key the package uses is in lang/en/labels.json' + (f' (missing: {", ".join(missing)})' if missing else ''), bool(used) and not missing)
 
-# The words of each language with a pack are published as @wakariyasu/lang-<code>, all at one version.
-codes = sorted({d.name for name in ('show-changes', 'session-status') for d in (ROOT / 'skills' / name / 'lang').iterdir() if (d / 'labels.json').is_file()})
-for code in codes:
-    package = ROOT / 'packages' / f'lang-{code}' / 'package.json'
-    check(f'lang-{code}: packages/lang-{code} exists for the language pack', package.is_file())
-    if not package.is_file():
-        continue
-    meta = json.loads(package.read_text(encoding='utf-8'))
-    for name in ('show-changes', 'session-status'):
-        build = (ROOT / 'skills' / name / 'scripts' / 'build.py').read_text(encoding='utf-8')
-        named = re.search(r"^LANG_VERSION = '([^']+)'$", build, re.M)
-        check(f'lang-{code}: {name}/build.py names its version ({meta["version"]})', bool(named) and named.group(1) == meta['version'])
-        check(f'lang-{code}: both page languages have the pack', (ROOT / 'skills' / name / 'lang' / code / 'labels.json').is_file())
-
 sys.exit(1 if failures else 0)

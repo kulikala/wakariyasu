@@ -132,7 +132,7 @@ en_detail="$(sed -n 's/.*"colOptionDetail": "\(.*\)",$/\1/p' skills/writing-rule
 grep -qF "| $en_opt | $en_detail |" skills/writing-rules/references/asking.md || ng "the table of asking.md does not use the English words of labels.json"
 python3 -B dev/test-session-status.py >/dev/null || ng "dev/test-session-status.py failed (run it to see which check)"
 python3 -B dev/test-packages.py >/dev/null || ng "dev/test-packages.py failed (run it to see which check)"
-python3 -B dev/check-lang-modules.py >/dev/null || ng "dev/check-lang-modules.py failed: a built word module differs from labels.json (run npm run build)"
+python3 -B dev/check-lang-files.py >/dev/null || ng "dev/check-lang-files.py failed: a built language file differs from labels.json (run npm run build)"
 
 # 6. When a rule, reference, language pack or skill names a section of a rule or reference, the named heading exists there.
 # English text names it as the "<heading>" section of `x.md`; Japanese text as `x.md`）の「<heading>」の節

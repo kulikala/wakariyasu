@@ -27,8 +27,9 @@ dev/test                         Checks the repository's rules
 dev/test-show-changes.py         Test to run after changing build.py and template.html of show-changes (docs/show-changes.md)
 dev/test-session-status.py       Test to run after changing build.py, template.html or a labels.json of session-status (dev/test runs it)
 dev/test-packages.py             Checks that build.py names the versions of the page packages, the templates keep their short form, and the words the packages use exist (dev/test runs it)
-packages/                        The page packages published to npm: copy-selection, show-changes, session-status and lang-<code> (see "Page packages")
-dev/lang-package.mjs             Writes the modules of a lang-<code> package from the labels.json of show-changes and session-status
+packages/                        The page packages published to npm: copy-selection, show-changes and session-status (see "Page packages")
+dev/vite-lang-files.js           Copies the labels.json of show-changes and session-status into their packages as dist/lang-<code>.json
+dev/check-lang-files.py          Checks the built (or, with --published, the published) language files against labels.json (dev/test runs it)
 package.json                     The npm workspace of the page packages and their build tools
 .github/workflows/test.yml       GitHub Actions configuration that runs dev/test on every push and pull request
 evals/                           Cases for claude plugin eval that measure whether skills are called
@@ -132,11 +133,10 @@ By default it runs two ways, with the plugin installed and without, and compares
 
 ## Page packages
 
-The pages of `show-changes` and `session-status` are drawn by npm packages that the pages load from jsDelivr, with the words of the page's language from a package of that language, and `compose-page`'s template loads the copy button from one:
+The pages of `show-changes` and `session-status` are drawn by npm packages that the pages load from jsDelivr, and `compose-page`'s template loads the copy button from one:
 
 | Package | Folder | Used by |
 |---|---|---|
-| `@wakariyasu/lang-<code>` | `packages/lang-<code>/` | the pages of `show-changes` and `session-status`, which load the words of their language from it |
 | `@wakariyasu/copy-selection` | `packages/copy-selection/` | the two page packages, and the template in `skills/compose-page/references/single-file-page.md` |
 | `@wakariyasu/show-changes` | `packages/show-changes/` | `skills/show-changes/scripts/build.py` |
 | `@wakariyasu/session-status` | `packages/session-status/` | `skills/session-status/scripts/build.py` |
@@ -153,12 +153,14 @@ Each package builds into `dist/index.js`, which git does not track; `npm publish
 
 To check a change in a browser before publishing, serve the repository over HTTP with CORS allowed (the page and the packages may come from different ports), and build a page with `--dev-package <URL of packages/>`. The page then loads the local builds of the package and of `copy-selection` through an import map, and the libraries from jsDelivr. Compare it with a page built from the published version and the same data (`--data` with a JSON written by `--json-out`).
 
-The version of a page package and the `PACKAGE_VERSION` in its skill's `build.py` must be the same, and so must the version of every `lang-<code>` package and the `LANG_VERSION` in both `build.py` (`dev/test-packages.py` checks them). The `lang-<code>` packages share one version and are published together. Their modules are written from the skills' `labels.json` by `dev/lang-package.mjs`; when a language pack gets a new language, add `packages/lang-<code>/` like the others. To publish a changed package:
+The two page packages also carry the words of each language that has a pack, as `dist/lang-<code>.json`, copied from the skill's `labels.json` when the package is built; the page loads the file of its language from jsDelivr with `/+esm`, which serves a JSON file as a module. A changed or added language pack therefore reaches the pages with the next version of the package.
 
-1. Raise `version` in the package's `package.json`, and `PACKAGE_VERSION` (or `LANG_VERSION` for the `lang-<code>` packages) in `build.py` to the same value. For `copy-selection`, also raise the range in the `dependencies` of the packages that use it when they need the change.
-2. Run `npm pack --dry-run` in the package's folder and check that the package holds only `dist/`, `package.json`, `README.md` and `LICENSE`.
-3. Publish in the order of the table above (the `lang-<code>` packages first, then `copy-selection`): `npm publish` in the package's folder. npm may ask for a code of two-factor authentication.
-4. Check that `https://cdn.jsdelivr.net/npm/<package>@<version>/+esm` returns the module, run `python3 dev/check-lang-modules.py --published` after publishing the `lang-<code>` packages, build a page with the published versions, and open it. jsDelivr may answer 404 for a short while after a package is first published; check again after a few minutes.
+The version of a page package and the `PACKAGE_VERSION` in its skill's `build.py` must be the same (`dev/test-packages.py` checks it). To publish a changed package:
+
+1. Raise `version` in the package's `package.json`, and `PACKAGE_VERSION` in `build.py` to the same value. For `copy-selection`, also raise the range in the `dependencies` of the packages that use it when they need the change.
+2. Run `npm pack --dry-run` in the package's folder and check that the package holds only `dist/` (with `lang-<code>.json` for the page packages), `package.json`, `README.md` and `LICENSE`.
+3. Publish in the order of the table above (`copy-selection` first): `npm publish` in the package's folder. npm may ask for a code of two-factor authentication.
+4. Check that `https://cdn.jsdelivr.net/npm/<package>@<version>/+esm` returns the module, run `python3 dev/check-lang-files.py --published` to compare the published language files with `labels.json`, build a page with the published versions, and open it. jsDelivr may answer 404 for a short while after a package is first published; check again after a few minutes.
 5. Then release the plugin version that names it (below). A plugin version that names an unpublished package builds pages that do not open.
 
 ## Raising the version and publishing

@@ -11,6 +11,8 @@ style.textContent = css
 document.head.append(style)
 
 const page = globalThis.wakariyasuPage || {}
+// jsDelivr serves the words (a JSON file) as a module when the URL ends in /+esm; a local build serves the JSON itself.
+const importWords = url => url.endsWith('/+esm') ? import(/* @vite-ignore */ url) : import(/* @vite-ignore */ url, { with: { type: 'json' } })
 const appEl = document.getElementById('app')
 
 const loading = document.createElement('div')
@@ -38,7 +40,7 @@ try {
 let packWords = {}
 if (page.labelsModule) {
   try {
-    packWords = (await import(/* @vite-ignore */ page.labelsModule)).default
+    packWords = (await importWords(page.labelsModule)).default
   } catch (error) {
     loading.textContent = page.labels?.dataLoadError ?? ''
     if (appEl) appEl.hidden = true

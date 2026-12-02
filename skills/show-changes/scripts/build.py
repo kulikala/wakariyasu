@@ -30,9 +30,8 @@ CDN = 'https://cdn.jsdelivr.net/npm/'
 # (dev/test checks it), so the page loads the code that matches this build.py.
 PACKAGE = '@wakariyasu/show-changes'
 PACKAGE_VERSION = '0.1.0'
-# The words of each language with a pack are published as @wakariyasu/lang-<code> (made from lang/<code>/labels.json);
-# the page loads them from jsDelivr instead of carrying them. The version is kept equal to packages/lang-*/package.json.
-LANG_VERSION = '0.1.0'
+# The package carries the words of each language with a pack as dist/lang-<code>.json (copied from lang/<code>/labels.json
+# when it is built); the page loads that file from jsDelivr instead of carrying the words.
 # Libraries the package imports, for a page that loads the package from a local build (--dev-package) through an import map.
 HIGHLIGHT_LANGUAGES = ('javascript', 'typescript', 'python', 'bash', 'yaml', 'xml', 'css', 'json', 'sql')
 DEV_LIBRARIES = {
@@ -639,8 +638,8 @@ def make_html(data, template, artifact=False, embed_decoder=False, dev_package=N
         base = labels_module.read(labels_module.LANG_DIR / pack / 'labels.json')
         changed = {key: value for key, value in words.items() if base.get(key) != value}
         page_words = {**changed, **{key: words[key] for key in ('loadingData', 'dataLoadError')}}
-        labels_url = (dev_package.rstrip('/') + f'/lang-{pack}/dist/show-changes.js' if dev_package
-                      else f'{CDN}@wakariyasu/lang-{pack}@{LANG_VERSION}/dist/show-changes.js/+esm')
+        labels_url = (dev_package.rstrip('/') + f'/show-changes/dist/lang-{pack}.json' if dev_package
+                      else f'{CDN}{PACKAGE}@{PACKAGE_VERSION}/dist/lang-{pack}.json/+esm')
     payload = json.dumps(page_data, ensure_ascii=False, separators=(',', ':'))
     # The text that closes a script or opens a comment cannot go into the page; pack again in a plainer format.
     for options in ({}, {'ascii': True}, {'format': 'base64'}):

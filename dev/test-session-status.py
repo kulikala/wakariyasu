@@ -52,7 +52,7 @@ check('plain page has charset, viewport, html lang and body', all(t in page for 
 def in_order(text, tokens):
     positions = [text.find(t) for t in tokens]
     return -1 not in positions and positions == sorted(positions)
-parts = ['<title>', 'globalThis.wakariyasuPage', 'id="data"', '@wakariyasu/session-status@', '<div id="app"']
+parts = ['<title>', 'globalThis.wakariyasuPage', 'id="data"', 'src="https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@', '<div id="app"']
 check('neither page has an import map', 'importmap' not in artifact and 'importmap' not in page)
 check('artifact parts are in order', in_order(artifact, parts))
 check('plain page parts are in order', in_order(page, ['<!DOCTYPE html>', '<head>', *parts[:-1], '</head>', '<body>', parts[-1], '</body>', '</html>']))
@@ -90,14 +90,14 @@ japanese = {**json.loads(json.dumps(report)), 'lang': 'ja'}
 page_ja = build.make_html(japanese, template, labels_module.resolve('ja', None, 'build.py'))
 def page_globals(page):
     return json.loads(re.search(r'<script>globalThis.wakariyasuPage = (.*?)</script>', page, re.S).group(1))
-check('the ja page loads the ja words from @wakariyasu/lang-ja', page_globals(page_ja) == {'lang': 'ja', 'labels': {}, 'labelsModule': f'https://cdn.jsdelivr.net/npm/@wakariyasu/lang-ja@{build.LANG_VERSION}/dist/session-status.js/+esm'})
-check('the English page loads the English words from @wakariyasu/lang-en', page_globals(build.make_html(report, template))['labelsModule'].startswith('https://cdn.jsdelivr.net/npm/@wakariyasu/lang-en@'))
+check('the ja page loads the ja words from the package', page_globals(page_ja) == {'lang': 'ja', 'labels': {}, 'labelsModule': f'https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@{build.PACKAGE_VERSION}/dist/lang-ja.json/+esm'})
+check('the English page loads the English words from the package', page_globals(build.make_html(report, template))['labelsModule'].endswith('/dist/lang-en.json/+esm'))
 changed = build.make_html(japanese, template, labels_module.resolve('ja', {'copy': 'コピーする'}, 'build.py'))
 check('a word changed with --labels is carried by the page', page_globals(changed)['labels'] == {'copy': 'コピーする'})
 without_pack = build.make_html({**json.loads(json.dumps(report)), 'lang': 'fr'}, template, {**labels, 'copy': 'Copier'})
 check('a language without a pack carries every word and no module', 'labelsModule' not in page_globals(without_pack) and page_globals(without_pack)['labels']['copy'] == 'Copier' and len(page_globals(without_pack)['labels']) == len(labels))
 dev_ja = build.make_html(japanese, template, labels_module.resolve('ja', None, 'build.py'), dev_package='http://127.0.0.1:8000/packages/')
-check('a page for a local build loads the local words', page_globals(dev_ja)['labelsModule'] == 'http://127.0.0.1:8000/packages/lang-ja/dist/session-status.js')
+check('a page for a local build loads the local words', page_globals(dev_ja)['labelsModule'] == 'http://127.0.0.1:8000/packages/session-status/dist/lang-ja.json')
 
 
 def stops(name, call, message):

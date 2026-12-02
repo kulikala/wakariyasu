@@ -1,6 +1,6 @@
 {
   "name": "@wakariyasu/session-status",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Renders a session-status report page from a JSON report and the wakariyasuPage globals.",
   "license": "MIT",
   "author": "Kaz Namba",

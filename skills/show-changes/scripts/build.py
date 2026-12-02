@@ -630,13 +630,14 @@ def make_html(data, template, artifact=False, embed_decoder=False, dev_package=N
     lang = data.get('lang') or 'en'
     words = {**labels_module.english(), **(data.get('labels') or {})}
     pack = labels_module.pack_code(lang)
-    page_data, page_words, labels_url = data, words, None
+    # The words go to the package in wakariyasuPage, so the packed data does not carry them again.
+    page_data = {key: value for key, value in data.items() if key != 'labels'}
+    page_words, labels_url = words, None
     if pack:
         # The page loads the pack's words and carries only the words that --labels changed, plus the words for loading
         # and for a failure, which show even when the words cannot be loaded.
         base = labels_module.read(labels_module.LANG_DIR / pack / 'labels.json')
         changed = {key: value for key, value in words.items() if base.get(key) != value}
-        page_data = {key: value for key, value in data.items() if key != 'labels'}
         page_words = {**changed, **{key: words[key] for key in ('loadingData', 'dataLoadError')}}
         labels_url = (dev_package.rstrip('/') + f'/lang-{pack}/dist/show-changes.js' if dev_package
                       else f'{CDN}@wakariyasu/lang-{pack}@{LANG_VERSION}/dist/show-changes.js/+esm')

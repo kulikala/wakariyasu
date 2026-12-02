@@ -7,7 +7,7 @@ export default defineConfig({
   plugins: [vue(), tailwindcss(), langFiles('session-status')],
   build: {
     lib: {
-      entry: 'src/index.js',
+      entry: 'src/index.ts',
       formats: ['es'],
       fileName: 'index',
     },

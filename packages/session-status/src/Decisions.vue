@@ -30,32 +30,30 @@
   </article>
 </template>
 
-<script>
-import { computed } from 'vue'
+<script setup lang="ts">
 import RichText from './RichText.vue'
 import Icon from './Icon.vue'
 import rotateCcw from 'lucide/dist/esm/icons/rotate-ccw.mjs'
+import type { Answers, DecisionWithOptions } from './types.ts'
 
-export default {
-  name: 'Decisions',
-  components: { RichText, Icon },
-  props: {
-    decisions: { type: Array, default: () => [] },
-    L: { type: Object, default: () => ({}) },
-    answers: { type: Object, default: () => ({}) }
-  },
-  setup (props) {
-    const isAnswered = d => {
-      const a = props.answers[d.number] || { choice: '', note: '' }
-      return Boolean(a.choice || (a.note || '').trim())
-    }
-    const clearAnswer = d => {
-      if (props.answers[d.number]) {
-        props.answers[d.number].choice = ''
-        props.answers[d.number].note = ''
-      }
-    }
-    return { isAnswered, clearAnswer, rotateCcw }
+const props = withDefaults(defineProps<{
+  decisions?: DecisionWithOptions[]
+  L?: Record<string, string>
+  answers?: Answers
+}>(), {
+  decisions: () => [],
+  L: () => ({}),
+  answers: () => ({})
+})
+
+const isAnswered = (d: DecisionWithOptions): boolean => {
+  const a = props.answers[d.number] || { choice: '', note: '' }
+  return Boolean(a.choice || (a.note || '').trim())
+}
+const clearAnswer = (d: DecisionWithOptions): void => {
+  if (props.answers[d.number]) {
+    props.answers[d.number].choice = ''
+    props.answers[d.number].note = ''
   }
 }
 </script>

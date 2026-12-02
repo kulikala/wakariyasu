@@ -39,7 +39,7 @@ for name in ('show-changes', 'session-status'):
     check(f'{name}: the template is the short form that loads the package', (scripts / 'template.html').read_text(encoding='utf-8') == TEMPLATE.format(name=name))
     english = set(json.loads((ROOT / 'skills' / name / 'lang' / 'en' / 'labels.json').read_text(encoding='utf-8')))
     used = set()
-    for source in [*package.glob('src/**/*.vue'), *package.glob('src/**/*.js')]:
+    for source in [*package.glob('src/**/*.vue'), *package.glob('src/**/*.js'), *package.glob('src/**/*.ts')]:
         for match in KEY.finditer(source.read_text(encoding='utf-8')):
             used.add(next(g for g in match.groups() if g))
     missing = sorted(used - english)

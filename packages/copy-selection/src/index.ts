@@ -1,4 +1,4 @@
-import { computePosition } from './position.js'
+import { computePosition } from './position.ts'
 
 const STYLE_ID = 'wakariyasu-copy-selection-style'
 
@@ -51,7 +51,15 @@ const STYLE = `
 }
 `
 
-function ensureStyle() {
+export interface CopySelectionOptions {
+  root?: Element
+  copy?: string
+  copied?: string
+  failed?: string
+  className?: string
+}
+
+function ensureStyle(): void {
   if (document.getElementById(STYLE_ID)) return
   const style = document.createElement('style')
   style.id = STYLE_ID
@@ -59,7 +67,7 @@ function ensureStyle() {
   document.head.append(style)
 }
 
-async function copyText(value) {
+async function copyText(value: string): Promise<boolean> {
   try {
     await navigator.clipboard.writeText(value)
     return true
@@ -84,7 +92,7 @@ async function copyText(value) {
   return ok
 }
 
-export function installCopySelection(options = {}) {
+export function installCopySelection(options: CopySelectionOptions = {}): () => void {
   const root = options.root || document.body
   const words = {
     copy: options.copy ?? 'Copy',
@@ -120,18 +128,18 @@ export function installCopySelection(options = {}) {
   let failed = false
   let x = 0
   let y = 0
-  let timer = 0
-  let resetTimer = 0
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let resetTimer: ReturnType<typeof setTimeout> | undefined
   let disposed = false
 
-  function place() {
+  function place(): void {
     if (disposed) return
     const selection = typeof window.getSelection === 'function' ? window.getSelection() : null
     const selected = selection && !selection.isCollapsed ? selection.toString() : ''
     const anchorNode = selection ? selection.anchorNode : null
-    const anchor = anchorNode
+    const anchor: Element | null = anchorNode
       ? anchorNode.nodeType === 1
-        ? anchorNode
+        ? (anchorNode as Element)
         : anchorNode.parentElement
       : null
     const blocked = !selected.trim() ||
@@ -139,9 +147,10 @@ export function installCopySelection(options = {}) {
       !root.contains(anchor) ||
       anchor.closest('input, textarea') ||
       (document.activeElement && document.activeElement.matches('input, textarea')) ||
+      !selection ||
       !selection.rangeCount
 
-    if (blocked) {
+    if (blocked || !selection) {
       notice.hidden = true
       failed = false
       if (!copied) button.hidden = true
@@ -180,12 +189,12 @@ export function installCopySelection(options = {}) {
     }
   }
 
-  function schedule() {
+  function schedule(): void {
     clearTimeout(timer)
     timer = setTimeout(place, 120)
   }
 
-  async function copySelection() {
+  async function copySelection(): Promise<void> {
     failed = false
     notice.hidden = true
     const ok = await copyText(text)
@@ -210,7 +219,7 @@ export function installCopySelection(options = {}) {
     }, 1200)
   }
 
-  function onMouseDown(event) {
+  function onMouseDown(event: MouseEvent): void {
     event.preventDefault()
   }
 
@@ -219,7 +228,7 @@ export function installCopySelection(options = {}) {
   document.addEventListener('selectionchange', schedule)
   document.addEventListener('scroll', schedule, true)
 
-  return function uninstall() {
+  return function uninstall(): void {
     disposed = true
     clearTimeout(timer)
     clearTimeout(resetTimer)

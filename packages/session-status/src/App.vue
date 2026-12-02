@@ -49,7 +49,7 @@
           </div>
           <div class="flex flex-col gap-2">
             <label for="answer-text" class="text-sm font-medium">{{ L.previewLabel }}</label>
-            <textarea id="answer-text" ref="answerBox" readonly :value="answerText" :rows="Math.min(18, answerText.split('\n').length + 1)" class="w-full resize-y rounded-xl border border-line bg-panel px-3 py-2 font-mono text-[13px] leading-relaxed focus-visible:outline-2 focus-visible:outline-accent" @focus="$event.target.select()"></textarea>
+            <textarea id="answer-text" ref="answerBox" readonly :value="answerText" :rows="Math.min(18, answerText.split('\n').length + 1)" class="w-full resize-y rounded-xl border border-line bg-panel px-3 py-2 font-mono text-[13px] leading-relaxed focus-visible:outline-2 focus-visible:outline-accent" @focus="onAnswerFocus"></textarea>
             <p v-if="copyState === 'failed'" class="text-sm text-problem" role="status">{{ L.copyFailed }}</p>
           </div>
         </div>
@@ -73,17 +73,18 @@
   </div>
 </template>
 
-<script>
+<script setup lang="ts">
 import { ref, computed, reactive, watch, onMounted } from 'vue'
-import { fill } from './blocks.js'
-import { STATES, TONES, mapTask, summarize } from './states.js'
-import { buildAnswerText } from './answer.js'
-import { copyText } from './copy.js'
+import { fill } from './blocks.ts'
+import { STATES, TONES, mapTask, summarize } from './states.ts'
+import { buildAnswerText } from './answer.ts'
+import { copyText } from './copy.ts'
 import RichText from './RichText.vue'
 import StateChip from './StateChip.vue'
 import TaskTable from './TaskTable.vue'
 import Decisions from './Decisions.vue'
 import Icon from './Icon.vue'
+import type { Answers, DecisionWithOptions, Report } from './types.ts'
 
 import activity from 'lucide/dist/esm/icons/activity.mjs'
 import check from 'lucide/dist/esm/icons/check.mjs'
@@ -93,73 +94,70 @@ import flag from 'lucide/dist/esm/icons/flag.mjs'
 import listChecks from 'lucide/dist/esm/icons/list-checks.mjs'
 import target from 'lucide/dist/esm/icons/target.mjs'
 
-export default {
-  name: 'App',
-  components: { RichText, StateChip, TaskTable, Decisions, Icon },
-  props: {
-    data: { type: Object, default: () => ({}) },
-    L: { type: Object, default: () => ({}) }
-  },
-  setup (props) {
-    const data = props.data || { title: '', tasks: [], decisions: [] }
-    const L = props.L || {}
-    const ready = ref(false)
+const props = withDefaults(defineProps<{ data?: Report; L?: Record<string, string> }>(), {
+  data: () => ({ title: '' }),
+  L: () => ({})
+})
 
-    const tasks = (data.tasks || []).map(t => mapTask(t, L))
+const data = props.data
+const L = props.L
+const ready = ref(false)
 
-    const summary = computed(() => summarize(tasks))
-    const summaryLabel = computed(() => summary.value.map(s => `${s.label} ${s.count}`).join(', '))
+const tasks = (data.tasks || []).map(t => mapTask(t, L))
 
-    const decisions = (data.decisions || []).map(d => ({ ...d, options: d.options || [] }))
-    const answers = reactive(Object.fromEntries(decisions.map(d => [d.number, { choice: '', note: '' }])))
-    const overall = ref('')
+const summary = computed(() => summarize(tasks))
+const summaryLabel = computed(() => summary.value.map(s => `${s.label} ${s.count}`).join(', '))
 
-    const draftKey = 'session-status:' + (data.title || '') + ':' + (data.asOf || '')
-    try {
-      const saved = JSON.parse(localStorage.getItem(draftKey) || 'null')
-      if (saved) {
-        for (const d of decisions) {
-          const a = saved.answers && saved.answers[d.number]
-          if (!a) continue
-          if (d.options.some(o => o.letter === a.choice)) answers[d.number].choice = a.choice
-          if (typeof a.note === 'string') answers[d.number].note = a.note
-        }
-        if (typeof saved.overall === 'string') overall.value = saved.overall
-      }
-    } catch {}
-    watch([answers, overall], () => {
-      try { localStorage.setItem(draftKey, JSON.stringify({ answers, overall: overall.value })) } catch {}
-    }, { deep: true })
+const decisions = (data.decisions || []).map(d => ({ ...d, options: d.options || [] })) as DecisionWithOptions[]
+const answers = reactive(Object.fromEntries(decisions.map(d => [d.number, { choice: '', note: '' }]))) as Answers
+const overall = ref('')
 
-    const isAnswered = d => {
-      const a = answers[d.number] || { choice: '', note: '' }
-      return Boolean(a.choice || (a.note || '').trim())
+const draftKey = 'session-status:' + (data.title || '') + ':' + (data.asOf || '')
+try {
+  const saved = JSON.parse(localStorage.getItem(draftKey) || 'null')
+  if (saved) {
+    for (const d of decisions) {
+      const a = saved.answers && saved.answers[d.number]
+      if (!a) continue
+      if (d.options.some(o => o.letter === a.choice)) answers[d.number].choice = a.choice
+      if (typeof a.note === 'string') answers[d.number].note = a.note
     }
-    const clearAnswer = d => { if (answers[d.number]) { answers[d.number].choice = ''; answers[d.number].note = '' } }
-    const answeredCount = computed(() => decisions.filter(isAnswered).length)
-    const progressText = computed(() => fill(L.progress, { answered: answeredCount.value, total: decisions.length }))
-
-    const answerText = computed(() => buildAnswerText({ data, decisions, answers, overall: overall.value, L }))
-
-    const copyState = ref('')
-    const answerBox = ref(null)
-    let resetTimer = 0
-    async function copyAnswers () {
-      const ok = await copyText(answerText.value)
-      copyState.value = ok ? 'copied' : 'failed'
-      if (!ok && answerBox.value) answerBox.value.select()
-      clearTimeout(resetTimer)
-      if (ok) resetTimer = setTimeout(() => { copyState.value = '' }, 2000)
-    }
-
-    const jump = number => {
-      const targetEl = document.getElementById(number === 'sheet' ? 'answer-sheet' : 'decision-' + number)
-      if (targetEl) targetEl.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
-    }
-
-    onMounted(() => { ready.value = true })
-
-    return { data, L, fill, ready, tasks, summary, summaryLabel, TONES, decisions, answers, overall, isAnswered, clearAnswer, progressText, answerText, copyState, answerBox, copyAnswers, jump, activity, check, copy, cornerDownRight, flag, listChecks, target }
+    if (typeof saved.overall === 'string') overall.value = saved.overall
   }
+} catch {}
+watch([answers, overall], () => {
+  try { localStorage.setItem(draftKey, JSON.stringify({ answers, overall: overall.value })) } catch {}
+}, { deep: true })
+
+const isAnswered = (d: DecisionWithOptions): boolean => {
+  const a = answers[d.number] || { choice: '', note: '' }
+  return Boolean(a.choice || (a.note || '').trim())
 }
+const clearAnswer = (d: DecisionWithOptions): void => { if (answers[d.number]) { answers[d.number].choice = ''; answers[d.number].note = '' } }
+const answeredCount = computed(() => decisions.filter(isAnswered).length)
+const progressText = computed(() => fill(L.progress, { answered: answeredCount.value, total: decisions.length }))
+
+const answerText = computed(() => buildAnswerText({ data, decisions, answers, overall: overall.value, L }))
+
+const copyState = ref('')
+const answerBox = ref<HTMLTextAreaElement | null>(null)
+const onAnswerFocus = (event: FocusEvent): void => {
+  const target = event.target as HTMLTextAreaElement
+  target.select()
+}
+let resetTimer: ReturnType<typeof setTimeout> | undefined
+async function copyAnswers (): Promise<void> {
+  const ok = await copyText(answerText.value)
+  copyState.value = ok ? 'copied' : 'failed'
+  if (!ok && answerBox.value) answerBox.value.select()
+  clearTimeout(resetTimer)
+  if (ok) resetTimer = setTimeout(() => { copyState.value = '' }, 2000)
+}
+
+const jump = (number: number | 'sheet'): void => {
+  const targetEl = document.getElementById(number === 'sheet' ? 'answer-sheet' : 'decision-' + number)
+  if (targetEl) targetEl.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' })
+}
+
+onMounted(() => { ready.value = true })
 </script>

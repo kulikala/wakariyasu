@@ -13,15 +13,22 @@
   "type": "module",
   "main": "./dist/index.js",
   "module": "./dist/index.js",
-  "exports": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
   "files": [
     "dist"
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "vp build",
+    "build": "vp build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node --test test/",
-    "prepack": "vp build"
+    "prepack": "npm run build"
   },
   "publishConfig": {
     "access": "public"

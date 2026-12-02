@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import installCopySelection from '../src/index.js'
-import { computePosition } from '../src/position.js'
+import installCopySelection from '../src/index.ts'
+import { computePosition } from '../src/position.ts'
 
 test('default export is the install function', () => {
   assert.equal(typeof installCopySelection, 'function')

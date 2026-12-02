@@ -1,8 +1,17 @@
-import { fill } from './blocks.js'
+import { fill } from './blocks.ts'
+import type { Answers, DecisionWithOptions, Report } from './types.ts'
 
-export const indent = (text, pad) => text.trim().replace(/\r\n?/g, '\n').split('\n').join('\n' + pad)
+export interface BuildAnswerTextArgs {
+  data: Report
+  decisions: DecisionWithOptions[]
+  answers: Answers
+  overall: string
+  L: Record<string, string>
+}
 
-export function buildAnswerText ({ data, decisions, answers, overall, L }) {
+export const indent = (text: string, pad: string): string => text.trim().replace(/\r\n?/g, '\n').split('\n').join('\n' + pad)
+
+export function buildAnswerText ({ data, decisions, answers, overall, L }: BuildAnswerTextArgs): string {
   const out = [fill(L.copyHeading, { title: data.title || '' })]
   if (data.asOf) out.push(fill(L.asOf, { asOf: data.asOf }))
   for (const d of decisions) {

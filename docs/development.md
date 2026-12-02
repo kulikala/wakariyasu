@@ -141,11 +141,12 @@ The pages of `show-changes` and `session-status` are drawn by npm packages that 
 | `@wakariyasu/show-changes` | `packages/show-changes/` | `skills/show-changes/scripts/build.py` |
 | `@wakariyasu/session-status` | `packages/session-status/` | `skills/session-status/scripts/build.py` |
 
-Only working on the packages needs Node.js (22 or later); the skills and their `build.py` do not. The workspace at the repository root holds the build tools (Vite+, the Vue plugin and Tailwind CSS). Install them from the lock file, then build and test every package:
+Only working on the packages needs Node.js (22.18 or later, which runs the TypeScript tests directly); the skills and their `build.py` do not. The packages are written in TypeScript (`.ts`, and `<script setup lang="ts">` in the Vue components). The workspace at the repository root holds the build tools (Vite+, the Vue plugin, Tailwind CSS, TypeScript and vue-tsc), and `tsconfig.base.json` the shared compiler settings. Install them from the lock file, then build and test every package:
 
 ```sh
 npm ci
 npm run build
+npm run typecheck
 npm test
 ```
 

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { buildAnswerText } from '../src/answer.js'
+import { buildAnswerText } from '../src/answer.ts'
 
 const L = {
   copyHeading: 'Answers to the decisions in "{title}"',

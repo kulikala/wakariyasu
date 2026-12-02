@@ -3,16 +3,13 @@
   <span v-else class="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium" :class="tone.chip"><span>{{ task.emoji }}</span><span>{{ task.stateLabel }}</span></span>
 </template>
 
-<script>
+<script setup lang="ts">
 import { computed } from 'vue'
-import { TONES } from './states.js'
+import { TONES } from './states.ts'
+import type { MappedTask } from './states.ts'
 
-export default {
-  name: 'StateChip',
-  props: { task: Object },
-  emits: ['jump'],
-  setup (props) {
-    return { tone: computed(() => TONES[props.task.tone]) }
-  }
-}
+const props = defineProps<{ task: MappedTask }>()
+defineEmits<{ jump: [decision: number] }>()
+
+const tone = computed(() => TONES[props.task.tone])
 </script>

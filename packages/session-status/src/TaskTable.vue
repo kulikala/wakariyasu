@@ -26,17 +26,14 @@
   </ol>
 </template>
 
-<script>
+<script setup lang="ts">
 import RichText from './RichText.vue'
 import StateChip from './StateChip.vue'
+import type { MappedTask } from './states.ts'
 
-export default {
-  name: 'TaskTable',
-  components: { RichText, StateChip },
-  props: {
-    tasks: { type: Array, default: () => [] },
-    L: { type: Object, default: () => ({}) }
-  },
-  emits: ['jump']
-}
+withDefaults(defineProps<{ tasks?: MappedTask[]; L?: Record<string, string> }>(), {
+  tasks: () => [],
+  L: () => ({})
+})
+defineEmits<{ jump: [decision: number] }>()
 </script>

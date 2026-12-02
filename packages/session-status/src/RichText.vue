@@ -9,15 +9,11 @@
   </div>
 </template>
 
-<script>
+<script setup lang="ts">
 import { computed } from 'vue'
-import { toBlocks } from './blocks.js'
+import { toBlocks } from './blocks.ts'
 
-export default {
-  name: 'RichText',
-  props: { text: String },
-  setup (props) {
-    return { blocks: computed(() => toBlocks(props.text)) }
-  }
-}
+const props = defineProps<{ text?: string }>()
+
+const blocks = computed(() => toBlocks(props.text))
 </script>

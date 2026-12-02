@@ -28,7 +28,7 @@
     "build": "vp build && tsc -p tsconfig.build.json",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "node --test test/",
-    "prepack": "npm run build"
+    "prepack": "node -e \"require('fs').copyFileSync('../../LICENSE', 'LICENSE')\" && npm run build"
   },
   "publishConfig": {
     "access": "public"

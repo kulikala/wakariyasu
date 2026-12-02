@@ -150,7 +150,7 @@ npm run typecheck
 npm test
 ```
 
-Each package builds into `dist/index.js`, which git does not track; `npm publish` builds it again (`prepack`). Vue, the Lucide icons, highlight.js and the other `@wakariyasu/` packages stay outside the build, and jsDelivr rewrites their imports to fixed versions when it serves the package.
+Each package builds into `dist/index.js`, which git does not track; `npm publish` builds it again and copies the repository's `LICENSE` into the package (`prepack`), so the license is written in one place. Vue, the Lucide icons, highlight.js and the other `@wakariyasu/` packages stay outside the build, and jsDelivr rewrites their imports to fixed versions when it serves the package.
 
 To check a change in a browser before publishing, serve the repository over HTTP with CORS allowed (the page and the packages may come from different ports), and build a page with `--dev-package <URL of packages/>`. The page then loads the local builds of the package and of `copy-selection` through an import map, and the libraries from jsDelivr. Compare it with a page built from the published version and the same data (`--data` with a JSON written by `--json-out`).
 

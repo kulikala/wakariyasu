@@ -27,7 +27,7 @@
     "build": "vp build",
     "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "test": "node --test test/",
-    "prepack": "vp build"
+    "prepack": "node -e \"require('fs').copyFileSync('../../LICENSE', 'LICENSE')\" && vp build"
   },
   "publishConfig": {
     "access": "public"

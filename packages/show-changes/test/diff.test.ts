@@ -12,9 +12,9 @@ import {
   plan,
   spaceHTML,
   wordDiff
-} from '../src/diff.js'
+} from '../src/diff.ts'
 
-const T = key => key === 'noNewline' ? 'NO NEWLINE' : key
+const T = (key: string) => key === 'noNewline' ? 'NO NEWLINE' : key
 
 test('esc escapes markup characters and CR', () => {
   assert.equal(esc('<&>"\'\r'), '&lt;&amp;&gt;&quot;&#39;&#13;')

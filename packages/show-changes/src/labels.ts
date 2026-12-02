@@ -1,15 +1,15 @@
-let labels = {}
+let labels: Record<string, string> = {}
 
-export function setLabels (next) {
+export function setLabels (next: Record<string, string> | undefined) {
   labels = next || {}
 }
 
-export function T (key, vars = {}) {
-  return String(labels[key] ?? key).replace(/\{(\w+)\}/g, (match, name) => name in vars ? vars[name] : match)
+export function T (key: string, vars: Record<string, string | number> = {}) {
+  return String(labels[key] ?? key).replace(/\{(\w+)\}/g, (match, name) => name in vars ? String(vars[name]) : match)
 }
 
 // build.py writes notices in English. These are its sentences, replaced by the page's word for each one.
-const NOTICE_SOURCE = {
+const NOTICE_SOURCE: Record<string, string> = {
   noticeBinary: 'This is a binary file.',
   noticeNoDiff: 'There is no difference in content.',
   noticeSubmodule: 'For a submodule, the diff of the referenced commit is shown.',
@@ -17,6 +17,6 @@ const NOTICE_SOURCE = {
   noticeNoFull: 'The full text cannot be restored from a diff file, so it is not included.'
 }
 
-export function noticeText (notice) {
-  return Object.entries(NOTICE_SOURCE).reduce((text, [key, source]) => text.split(source).join(T(key)), notice)
+export function noticeText (notice: string) {
+  return Object.entries(NOTICE_SOURCE).reduce<string>((text, [key, source]) => text.split(source).join(T(key)), notice)
 }

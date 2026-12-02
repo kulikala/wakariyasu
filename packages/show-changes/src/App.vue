@@ -75,14 +75,15 @@
   </div>
 </template>
 
-<script>
+<script setup lang="ts">
 import { ref, computed, reactive, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
-import { contentChanged, displayRows, hitRows, ignoreSpace, parseDiff } from './diff.js'
-import { T } from './labels.js'
+import { contentChanged, displayRows, hitRows, ignoreSpace, parseDiff } from './diff.ts'
+import { T } from './labels.ts'
 import CommitList from './CommitList.vue'
 import FilePanel from './FilePanel.vue'
 import StatusBadge from './StatusBadge.vue'
 import Icon from './Icon.vue'
+import type { Counts, DiffData, DiffFile, FileItem, Layout, Scope, Theme, Whitespace } from './types.ts'
 
 import arrowLeft from 'lucide/dist/esm/icons/arrow-left.mjs'
 import chevronDown from 'lucide/dist/esm/icons/chevron-down.mjs'
@@ -105,7 +106,9 @@ import chevronUp from 'lucide/dist/esm/icons/chevron-up.mjs'
 import fileCheck from 'lucide/dist/esm/icons/file-check.mjs'
 import highlighter from 'lucide/dist/esm/icons/highlighter.mjs'
 
-const icons = {
+type IconNode = [string, Record<string, string>?]
+
+const icons: Record<string, IconNode[]> = {
   'chevrons-up-down': chevronsUpDown,
   'chevrons-down-up': chevronsDownUp,
   'rows-2': rows2,
@@ -121,20 +124,26 @@ const icons = {
   'eclipse': eclipse
 }
 
-export default {
-  components: { CommitList, FilePanel, StatusBadge, Icon },
-  props: {
-    data: { type: Object, default: () => ({ sources: [] }) },
-    L: { type: Object, default: () => ({}) }
-  },
-  setup (props) {
-    const data = props.data
+type ControlValue = string
+interface Control {
+  id: string
+  label: string
+  title: string
+  icon: string
+  value?: ControlValue
+}
+
+const props = withDefaults(defineProps<{ data: DiffData; L?: Record<string, string> }>(), {
+  data: () => ({ sources: [] } as unknown as DiffData),
+  L: () => ({})
+})
+const data = props.data
     const ready = ref(false)
     // The earlier text of an inline mark is shown in one floating box outside the file panels, which clip their content.
     const popup = reactive({ show: false, x: 0, y: 0, text: '' })
-    const popupBox = ref(null)
-    let popupTarget = null
-    let hideTimer
+    const popupBox = ref<HTMLElement | null>(null)
+    let popupTarget: Element | null = null
+    let hideTimer: ReturnType<typeof setTimeout> | undefined
     const cancelHide = () => clearTimeout(hideTimer)
     const hidePopup = () => { cancelHide(); hideTimer = setTimeout(() => { popup.show = false; popupTarget = null }, 120) }
     function placePopup () {
@@ -148,15 +157,15 @@ export default {
       popup.x = Math.round(Math.min(Math.max(rect.left, 4), Math.max(4, innerWidth - box.width - 4)))
       popup.y = Math.round(Math.min(Math.max(y, 4), Math.max(4, innerHeight - box.height - 4)))
     }
-    async function showPopup (target) {
+    async function showPopup (target: HTMLElement) {
       cancelHide()
       popupTarget = target
-      popup.text = target.dataset.old
+      popup.text = target.dataset.old ?? ''
       popup.show = true
       await nextTick()
       placePopup()
     }
-    const markOf = event => event.target instanceof Element ? event.target.closest('#app [data-old]') : null
+    const markOf = (event: Event) => event.target instanceof Element ? event.target.closest('#app [data-old]') as HTMLElement | null : null
     document.addEventListener('mouseover', event => { const mark = markOf(event); if (mark) showPopup(mark) })
     document.addEventListener('mouseout', event => { if (markOf(event)) hidePopup() })
     document.addEventListener('focusin', event => { const mark = markOf(event); if (mark) showPopup(mark) })
@@ -166,38 +175,38 @@ export default {
       if (event.pointerType !== 'touch') return
       const mark = markOf(event)
       if (mark) showPopup(mark)
-      else if (!event.target.closest?.('#popup')) hidePopup()
+      else if (!(event.target as Element | null)?.closest?.('#popup')) hidePopup()
     })
     document.addEventListener('keydown', event => { if (event.key === 'Escape') { popup.show = false; popupTarget = null } })
     document.addEventListener('scroll', () => { if (popup.show) placePopup() }, true)
     const source = ref(-1)
     const input = ref('')
     const query = ref('')
-    const layout = ref('unified')
-    const scope = ref(data.full_text && ['diff', 'full', 'after'].includes(data.initial_scope) ? data.initial_scope : 'diff')
-    const whitespace = ref('spaceShow')
+    const layout = ref<Layout>('unified')
+    const scope = ref<Scope>(data.full_text && ['diff', 'full', 'after'].includes(data.initial_scope) ? data.initial_scope : 'diff')
+    const whitespace = ref<Whitespace>('spaceShow')
     // While whitespace is ignored, the counts come from the same matching as the page shows.
-    const spaceCounts = new WeakMap()
-    const shown = file => {
+    const spaceCounts = new WeakMap<DiffFile, Counts>()
+    const shown = (file: DiffFile): DiffFile | Counts => {
       if (whitespace.value === 'spaceShow' || file.added == null) return file
       if (!spaceCounts.has(file)) {
         const rows = ignoreSpace(parseDiff(file.body), true)
         spaceCounts.set(file, { added: rows.filter(row => row.kind === 'add').length, deleted: rows.filter(row => row.kind === 'del').length })
       }
-      return spaceCounts.get(file)
+      return spaceCounts.get(file)!
     }
-    const screen = ref('list')
+    const screen = ref<'list' | 'diff'>('list')
     const mobile = ref(matchMedia('(max-width: 767px)').matches)
-    /** @type {Record<string, boolean>} File disclosure state survives filtering and mobile screen switches. */
-    const opened = reactive({})
-    /** @type {Record<number, boolean>} Commit list disclosure state per source. */
-    const commits = reactive({})
+    /** File disclosure state survives filtering and mobile screen switches. */
+    const opened = reactive<Record<string, boolean>>({})
+    /** Commit list disclosure state per source. */
+    const commits = reactive<Record<number, boolean>>({})
     // The viewer's data-theme on the root, when set, decides the first value; otherwise the device does
     const forced = document.documentElement.dataset.theme
-    const theme = ref(['light', 'dark'].includes(forced) ? forced : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    const theme = ref<Theme>(['light', 'dark'].includes(forced as string) ? forced as Theme : matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
     try {
       const saved = localStorage.getItem('show-changes-theme')
-      if (['light', 'dark', 'hybrid'].includes(saved)) theme.value = saved
+      if (saved && ['light', 'dark', 'hybrid'].includes(saved)) theme.value = saved as Theme
     } catch {}
     watch(theme, value => {
       // The page's color roles switch on light or dark; hybrid keeps the dark roles and lights only the diffs
@@ -205,7 +214,7 @@ export default {
       try { localStorage.setItem('show-changes-theme', value) } catch {}
     }, { immediate: true })
     // Side-by-side widths only; the mobile layout switches screens instead.
-    const split = ref(null)
+    const split = ref<HTMLElement | null>(null)
     const defaultWidth = 360
     const minWidth = 200
     const maxWidth = () => Math.max(minWidth, (split.value?.clientWidth || innerWidth) - 360)
@@ -213,23 +222,22 @@ export default {
     const sidebarHidden = ref(false)
     const dragging = ref(false)
     try {
-      const saved = JSON.parse(localStorage.getItem('show-changes-sidebar') || '{}')
-      if (Number.isFinite(saved.width)) sidebarWidth.value = saved.width
+      const saved = JSON.parse(localStorage.getItem('show-changes-sidebar') || '{}') as { width?: unknown; hidden?: unknown }
+      if (Number.isFinite(saved.width)) sidebarWidth.value = saved.width as number
       sidebarHidden.value = saved.hidden === true
     } catch {}
-    const setWidth = value => { sidebarWidth.value = Math.round(Math.min(maxWidth(), Math.max(minWidth, value))) }
+    const setWidth = (value: number) => { sidebarWidth.value = Math.round(Math.min(maxWidth(), Math.max(minWidth, value))) }
     watch([sidebarWidth, sidebarHidden], ([width, hidden]) => {
       try { localStorage.setItem('show-changes-sidebar', JSON.stringify({ width, hidden })) } catch {}
     })
-    /** @param {PointerEvent} event */
-    function startDrag (event) {
+    function startDrag (event: PointerEvent) {
       if (event.button !== 0) return
       event.preventDefault()
-      const handle = event.currentTarget
-      const left = split.value.getBoundingClientRect().left
+      const handle = event.currentTarget as HTMLElement
+      const left = split.value!.getBoundingClientRect().left
       handle.setPointerCapture(event.pointerId)
       dragging.value = true
-      const move = e => setWidth(e.clientX - left)
+      const move = (e: PointerEvent) => setWidth(e.clientX - left)
       const stop = () => {
         dragging.value = false
         handle.removeEventListener('pointermove', move)
@@ -241,33 +249,33 @@ export default {
       handle.addEventListener('pointercancel', stop)
     }
     const fit = () => { if (!mobile.value) setWidth(sidebarWidth.value) }
-    let timer
+    let timer: ReturnType<typeof setTimeout> | undefined
     watch(input, value => {
       clearTimeout(timer)
       timer = setTimeout(() => { query.value = value.toLowerCase() }, 160)
     })
     const clearFilter = () => {
       input.value = ''
-      document.getElementById('filter').focus()
+      document.getElementById('filter')!.focus()
     }
     const media = matchMedia('(max-width: 767px)')
-    const resize = event => { mobile.value = event.matches }
+    const resize = (event: MediaQueryListEvent) => { mobile.value = event.matches }
     onMounted(() => {
       media.addEventListener('change', resize)
       addEventListener('resize', fit)
       fit()
       ready.value = true
-      document.getElementById('app').dataset.ready = 'true'
+      document.getElementById('app')!.dataset.ready = 'true'
     })
     onBeforeUnmount(() => {
       removeEventListener('resize', fit)
       clearTimeout(timer)
       media.removeEventListener('change', resize)
     })
-    const records = data.sources.flatMap((source, ri) => source.files.map((file, fi) => ({ id: `f-${ri}-${fi}`, file, source, ri })))
+    const records: FileItem[] = data.sources.flatMap((source, ri) => source.files.map((file, fi) => ({ id: `f-${ri}-${fi}`, file, source, ri })))
     // Cache only raw searchable content, never patch headers, hunk metadata or line markers.
-    const searchCache = new WeakMap()
-    const content = file => {
+    const searchCache = new WeakMap<DiffFile, Record<string, string[]>>()
+    const content = (file: DiffFile): string[] => {
       let cache = searchCache.get(file)
       if (!cache) {
         cache = {}
@@ -279,28 +287,28 @@ export default {
     const contentOnly = ref(false)
     const visible = computed(() => records.filter(item => (source.value === -1 || source.value === item.ri) && (!contentOnly.value || contentChanged(item.file)) && (!query.value || [item.file.path, item.file.old || ''].some(path => path.toLowerCase().includes(query.value)) || content(item.file).some(text => text.includes(query.value)))))
     const groups = computed(() => {
-      const result = new Map()
+      const result = new Map<string, { name: string; files: FileItem[] }>()
       for (const item of visible.value) {
         const parts = item.file.path.split('/')
         const directory = parts.slice(0, Math.min(data.group_depth, parts.length - 1)).join('/') || T('root')
         const name = item.source.name + ' / ' + directory
         if (!result.has(name)) result.set(name, { name, files: [] })
-        result.get(name).files.push(item)
+        result.get(name)!.files.push(item)
       }
       return [...result.values()]
     })
     const totals = computed(() => visible.value.reduce((sum, item) => ({ added: sum.added + (shown(item.file).added || 0), deleted: sum.deleted + (shown(item.file).deleted || 0) }), { added: 0, deleted: 0 }))
     const hasFull = records.some(item => typeof item.file.full_body === 'string')
-    const controls = [
+    const controls: Array<{ label: string; items: Control[] }> = [
       { label: T('ctlFold'), items: [{ id: 'openAll', label: T('openAll'), title: T('openAllTitle'), icon: 'chevrons-up-down' }, { id: 'closeAll', label: T('closeAll'), title: T('closeAllTitle'), icon: 'chevrons-down-up' }] },
       { label: T('ctlLayout'), items: [{ id: 'unified', label: T('layoutUnified'), title: T('layoutUnifiedTitle'), icon: 'rows-2', value: 'layout' }, { id: 'split', label: T('layoutSplit'), title: T('layoutSplitTitle'), icon: 'columns-2', value: 'layout' }, { id: 'inline', label: T('layoutInline'), title: T('layoutInlineTitle'), icon: 'highlighter', value: 'layout' }] },
       ...(hasFull ? [{ label: T('ctlScope'), items: [{ id: 'diff', label: T('scopeDiff'), title: T('scopeDiffTitle'), icon: 'file-diff', value: 'scope' }, { id: 'full', label: T('scopeFull'), title: T('scopeFullTitle'), icon: 'file-text', value: 'scope' }, { id: 'after', label: T('scopeAfter'), title: T('scopeAfterTitle'), icon: 'file-check', value: 'scope' }] }] : []),
       { label: T('ctlSpace'), items: [{ id: 'spaceShow', label: T('spaceShow'), title: T('spaceShowTitle'), icon: 'pilcrow', value: 'whitespace' }, { id: 'spaceIgnore', label: T('spaceIgnore'), title: T('spaceIgnoreTitle'), icon: 'eye-off', value: 'whitespace' }] },
       { label: T('ctlTheme'), items: [{ id: 'light', label: T('themeLight'), title: T('themeLightTitle'), icon: 'sun', value: 'theme' }, { id: 'dark', label: T('themeDark'), title: T('themeDarkTitle'), icon: 'moon', value: 'theme' }, { id: 'hybrid', label: T('themeHybrid'), title: T('themeHybridTitle'), icon: 'eclipse', value: 'theme' }] }
     ]
-    const values = { layout, scope, theme, whitespace }
-    const selected = control => control.value ? values[control.value].value === control.id : false
-    const activate = control => {
+    const values: Record<ControlValue, { value: string }> = { layout, scope, theme, whitespace }
+    const selected = (control: Control) => control.value ? values[control.value].value === control.id : false
+    const activate = (control: Control) => {
       if (control.value) values[control.value].value = control.id
       else visible.value.forEach(item => { opened[item.id] = control.id === 'openAll' })
     }
@@ -308,9 +316,9 @@ export default {
     const canFilter = records.some(item => !contentChanged(item.file))
     // Closing a file from its header keeps the next file's header where the viewer was looking:
     // at the same place if it was on screen, otherwise at the top of the scroll area.
-    const toggleFile = async id => {
+    const toggleFile = async (id: string) => {
       if (!opened[id]) { opened[id] = true; return }
-      const main = document.getElementById('main')
+      const main = document.getElementById('main')!
       const node = document.getElementById(id)
       const next = node?.nextElementSibling
       const top = () => main.getBoundingClientRect().top
@@ -319,11 +327,11 @@ export default {
       opened[id] = false
       await nextTick()
       if (!scrolledInto) return
-      if (!next) { main.scrollTop += node.getBoundingClientRect().top - top(); return }
-      const target = before >= 0 && before < main.clientHeight ? before : 0
+      if (!next) { main.scrollTop += node!.getBoundingClientRect().top - top(); return }
+      const target = before !== null && before >= 0 && before < main.clientHeight ? before : 0
       main.scrollTop += next.getBoundingClientRect().top - top() - target
     }
-    const jump = async id => {
+    const jump = async (id: string) => {
       opened[id] = true
       screen.value = 'diff'
       await nextTick()
@@ -346,26 +354,26 @@ export default {
     })
     watch(hits, () => { current.value = -1 })
     const hitLabel = computed(() => !hits.value.length ? T('hitNone') : current.value < 0 ? T(hits.value.length === 1 ? 'hitTotalOne' : 'hitTotal', { n: hits.value.length }) : T('hitPosition', { i: current.value + 1, n: hits.value.length }))
-    const settle = () => new Promise(resolve => setTimeout(resolve, 25))
+    const settle = () => new Promise<void>(resolve => setTimeout(resolve, 25))
     /** Bring a hit to the middle of the screen, opening its file and waiting for its lines to be drawn. */
     let revealing = 0
-    async function reveal ({ id, line }) {
+    async function reveal ({ id, line }: { id: string; line: number }) {
       // A later move takes over: an earlier one that is still waiting for lines to be drawn gives up.
       const turn = ++revealing
       document.querySelectorAll('.hit-current').forEach(node => node.classList.remove('hit-current'))
       if (line >= 0) opened[id] = true
       screen.value = 'diff'
       await nextTick()
-      const main = document.getElementById('main')
-      const node = document.getElementById(id)
-      const place = (target, middle) => { main.scrollTop += target.getBoundingClientRect().top - main.getBoundingClientRect().top - (middle ? (main.clientHeight - target.offsetHeight) / 2 : 12) }
+      const main = document.getElementById('main')!
+      const node = document.getElementById(id)!
+      const place = (target: Element, middle: boolean) => { main.scrollTop += target.getBoundingClientRect().top - main.getBoundingClientRect().top - (middle ? (main.clientHeight - (target as HTMLElement).offsetHeight) / 2 : 12) }
       place(node, false)
       if (line < 0) {
-        node.querySelector('.file-header-row').classList.add('hit-current')
+        node.querySelector('.file-header-row')!.classList.add('hit-current')
         return
       }
       // A panel draws its lines once it is near the screen, so scroll to it first and wait.
-      let row
+      let row: Element | undefined
       for (let tries = 0; tries < 120 && !row; tries++) {
         row = node.querySelectorAll('.diff-body tbody tr')[line]
         if (!row) await settle()
@@ -378,7 +386,7 @@ export default {
       place(row, true)
       row.classList.add('hit-current')
     }
-    async function step (delta) {
+    async function step (delta: number) {
       clearTimeout(timer)
       query.value = input.value.toLowerCase()
       await nextTick()
@@ -387,13 +395,10 @@ export default {
       current.value = current.value < 0 ? (delta > 0 ? 0 : list.length - 1) : (current.value + delta + list.length) % list.length
       await reveal(list[current.value])
     }
-    const onEnter = event => {
+    const onEnter = (event: KeyboardEvent) => {
       // The Enter that confirms a Japanese conversion does not move.
       if (event.isComposing || event.keyCode === 229) return
       event.preventDefault()
       step(event.shiftKey ? -1 : 1)
     }
-    return { icons, arrowLeft, chevronDown, chevronUp, panelLeftClose, panelLeftOpen, listFilter, x, popup, popupBox, cancelHide, hidePopup, split, sidebarWidth, sidebarHidden, dragging, minWidth, maxWidth, defaultWidth, setWidth, startDrag, data, ready, source, input, contentOnly, query, layout, scope, whitespace, shown, theme, screen, mobile, opened, commits, visible, groups, totals, hasFull, controls, selected, activate, jump, canFilter, toggleFile, clearFilter, hits, hitLabel, step, onEnter }
-  }
-}
 </script>

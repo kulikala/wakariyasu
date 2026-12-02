@@ -25,6 +25,7 @@
   },
   "scripts": {
     "build": "vp build",
+    "typecheck": "vue-tsc --noEmit -p tsconfig.json",
     "test": "node --test test/",
     "prepack": "vp build"
   },

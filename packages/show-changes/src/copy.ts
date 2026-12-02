@@ -1,7 +1,7 @@
 /** Copy text from a click handler; fall back to a hidden textarea where the Clipboard API is missing or refused. */
-export function copyText (text) {
+export function copyText (text: string): Promise<boolean> {
   const fallback = () => {
-    const selection = getSelection()
+    const selection = getSelection()!
     const ranges = Array.from({ length: selection.rangeCount }, (_, i) => selection.getRangeAt(i))
     const area = document.createElement('textarea')
     area.value = text

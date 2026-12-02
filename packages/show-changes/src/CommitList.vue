@@ -31,47 +31,43 @@
   </section>
 </template>
 
-<script>
+<script setup lang="ts">
 import { ref, computed, reactive } from 'vue'
-import { dayLabel, monthDay } from './render.js'
-import { T } from './labels.js'
+import { dayLabel, monthDay } from './render.ts'
+import { T } from './labels.ts'
 import Icon from './Icon.vue'
+import type { DiffSource } from './types.ts'
 
 import chevronDown from 'lucide/dist/esm/icons/chevron-down.mjs'
 import chevronRight from 'lucide/dist/esm/icons/chevron-right.mjs'
 import gitCommitHorizontal from 'lucide/dist/esm/icons/git-commit-horizontal.mjs'
 import arrowRight from 'lucide/dist/esm/icons/arrow-right.mjs'
 
-export default {
-  components: { Icon },
-  props: ['item', 'open'],
-  emits: ['toggle'],
-  setup (props) {
-    const all = ref(false)
-    const expanded = reactive({})
-    const short = hash => hash ? hash.slice(0, 7) : ''
-    // Newest first, grouped by the author's calendar day as written in the ISO date.
-    const days = computed(() => {
-      const list = [...props.item.commits].reverse()
-      const shown = all.value ? list : list.slice(0, 10)
-      const groups = []
-      for (const [hash, date, subject] of shown) {
-        const day = String(date).slice(0, 10)
-        const scope = /^([\w.\/-]+)\s*[：:]\s*(.+)$/s.exec(subject)
-        if (groups.at(-1)?.day !== day) groups.push({ day, label: dayLabel(day), commits: [] })
-        groups.at(-1).commits.push({ hash, time: String(date).slice(11, 16), tag: scope?.[1] || '', text: scope?.[2] || subject })
-      }
-      return groups
-    })
-    const span = computed(() => {
-      const dates = props.item.commits.map(c => String(c[1]).slice(0, 10)).filter(Boolean)
-      if (!dates.length) return ''
-      const first = monthDay(dates[0])
-      const last = monthDay(dates.at(-1))
-      return first === last ? first : T('spanRange', { first, last })
-    })
-    const rest = computed(() => Math.max(0, props.item.commits.length - 10))
-    return { all, expanded, short, days, span, rest, chevronDown, chevronRight, gitCommitHorizontal, arrowRight }
+const props = defineProps<{ item: DiffSource; open: boolean }>()
+defineEmits<{ toggle: [] }>()
+
+const all = ref(false)
+const expanded = reactive<Record<string, boolean>>({})
+const short = (hash: string) => hash ? hash.slice(0, 7) : ''
+// Newest first, grouped by the author's calendar day as written in the ISO date.
+const days = computed(() => {
+  const list = [...props.item.commits].reverse()
+  const shown = all.value ? list : list.slice(0, 10)
+  const groups: Array<{ day: string; label: string; commits: Array<{ hash: string; time: string; tag: string; text: string }> }> = []
+  for (const [hash, date, subject] of shown) {
+    const day = String(date).slice(0, 10)
+    const scope = /^([\w.\/-]+)\s*[：:]\s*(.+)$/s.exec(subject)
+    if (groups.at(-1)?.day !== day) groups.push({ day, label: dayLabel(day), commits: [] })
+    groups.at(-1)!.commits.push({ hash, time: String(date).slice(11, 16), tag: scope?.[1] || '', text: scope?.[2] || subject })
   }
-}
+  return groups
+})
+const span = computed(() => {
+  const dates = props.item.commits.map(c => String(c[1]).slice(0, 10)).filter(Boolean)
+  if (!dates.length) return ''
+  const first = monthDay(dates[0])
+  const last = monthDay(dates.at(-1)!)
+  return first === last ? first : T('spanRange', { first, last })
+})
+const rest = computed(() => Math.max(0, props.item.commits.length - 10))
 </script>

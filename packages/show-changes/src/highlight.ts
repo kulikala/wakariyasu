@@ -1,8 +1,9 @@
 import hljs from 'highlight.js/lib/core'
-import { languageForPath } from './diff.js'
+import type { LanguageFn } from 'highlight.js'
+import { languageForPath } from './diff.ts'
 
 // Same nine languages the single-file template registered, loaded only when the data uses them.
-const LANGUAGES = {
+const LANGUAGES: Record<string, () => Promise<{ default: LanguageFn }>> = {
   javascript: () => import('highlight.js/lib/languages/javascript'),
   typescript: () => import('highlight.js/lib/languages/typescript'),
   python: () => import('highlight.js/lib/languages/python'),
@@ -15,8 +16,8 @@ const LANGUAGES = {
 }
 
 /** Load and register the languages that the given files select, before the first render. */
-export async function loadLanguages (files) {
-  const names = new Set()
+export async function loadLanguages (files: Array<{ path: string }> | undefined) {
+  const names = new Set<string>()
   for (const file of files || []) {
     const name = languageForPath(file.path)
     if (name && LANGUAGES[name]) names.add(name)

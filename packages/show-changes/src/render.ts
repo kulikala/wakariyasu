@@ -1,41 +1,46 @@
 import hljs from 'highlight.js/lib/core'
-import { T } from './labels.js'
-import { LANGUAGE_BY_EXTENSION, displayRows, esc, hasChange, plan, spaceHTML, squash } from './diff.js'
+import { T } from './labels.ts'
+import { LANGUAGE_BY_EXTENSION, displayRows, esc, hasChange, plan, spaceHTML, squash } from './diff.ts'
+import type { DiffRow, PairRange, WordDiff } from './diff.ts'
+import type { DiffFile } from './types.ts'
 
-const tokenClasses = { keyword: 'text-purple-600', string: 'text-emerald-700', number: 'text-orange-600', comment: 'text-slate-500 italic', title: 'text-blue-600', attr: 'text-blue-600', built_in: 'text-cyan-700' }
+const tokenClasses: Record<string, string> = { keyword: 'text-purple-600', string: 'text-emerald-700', number: 'text-orange-600', comment: 'text-slate-500 italic', title: 'text-blue-600', attr: 'text-blue-600', built_in: 'text-cyan-700' }
+
+type InlineDiff = Pick<WordDiff, 'changes' | 'dels'>
 
 /**
  * Formatting and search use original text offsets, including matches spanning syntax tokens.
- * @param {string} text Original line without its diff marker
- * @param {string} path File path used to select the language
- * @param {string} query Lowercase search term
- * @param {[number, number] | null} [change] Changed character interval
- * @param {string} [kind] Row kind ('add' or 'del') that picks the changed-word color
- * @param {number} [lead] Length of leading whitespace that differs from the paired line
- * @param {{changes: Array<[number, number, string]>, dels: Array<[number, string]>}} [inline] Inline layout: changed intervals with their earlier text, and deletion points
- * @returns {string} Escaped line markup
+ * @param text Original line without its diff marker
+ * @param path File path used to select the language
+ * @param query Lowercase search term
+ * @param change Changed character interval
+ * @param kind Row kind ('add' or 'del') that picks the changed-word color
+ * @param lead Length of leading whitespace that differs from the paired line
+ * @param inline Inline layout: changed intervals with their earlier text, and deletion points
+ * @returns Escaped line markup
  */
-export function textHTML (text, path, query, change, kind, lead, inline) {
-  const ranges = []
-  const add = (start, end, cls, attrs = '') => ranges.push([start, end, cls, attrs])
-  const oldAttrs = old => old ? ` data-old="${esc(old)}" tabindex="0"` : ''
-  const marks = new Map((inline?.dels || []).map(([at, old]) => [at, `<span class="inline-del"${oldAttrs(old || '↵')}></span>`]))
-  const ext = path.split('.').pop().toLowerCase()
+export function textHTML (text: string, path: string, query: string, change?: PairRange, kind?: string, lead?: number, inline?: InlineDiff | null): string {
+  const ranges: Array<[number, number, string, string]> = []
+  const add = (start: number, end: number, cls: string, attrs = '') => ranges.push([start, end, cls, attrs])
+  const oldAttrs = (old: string) => old ? ` data-old="${esc(old)}" tabindex="0"` : ''
+  const marks = new Map<number, string>((inline?.dels || []).map(([at, old]): [number, string] => [at, `<span class="inline-del"${oldAttrs(old || '↵')}></span>`]))
+  const ext = path.split('.').pop()!.toLowerCase()
   if (['md', 'markdown', 'mdx'].includes(ext)) {
     if (/^#{1,6}\s/.test(text)) add(0, text.length, 'text-base font-bold')
-    for (const [pattern, cls] of [[/\*\*[^*]+\*\*/g, 'font-bold'], [/`[^`]+`/g, 'rounded bg-slate-200 text-slate-800'], [/\[[^\]]+\]\([^)]+\)/g, 'text-teal-600 underline'], [/^\s*(?:[-*+] |\d+\. )/g, 'font-bold text-slate-500']]) {
+    const markPatterns: Array<[RegExp, string]> = [[/\*\*[^*]+\*\*/g, 'font-bold'], [/`[^`]+`/g, 'rounded bg-slate-200 text-slate-800'], [/\[[^\]]+\]\([^)]+\)/g, 'text-teal-600 underline'], [/^\s*(?:[-*+] |\d+\. )/g, 'font-bold text-slate-500']]
+    for (const [pattern, cls] of markPatterns) {
       for (const match of text.matchAll(pattern)) add(match.index, match.index + match[0].length, cls)
     }
   } else if (Object.hasOwn(LANGUAGE_BY_EXTENSION, ext) && hljs.getLanguage(LANGUAGE_BY_EXTENSION[ext])) {
     const fragment = document.createElement('template')
     fragment.innerHTML = hljs.highlight(text, { language: LANGUAGE_BY_EXTENSION[ext], ignoreIllegals: true }).value
     let offset = 0
-    const visit = (node, styles = '') => {
+    const visit = (node: Node, styles = '') => {
       if (node.nodeType === 3) {
-        add(offset, offset + node.textContent.length, styles)
-        offset += node.textContent.length
+        add(offset, offset + node.textContent!.length, styles)
+        offset += node.textContent!.length
       } else {
-        const cls = [...(node.classList || [])].map(name => tokenClasses[name.replace('hljs-', '')] || '').join(' ')
+        const cls = [...((node as Element).classList || [])].map(name => tokenClasses[name.replace('hljs-', '')] || '').join(' ')
         node.childNodes.forEach(child => visit(child, styles + ' ' + cls))
       }
     }
@@ -65,7 +70,7 @@ export function textHTML (text, path, query, change, kind, lead, inline) {
       start = hit + query.length
     }
   }
-  const cuts = [...new Set([0, text.length, ...marks.keys(), ...ranges.flatMap(range => range.slice(0, 2))])].sort((a, b) => a - b)
+  const cuts = [...new Set<number>([0, text.length, ...marks.keys(), ...ranges.flatMap(range => [range[0], range[1]])])].sort((a, b) => a - b)
   return cuts.slice(0, -1).map((start, i) => {
     const end = cuts[i + 1]
     const active = ranges.filter(([a, b]) => start >= a && end <= b)
@@ -77,7 +82,7 @@ export function textHTML (text, path, query, change, kind, lead, inline) {
 }
 
 /** The changed file as it reads afterwards: changed lines by background color only, numbered by the new file. */
-export function renderAfter (file, rows, query, plain) {
+export function renderAfter (file: DiffFile, rows: DiffRow[], query: string, plain: boolean): string {
   if (typeof file.full_body !== 'string') return '<p class="p-3 text-xs text-muted">' + T('fullMissing') + '</p>'
   if (file.status[0] === 'D') return '<p class="after-empty p-3 text-muted">' + T('afterDeleted') + '</p>'
   if (!rows.length) return '<p class="after-empty p-3 text-muted">' + T('afterEmpty') + '</p>'
@@ -86,26 +91,26 @@ export function renderAfter (file, rows, query, plain) {
   return `<table data-layout="after" data-scope="after" class="w-full table-fixed border-collapse font-mono text-xs leading-relaxed"><colgroup><col style="width:calc(${digits}ch + 10px)"><col></colgroup><tbody>${body.join('')}</tbody></table>`
 }
 
-export function renderDiff (file, layout, scope, query, whitespace, plain = false) {
+export function renderDiff (file: DiffFile, layout: string, scope: string, query: string, whitespace: string, plain = false): string {
   const { parsed, rows } = displayRows(file, scope, whitespace, T)
   if (scope === 'after') return renderAfter(file, rows, query, plain)
   if (parsed.length && !hasChange(rows) && hasChange(parsed)) return '<p class="space-only p-3 text-muted">' + T('spaceOnly') + '</p>'
-  const digits = key => String(rows.reduce((max, row) => Math.max(max, row[key] || 0), 1)).length
-  const gutter = key => `<col style="width:calc(${digits(key)}ch + 10px)">`
-  const ln = value => `<td class="w-px whitespace-nowrap border-r border-line px-1 text-right align-top text-muted select-none">${value ?? ''}</td>`
-  const code = (row, range) => {
+  const digits = (key: 'old' | 'current') => String(rows.reduce((max, row) => Math.max(max, row[key] || 0), 1)).length
+  const gutter = (key: 'old' | 'current') => `<col style="width:calc(${digits(key)}ch + 10px)">`
+  const ln = (value?: number | null) => `<td class="w-px whitespace-nowrap border-r border-line px-1 text-right align-top text-muted select-none">${value ?? ''}</td>`
+  const code = (row: DiffRow | undefined, range?: PairRange) => {
     const color = row?.kind === 'add' ? 'bg-add' : row?.kind === 'del' ? 'bg-del' : ''
-    return `<td class="px-1 align-top whitespace-pre-wrap break-all ${color}">${row ? `<span class="inline-block w-3 text-muted select-none">${row.kind === 'add' ? '+' : row.kind === 'del' ? '-' : ' '}</span><span class="line-text">${textHTML(row.text, file.path, query, range && range[0] < range[1] ? range : null, row.kind, range?.[2])}</span>` : ''}</td>`
+    const lead = range && range.length > 2 ? range[2] : undefined
+    return `<td class="px-1 align-top whitespace-pre-wrap break-all ${color}">${row ? `<span class="inline-block w-3 text-muted select-none">${row.kind === 'add' ? '+' : row.kind === 'del' ? '-' : ' '}</span><span class="line-text">${textHTML(row.text, file.path, query, range && range[0] < range[1] ? range : null, row.kind, lead)}</span>` : ''}</td>`
   }
   if (layout === 'inline') {
-    const inlineCell = (row, inline, whole) => `<td class="px-1 align-top whitespace-pre-wrap break-all ${whole ? 'bg-add' : ''}"><span class="line-text">${textHTML(row.text, file.path, query, null, row.kind === 'context' ? 'context' : 'inline', undefined, inline)}</span></td>`
+    const inlineCell = (row: DiffRow, inline: InlineDiff | null, whole: boolean) => `<td class="px-1 align-top whitespace-pre-wrap break-all ${whole ? 'bg-add' : ''}"><span class="line-text">${textHTML(row.text, file.path, query, null, row.kind === 'context' ? 'context' : 'inline', undefined, inline)}</span></td>`
     const lines = plan(rows, layout).map(entry => {
       if (entry.kind === 'hunk') return `<tr><td colspan="2" class="hunk sticky top-[var(--head,0px)] z-[5] bg-hunk px-2 py-1 text-muted whitespace-pre-wrap break-all">${esc(entry.row.text)}</td></tr>`
       if (entry.kind === 'band') return `<tr><td colspan="2" class="px-1 py-0"><div class="inline-band-mark" tabindex="0" data-old="${esc(entry.old || '↵')}"></div></td></tr>`
-      const row = entry.row
-      if (entry.kind === 'inline') return `<tr>${ln(row.current)}${inlineCell(row, entry.diff, false)}</tr>`
-      if (entry.kind === 'line') return `<tr>${ln(row.current)}${inlineCell(row, { changes: row.text ? [[0, row.text.length, '']] : [], dels: [] }, true)}</tr>`
-      return `<tr>${ln(row.current)}${inlineCell(row, null, false)}</tr>`
+      if (entry.kind === 'inline') return `<tr>${ln(entry.row.current)}${inlineCell(entry.row, entry.diff, false)}</tr>`
+      if (entry.kind === 'line') return `<tr>${ln(entry.row.current)}${inlineCell(entry.row, { changes: entry.row.text ? [[0, entry.row.text.length, '']] : [], dels: [] }, true)}</tr>`
+      return ''
     })
     return lines.length ? `<table data-layout="inline" data-scope="${scope}" class="w-full table-fixed border-collapse font-mono text-xs leading-relaxed"><colgroup>${gutter('current')}<col></colgroup><tbody>${lines.join('')}</tbody></table>` : '<p class="p-3 text-muted">' + T('noTextRows') + '</p>'
   }
@@ -117,6 +122,7 @@ export function renderDiff (file, layout, scope, query, whitespace, plain = fals
       return layout === 'split' ? `<tr>${ln(row.old)}${code(row.before === undefined ? row : { ...row, text: row.before })}${ln(row.current)}${code(row)}</tr>` : `<tr>${ln(row.old)}${ln(row.current)}${code(row)}</tr>`
     }
     if (entry.kind === 'split') return `<tr>${ln(entry.a?.old)}${code(entry.a, entry.ra)}${ln(entry.b?.current)}${code(entry.b, entry.rb)}</tr>`
+    if (entry.kind !== 'line') return ''
     const row = entry.row
     return row.kind === 'del' ? `<tr class="bg-del">${ln(row.old)}${ln()}${code(row, entry.range)}</tr>` : `<tr class="bg-add">${ln()}${ln(row.current)}${code(row, entry.range)}</tr>`
   })
@@ -124,27 +130,27 @@ export function renderDiff (file, layout, scope, query, whitespace, plain = fals
   return output.length ? `<table data-layout="${layout}" data-scope="${scope}" class="w-full table-fixed border-collapse font-mono text-xs leading-relaxed"><colgroup>${cols}</colgroup><tbody>${output.join('')}</tbody></table>` : '<p class="p-3 text-muted">' + T('noTextRows') + '</p>'
 }
 
-const modeNames = { 100644: 'modeRegular', 100755: 'modeExecutable', 120000: 'modeSymlink', 160000: 'modeSubmodule' }
-const modeName = mode => T('modeFormat', { name: T(modeNames[mode] || 'modeOther'), mode })
+const modeNames: Record<string, string> = { 100644: 'modeRegular', 100755: 'modeExecutable', 120000: 'modeSymlink', 160000: 'modeSubmodule' }
+const modeName = (mode: string) => T('modeFormat', { name: T(modeNames[mode] || 'modeOther'), mode })
 /** Describe a mode change, an executable file or a symbolic link; empty for an unchanged regular file. */
-export function modeText (file) {
+export function modeText (file: DiffFile): string {
   const { old_mode: before, new_mode: after } = file
-  const parts = []
+  const parts: string[] = []
   if (before && after && before !== after) parts.push(`${modeName(before)} → ${modeName(after)}`)
-  else if ((after || before) && (after || before) !== '100644') parts.push(modeName(after || before))
+  else if ((after || before) && (after || before) !== '100644') parts.push(modeName((after || before)!))
   if ([before, after].includes('120000')) parts.push(T('symlinkNote'))
   return parts.join(T('partSep'))
 }
 
-export function dayLabel (day) {
+export function dayLabel (day: string): string {
   const date = new Date(day + 'T00:00:00')
   if (Number.isNaN(date.getTime())) return day
-  const pad = number => String(number).padStart(2, '0')
+  const pad = (number: number) => String(number).padStart(2, '0')
   return T('dayFormat', { y: date.getFullYear(), m: date.getMonth() + 1, d: date.getDate(), mm: pad(date.getMonth() + 1), dd: pad(date.getDate()), w: T('weekdays').split(',')[date.getDay()] })
 }
 
 // Dates follow the page's language through the labels.
-export function monthDay (day) {
+export function monthDay (day: string): string {
   const [, month, date] = /^\d{4}-(\d{2})-(\d{2})/.exec(day) || []
-  return month ? T('monthDay', { m: Number(month), d: Number(date), mm: month, dd: date }) : day
+  return month ? T('monthDay', { m: Number(month), d: Number(date), mm: month, dd: date! }) : day
 }

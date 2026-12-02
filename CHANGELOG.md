@@ -5,6 +5,14 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [1.4.0] - 2026-12-02
+
+### Changed
+
+- The pages of `show-changes` and `session-status` load the code that draws them, and the words of their language, from npm packages on jsDelivr. A page is about a ninth of its former size for `session-status` and less than half for `show-changes`, and opens with less script to load. It looks and works as before, and still needs a network connection.
+- The `session-status` page softly tints the paragraph, list item or table row under the pointer, so your eye keeps its place.
+- Pages made with `compose-page` tint the block under the pointer in the same way, take the copy button for selected text from a shared package, and embed larger data packed with utfpack.
+
 ## [1.3.0] - 2026-12-01
 
 ### Added
@@ -224,6 +232,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - A hook that loads the rules at the start of a session, and `AGENTS.snippet.md` for other agents.
 
+[1.4.0]: https://github.com/kulikala/wakariyasu/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/kulikala/wakariyasu/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/kulikala/wakariyasu/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/kulikala/wakariyasu/compare/v1.0.3...v1.1.0

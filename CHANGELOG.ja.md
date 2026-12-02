@@ -5,6 +5,14 @@
 バージョンの番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
 規則やスキルの書き方が変わり、エージェントの振る舞いが変わる変更は、マイナーバージョンを上げます。
 
+## [1.4.0] - 2026-12-02
+
+### 変更
+
+- `show-changes` と `session-status` のページが、ページを描くコードとその言語の文言を、jsDelivr 上の npm のパッケージから読むようにした。ページの大きさは `session-status` で約9分の1、`show-changes` で半分以下になり、開くときに読むスクリプトも減った。見た目と動きは変わらず、開くにはこれまでどおりネットワークへの接続が要る。
+- `session-status` のページで、ポインターを置いた段落・箇条の項目・表の行を薄く色付けし、読んでいる場所を見失わないようにした。
+- `compose-page` で作るページも、ポインターを置いたまとまりを同じように色付けし、選んだ文字のコピーのボタンを共通のパッケージから読み、大きなデータは utfpack で圧縮して埋め込むようにした。
+
 ## [1.3.0] - 2026-12-01
 
 ### 追加
@@ -224,6 +232,7 @@
 - スキル `session-status`・`explain-clearly`・`remove-meta-narrative`・`review-for-readers`。
 - セッションの始めに規則を読み込むフックと、ほかのエージェントに貼る `AGENTS.snippet.md`。
 
+[1.4.0]: https://github.com/kulikala/wakariyasu/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/kulikala/wakariyasu/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/kulikala/wakariyasu/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/kulikala/wakariyasu/compare/v1.0.3...v1.1.0

@@ -234,10 +234,9 @@ def main():
     assert '<title>' + html.escape(hostile['title']) + '</title>' in escaped
     assert 'id="packed"' in escaped
     # A packed string that could close the script or open an HTML comment is refused.
-    real_pack = build.utfpack_pack.pack
+    real_pack = build.utfpack_pack
     for bad in ('</script', '<!--'):
-        build.utfpack_pack.pack = lambda files, emit='html', embed_decoder=False, bad=bad, **options: {
-            'string': 'x' + bad, 'codec': 'deflate', 'format': 'base91', 'entry': 'utfpack/base91', 'module': ''}
+        build.utfpack_pack = lambda payload, embed_decoder=False, options=(), bad=bad: ('x' + bad, None)
         try:
             build.make_html(data, template)
         except ValueError as error:
@@ -246,14 +245,13 @@ def main():
             raise AssertionError(f'The packed data check did not stop {bad}')
     # A first pack that would close the script is packed again in another format.
     calls = []
-    def flaky(files, emit='html', embed_decoder=False, **options):
+    def flaky(payload, embed_decoder=False, options=()):
         calls.append(options)
-        return real_pack(files, emit=emit, embed_decoder=embed_decoder, **options) if len(calls) > 1 else {
-            'string': 'x</script', 'codec': 'deflate', 'format': 'base91', 'entry': 'utfpack/base91', 'module': ''}
-    build.utfpack_pack.pack = flaky
+        return real_pack(payload, embed_decoder, options) if len(calls) > 1 else ('x</script', None)
+    build.utfpack_pack = flaky
     retried = build.make_html(data, template)
-    assert len(calls) == 2 and calls[1] == {'ascii': True} and 'x</script' not in retried
-    build.utfpack_pack.pack = real_pack
+    assert len(calls) == 2 and calls[1] == ('--ascii',) and 'x</script' not in retried
+    build.utfpack_pack = real_pack
     # The words for a failed load come in the page's language, outside the packed data.
     ja_words = json.loads((SCRIPTS.parent / 'lang' / 'ja' / 'labels.json').read_text(encoding='utf-8'))
     ja_page = command([*cli, '--data-version', 'for-check', '--lang', 'ja', '-o', '-'])

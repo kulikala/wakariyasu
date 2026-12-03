@@ -15,15 +15,15 @@ import sys
 
 sys.dont_write_bytecode = True
 import labels as labels_module  # noqa: E402
-# utfpack's packer (MIT, https://github.com/kulikala/utfpack), copied into this folder at the version below.
-import utfpack_pack  # noqa: E402
+import tempfile  # noqa: E402
 
 SCHEMA_VERSION = 2
 INITIAL_SCOPES = ('diff', 'full', 'after')
 CDN = 'https://cdn.jsdelivr.net/npm/'
-# The decoder module of the same utfpack version as the copied packer, and its integrity value from that version's
-# dist/cdn/sri.json. The page refuses the module if the file on jsDelivr differs.
-UTFPACK_VERSION = utfpack_pack.VERSION
+# utfpack packs the data: build.py runs the npm package's command (`utfpack pack`) at this version through npx, and the
+# page loads the decoder module of the same version, with its integrity value from that version's dist/cdn/sri.json. The
+# browser refuses the module if the file on jsDelivr differs.
+UTFPACK_VERSION = '0.1.0'
 UTFPACK_MODULE_URL = f'{CDN}utfpack@{UTFPACK_VERSION}/dist/cdn/utfpack.mjs'
 UTFPACK_MODULE_INTEGRITY = 'sha384-tzg+8GDE8NiPf5F7ZG+0uvqs+92+tOnVL2cBhYJLeJxuYIeU9kDkbZ281na1oNNF'
 # The package that renders the page, loaded from jsDelivr. The version is kept equal to packages/show-changes/package.json
@@ -48,6 +48,29 @@ NOTICE_NO_DIFF = 'There is no difference in content.'
 NOTICE_SUBMODULE = 'For a submodule, the diff of the referenced commit is shown.'
 NOTICE_NO_FULL = 'The full text cannot be restored from a diff file, so it is not included.'
 DEFAULT_TITLE = 'Diff review'
+
+
+def utfpack_pack(payload, embed_decoder=False, options=()):
+    """Pack the data with utfpack's command; return the packed string and, with embed_decoder, the decoder script."""
+    npx = shutil.which('npx')
+    if not npx:
+        sys.stderr.write(f'error: building a page needs npx (Node.js 22 or later) to run utfpack@{UTFPACK_VERSION}\n')
+        sys.exit(2)
+    with tempfile.TemporaryDirectory() as folder:
+        Path(folder, 'data.json').write_text(payload, encoding='utf-8')
+        command = [npx, '--yes', f'utfpack@{UTFPACK_VERSION}', 'pack', 'data.json', '--emit', 'script', *options]
+        if embed_decoder:
+            command.append('--embed-decoder')
+        result = subprocess.run(command, cwd=folder, capture_output=True, text=True, encoding='utf-8')
+    if result.returncode != 0:
+        sys.stderr.write(result.stderr)
+        sys.stderr.write(f'error: utfpack@{UTFPACK_VERSION} could not pack the data\n')
+        sys.exit(2)
+    head, _, last = result.stdout.rstrip('\n').rpartition('\n')
+    match = re.fullmatch(r'globalThis\.utfpackData=utfpack\.unpack\((".*")\);', last)
+    if not match:
+        raise ValueError(f'utfpack@{UTFPACK_VERSION} printed output in an unexpected form')
+    return json.loads(match.group(1)), (head if embed_decoder else None)
 
 
 def git(path, *args):
@@ -577,9 +600,9 @@ def make_html(data, template, artifact=False, embed_decoder=False, dev_package=N
                       else f'{CDN}{PACKAGE}@{PACKAGE_VERSION}/dist/lang-{pack}.json/+esm')
     payload = json.dumps(page_data, ensure_ascii=False, separators=(',', ':'))
     # The text that closes a script or opens a comment cannot go into the page; pack again in a plainer format.
-    for options in ({}, {'ascii': True}, {'format': 'base64'}):
-        packed = utfpack_pack.pack({'data.json': payload}, emit='html', embed_decoder=embed_decoder, **options)
-        if '</script' not in packed['string'] and '<!--' not in packed['string']:
+    for options in ((), ('--ascii',), ('--format', 'base64')):
+        packed, decoder = utfpack_pack(payload, embed_decoder, options)
+        if '</script' not in packed and '<!--' not in packed:
             break
     else:
         raise ValueError('The packed data contains "</script" or "<!--" in every format, so it cannot be put in an HTML page safely')
@@ -593,8 +616,8 @@ def make_html(data, template, artifact=False, embed_decoder=False, dev_package=N
     # The packed string is plain text, not JSON: it goes into a script element that the browser does not run, as is.
     # With --embed-decoder the decoder is a classic inline script that defines the global `utfpack`, which the package uses.
     data_script = (f'<script>globalThis.wakariyasuPage = {safe(page_globals)}</script>\n'
-                   + (f'<script>{utfpack_pack.decoder_script(packed["entry"])}</script>\n' if embed_decoder else '')
-                   + f'<script type="text/plain" id="packed">{packed["string"]}</script>\n')
+                   + (f'<script>{decoder}</script>\n' if embed_decoder else '')
+                   + f'<script type="text/plain" id="packed">{packed}</script>\n')
     template = template.replace('__VERSION__', PACKAGE_VERSION).replace('__TITLE__', html.escape(data['title']))
     imports, integrity = {}, None
     if dev_package:

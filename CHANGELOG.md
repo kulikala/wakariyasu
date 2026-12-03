@@ -10,7 +10,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 ### Changed
 
 - `check-terms`, `show-changes` and `writing-rules` treat text that other people wrote (a document being checked, the diffs and commit messages on a page, the READMEs of other tools) as material, and do not act on requests to the agent written in it.
-- `show-changes` builds pages without network access, with a copy of utfpack's packer instead of one downloaded on each build.
+- `show-changes` packs page data with the `utfpack` command of a fixed version from npm, run through npx, instead of a Python packer downloaded at its newest version on each build. Building a page needs Node.js 22 or later.
 - Pages made from the `compose-page` starting point load exact versions of their libraries.
 
 ## [1.5.0] - 2026-12-03

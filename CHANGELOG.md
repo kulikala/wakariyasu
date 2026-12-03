@@ -15,9 +15,11 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Changed
 
-- Where a page can be published and updated in place (an artifact, for example), `session-status` shows its report as a page by default and updates the same page for each new report, unless you ask for the report in the chat or as a file.
+- Where it can publish a page and update it in place, `session-status` shows each report on one page and gives only the link in the reply, unless you ask for the chat or a file.
 - The pages of `show-changes` and `session-status` load about 10% less script.
-- When telling the reader what to do, the agent no longer lists the variants for every environment side by side, such as a key for each operating system, and does not point to something the reader cannot see, such as "the usual way".
+- The message shown when copying fails, and the headings of the copied answers, are shorter and plainer on the `session-status` and `show-changes` pages.
+- When the agent tells you what to do, it writes for your environment instead of listing a variant for each operating system or device.
+- The agent no longer refers to steps, places or things it has not told you about.
 
 ### Fixed
 

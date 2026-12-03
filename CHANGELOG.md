@@ -5,17 +5,18 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
-## [Unreleased]
+## [1.5.0] - 2026-12-03
 
 ### Added
 
-- The `session-status` page has a message box at the bottom of the screen that you can write in at any time. It grows while you type and returns to one line when you leave it. On a phone the bar stays one line high.
-- On the `session-status` page you can click a task to write a note on it. The notes are copied with the answers, under the task's number and name, also when the report has no decisions.
-- When a session works on several efforts, such as clients or projects, `session-status` names the effort of each task and decision. The page shows the effort as a coloured tag and draws the latest status as one line of steps per effort: what finished, what is running or stopped, and what comes next.
+- The `session-status` page keeps a message box at the bottom of the screen, so you can write to the agent while you read.
+- On the `session-status` page you can write a note on any task; the note is copied with your answers.
+- When a session works on several clients or projects, `session-status` names the project of each task and decision, and shows the latest status per project.
 
 ### Changed
 
-- The pages of `show-changes` and `session-status` load about 10% less script, because the code that draws them is now fully minified.
+- Where a page can be published and updated in place (an artifact, for example), `session-status` shows its report as a page by default and updates the same page for each new report.
+- The pages of `show-changes` and `session-status` load about 10% less script.
 
 ## [1.4.0] - 2026-12-02
 
@@ -244,7 +245,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - A hook that loads the rules at the start of a session, and `AGENTS.snippet.md` for other agents.
 
-[Unreleased]: https://github.com/kulikala/wakariyasu/compare/v1.4.0...HEAD
+[1.5.0]: https://github.com/kulikala/wakariyasu/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/kulikala/wakariyasu/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/kulikala/wakariyasu/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/kulikala/wakariyasu/compare/v1.1.0...v1.2.0

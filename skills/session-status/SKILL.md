@@ -1,6 +1,6 @@
 ---
 name: session-status
-description: Use when the user asks about the current state of the session, such as "What's the status?", "What are you doing now?", "How far along are you?" or "What's left?", and when the user says the same thing in another language. Also use without being asked when reporting at a break in work that spans several tasks, when stopping to ask the user to decide, and when giving progress during long work. Report the session's situation as the current goal, the latest instruction, a task list with states, and the latest status. Add numbered decision questions if the user has something to decide. Keep it to the key points, but give enough background and intent to understand them. The report can also be shown as an HTML page on which the user chooses options for the decisions and copies the answers to paste back.
+description: Use when the user asks about the current state of the session, such as "What's the status?", "What are you doing now?", "How far along are you?" or "What's left?", and when the user says the same thing in another language. Also use without being asked when reporting at a break in work that spans several tasks, when stopping to ask the user to decide, and when giving progress during long work. Report the session's situation as the current goal, the latest instruction, a task list with states, and the latest status. Add numbered decision questions if the user has something to decide. Keep it to the key points, but give enough background and intent to understand them. Where a page can be published and updated in place, show the report as a page by default and update the same page for every later report; the user chooses options, writes notes and copies the answers to paste back.
 ---
 
 # Purpose
@@ -32,7 +32,7 @@ If the request is finished, say so in the latest status and stop. Whether the re
 
 If there is only one thing to decide and nothing else to report, such as task progress, the reply may consist of the decisions section alone.
 
-When the session works on more than one effort (a client, a project or a product the work is for; count as separate efforts the ones the user would name separately), the user needs to see which effort each part belongs to. In the reply, start the task cell and the decision question with the effort's name in brackets, such as `[Name]`. Write the latest status as one short paragraph per effort, starting with the same `[Name]`, that tells what finished, what is running or has stopped, and what comes next, in that order. The goal and the latest instruction stay single sections. On the page, the name goes in `category` instead of the brackets, and the latest status becomes a list (see `references/status-page.md`).
+When the session works on more than one effort (a client, a project or a product the work is for; count as separate efforts the ones the user would name separately), the user needs to see which effort each part belongs to. In the reply, start the text of the task cell and the question sentence of each decision with the effort's name in brackets, such as `[Name]`. Write the latest status as one short paragraph per effort, starting with the same `[Name]`, that tells what finished, what is running or has stopped, and what comes next, in that order. The goal and the latest instruction stay single sections. On the page, the name goes in `category` instead of the brackets, and the latest status becomes a list (see `references/status-page.md`).
 
 ## Notation of the task state
 
@@ -56,7 +56,9 @@ The emoji in the state column carry meaning, so keep them when polishing.
 
 ## Showing the report as a page
 
-The report can also be shown as an HTML page, on which the user chooses options and writes messages for the decisions, then copies the answers to paste into the session. Make the page when the user asks to see the status as a page, or when the user's instructions say that what they look at should be shown as an artifact or a page. Make it only where you can publish a page or hand over an HTML file. The page shows the same report as the reply, so the same rules and the same polishing apply to its text. Before making the page, read `references/status-page.md`, which describes the steps, how to describe the report for the page, and what the reply that hands the page over contains.
+The report can be shown as a page on which the user reads the report, chooses options, writes a message for each decision, a note on any task and a message for the whole report, and copies all of it to paste into the session. Where you can publish a page that the user opens from a link and that you can update in place (an artifact, for example), show every report as a page by default, and keep the text reply short: the link, the key points of the latest status, and the decisions. Elsewhere, write the report in the reply, and make an HTML file only when the user asks for one.
+
+Keep one page for the session. Publish each later report to the same page, so that the user keeps one link and does not have to find the newest of several pages. The page shows the same report as the reply, so the same rules and the same polishing apply to its text. Before making the page, read `references/status-page.md`, which describes the steps, how to describe the report for the page, how to update the page, and what the reply that hands the page over contains.
 
 ## Check before sending
 

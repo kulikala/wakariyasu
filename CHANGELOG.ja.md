@@ -5,17 +5,18 @@
 バージョンの番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
 規則やスキルの書き方が変わり、エージェントの振る舞いが変わる変更は、マイナーバージョンを上げます。
 
-## [Unreleased]
+## [1.5.0] - 2026-12-03
 
 ### 追加
 
-- `session-status` のページの画面の下に、いつでも書けるメッセージの欄を置いた。書いているあいだは広がり、欄を離れると1行に戻る。スマホでも、欄の帯は1行の高さに収まる。
-- `session-status` のページで、タスクを押すと、そのタスクへの補足を書けるようにした。補足は、タスクの番号と名前を付けて、回答と一緒にコピーされる。判断を求めることが無い報告でもコピーできる。
-- セッションが複数の取り組み（取引先・プロジェクトなど）を扱うとき、`session-status` は各タスクと判断に取り組みの名前を付けるようにした。ページでは、取り組みを色付きのタグで示し、直近のステータスを、終わったこと・動いていること／止まっていること・次にすることの流れとして、取り組みごとに描く。
+- `session-status` のページの画面の下に、読みながらいつでもエージェントへのメッセージを書ける欄を置いた。
+- `session-status` のページで、タスクごとに補足を書けるようにした。補足は回答と一緒にコピーされる。
+- 複数の取引先やプロジェクトを扱うセッションで、`session-status` がタスクと判断に取り組みの名前を付け、直近のステータスを取り組みごとに示すようにした。
 
 ### 変更
 
-- `show-changes` と `session-status` のページを描くコードを完全に縮め、ページが読むスクリプトを約1割減らした。
+- ページを公開して更新できる環境（アーティファクトなど）では、`session-status` が報告をページで示し、次の報告からは同じページを更新するようにした。
+- `show-changes` と `session-status` のページが読むスクリプトを約1割減らした。
 
 ## [1.4.0] - 2026-12-02
 
@@ -244,7 +245,7 @@
 - スキル `session-status`・`explain-clearly`・`remove-meta-narrative`・`review-for-readers`。
 - セッションの始めに規則を読み込むフックと、ほかのエージェントに貼る `AGENTS.snippet.md`。
 
-[Unreleased]: https://github.com/kulikala/wakariyasu/compare/v1.4.0...HEAD
+[1.5.0]: https://github.com/kulikala/wakariyasu/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/kulikala/wakariyasu/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/kulikala/wakariyasu/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/kulikala/wakariyasu/compare/v1.1.0...v1.2.0

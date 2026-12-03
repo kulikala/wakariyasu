@@ -32,6 +32,8 @@ If the request is finished, say so in the latest status and stop. Whether the re
 
 If there is only one thing to decide and nothing else to report, such as task progress, the reply may consist of the decisions section alone.
 
+When the session works on more than one effort (a client, a project or a product the work is for; count as separate efforts the ones the user would name separately), the user needs to see which effort each part belongs to. In the reply, start the task cell and the decision question with the effort's name in brackets, such as `[Name]`. Write the latest status as one short paragraph per effort, starting with the same `[Name]`, that tells what finished, what is running or has stopped, and what comes next, in that order. The goal and the latest instruction stay single sections. On the page, the name goes in `category` instead of the brackets, and the latest status becomes a list (see `references/status-page.md`).
+
 ## Notation of the task state
 
 Write the state column as an emoji plus the state word the skeleton prints for that emoji. The seven states below are fixed. When one applies, use its emoji with the printed word. The emoji are the same in every language.

@@ -27,7 +27,7 @@
   "freeAnswerPlaceholder": "回答を記入してください",
   "clearAnswer": "この回答を消す",
   "overallLabel": "報告全体へのメッセージ（任意）",
-  "overallPlaceholder": "ほかにエージェントに伝えたいこと",
+  "overallPlaceholder": "報告全体へのメッセージ（任意）",
   "previewLabel": "セッションに貼り付ける文",
   "progress": "{total} 問中 {answered} 問に回答済み",
   "copy": "回答をコピー",
@@ -39,5 +39,17 @@
   "copyNote": "メッセージ",
   "copyOverall": "報告全体へのメッセージ",
   "copySelection": "選んだ文字をコピー",
-  "copySelectionFailed": "ここではコピーを受け付けませんでした。選んだ文字をコピーのショートカットで写してください。"
+  "copySelectionFailed": "ここではコピーを受け付けませんでした。選んだ文字をコピーのショートカットで写してください。",
+  "statusDone": "終わったこと",
+  "statusRunning": "動いていること",
+  "statusNext": "次にすること",
+  "statusBlocked": "止まっていること",
+  "taskNoteAdd": "補足を書く",
+  "taskNoteHas": "補足あり",
+  "taskNoteLabel": "タスク {n} への補足",
+  "taskNotePlaceholder": "このタスクについてエージェントに伝えたいこと",
+  "taskNoteCount": "補足 {n} 件",
+  "copyReply": "返信をコピー",
+  "copyHeadingReply": "「{title}」の報告への返信",
+  "copyTaskNotes": "タスクへの補足"
 }

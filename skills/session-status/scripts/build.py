@@ -24,8 +24,9 @@ DEV_LIBRARIES = {
     'vue': CDN + 'vue@3/+esm',
     'lucide/dist/esm/icons/': CDN + 'lucide@1/dist/esm/icons/',
 }
-TEXT_FIELDS = ('goal', 'instruction', 'status')
-TOP_KEYS = {'title', 'lang', 'asOf', *TEXT_FIELDS, 'tasks', 'decisions'}
+TEXT_FIELDS = ('goal', 'instruction')
+TOP_KEYS = {'title', 'lang', 'asOf', *TEXT_FIELDS, 'status', 'tasks', 'decisions'}
+STATUS_KINDS = ('done', 'running', 'blocked', 'next')
 LETTER = re.compile(r'^[A-Za-z0-9]{1,3}$')
 
 
@@ -50,6 +51,24 @@ def validate(report):
     for key in ('lang', 'asOf', *TEXT_FIELDS):
         text(report.get(key), key)
 
+    status = report.get('status')
+    if isinstance(status, list):
+        if not status:
+            raise ReportError('status must be a string or a non-empty list')
+        for i, s in enumerate(status):
+            where = f'status[{i}]'
+            if not isinstance(s, dict):
+                raise ReportError(f'{where} must be an object')
+            unknown = set(s) - {'kind', 'text', 'category'}
+            if unknown:
+                raise ReportError(f'{where}: unknown keys: {", ".join(sorted(unknown))}')
+            if s.get('kind') not in STATUS_KINDS:
+                raise ReportError(f'{where}.kind must be one of {", ".join(STATUS_KINDS)}')
+            text(s.get('text'), f'{where}.text', required=True)
+            text(s.get('category'), f'{where}.category', required='category' in s)
+    else:
+        text(status, 'status')
+
     decisions = report.get('decisions', [])
     if not isinstance(decisions, list):
         raise ReportError('decisions must be a list')
@@ -58,7 +77,7 @@ def validate(report):
         where = f'decisions[{i}]'
         if not isinstance(d, dict):
             raise ReportError(f'{where} must be an object')
-        unknown = set(d) - {'number', 'question', 'context', 'options'}
+        unknown = set(d) - {'number', 'category', 'question', 'context', 'options'}
         if unknown:
             raise ReportError(f'{where}: unknown keys: {", ".join(sorted(unknown))}')
         number = d.get('number')
@@ -69,6 +88,7 @@ def validate(report):
         numbers.add(number)
         text(d.get('question'), f'{where}.question', required=True)
         text(d.get('context'), f'{where}.context')
+        text(d.get('category'), f'{where}.category', required='category' in d)
         options = d.get('options', [])
         if not isinstance(options, list):
             raise ReportError(f'{where}.options must be a list')
@@ -104,11 +124,12 @@ def validate(report):
         where = f'tasks[{i}]'
         if not isinstance(t, dict):
             raise ReportError(f'{where} must be an object')
-        unknown = set(t) - {'task', 'state', 'notes', 'decision'}
+        unknown = set(t) - {'task', 'category', 'state', 'notes', 'decision'}
         if unknown:
             raise ReportError(f'{where}: unknown keys: {", ".join(sorted(unknown))}')
         text(t.get('task'), f'{where}.task', required=True)
         text(t.get('notes'), f'{where}.notes')
+        text(t.get('category'), f'{where}.category', required='category' in t)
         state = t.get('state')
         if isinstance(state, dict):
             if set(state) != {'emoji', 'label'}:

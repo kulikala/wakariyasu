@@ -7,6 +7,12 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ## [Unreleased]
 
+### Added
+
+- The `session-status` page has a message box at the bottom of the screen that you can write in at any time. It grows while you type and returns to one line when you leave it. On a phone the bar stays one line high.
+- On the `session-status` page you can click a task to write a note on it. The notes are copied with the answers, under the task's number and name, also when the report has no decisions.
+- When a session works on several efforts, such as clients or projects, `session-status` names the effort of each task and decision. The page shows the effort as a coloured tag and draws the latest status as one line of steps per effort: what finished, what is running or stopped, and what comes next.
+
 ### Changed
 
 - The pages of `show-changes` and `session-status` load about 10% less script, because the code that draws them is now fully minified.

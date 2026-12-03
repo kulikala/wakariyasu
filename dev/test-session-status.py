@@ -80,6 +80,23 @@ rejects('a task that points to a missing decision', lambda r: r['tasks'][3].upda
 rejects('a decision on a task in another state', lambda r: r['tasks'][0].update(decision=1))
 rejects('a missing title', lambda r: r.pop('title'))
 
+STATUS_ITEMS = [{'kind': 'done', 'category': 'Docs', 'text': 'Exported.'}, {'kind': 'next', 'text': 'Deploy.'}]
+grouped = json.loads(json.dumps(report))
+grouped['tasks'][0]['category'] = 'Docs'
+grouped['decisions'][0]['category'] = 'Docs'
+grouped['status'] = STATUS_ITEMS
+try:
+    build.validate(grouped)
+    check('accepts categories and a status list', True)
+except build.ReportError:
+    check('accepts categories and a status list', False)
+rejects('a status list item of an unknown kind', lambda r: r.update(status=[{'kind': 'later', 'text': 'x'}]))
+rejects('an empty status list', lambda r: r.update(status=[]))
+rejects('a status list item without text', lambda r: r.update(status=[{'kind': 'done'}]))
+rejects('an empty category on a task', lambda r: r['tasks'][0].update(category=''))
+rejects('a category that is not a string on a decision', lambda r: r['decisions'][0].update(category=3))
+rejects('an unknown key in a status list item', lambda r: r.update(status=[{'kind': 'done', 'text': 'x', 'when': 'now'}]))
+
 ja = labels_module.read(ROOT / 'skills' / 'session-status' / 'lang' / 'ja' / 'labels.json')
 check('the ja labels cover every word', set(ja) == set(labels))
 for key in labels:

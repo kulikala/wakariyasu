@@ -1,18 +1,19 @@
 import { fill } from './blocks.ts'
-import type { Answers, DecisionWithOptions, Report } from './types.ts'
+import type { Answers, DecisionWithOptions, Report, TaskNotes } from './types.ts'
 
 export interface BuildAnswerTextArgs {
   data: Report
   decisions: DecisionWithOptions[]
   answers: Answers
   overall: string
+  taskNotes?: TaskNotes
   L: Record<string, string>
 }
 
 export const indent = (text: string, pad: string): string => text.trim().replace(/\r\n?/g, '\n').split('\n').join('\n' + pad)
 
-export function buildAnswerText ({ data, decisions, answers, overall, L }: BuildAnswerTextArgs): string {
-  const out = [fill(L.copyHeading, { title: data.title || '' })]
+export function buildAnswerText ({ data, decisions, answers, overall, taskNotes = {}, L }: BuildAnswerTextArgs): string {
+  const out = [fill(decisions.length ? L.copyHeading : L.copyHeadingReply, { title: data.title || '' })]
   if (data.asOf) out.push(fill(L.asOf, { asOf: data.asOf }))
   for (const d of decisions) {
     const a = answers[d.number] || { choice: '', note: '' }
@@ -25,6 +26,12 @@ export function buildAnswerText ({ data, decisions, answers, overall, L }: Build
     } else {
       out.push(`${pad}${L.copyAnswer}: ${a.note && a.note.trim() ? indent(a.note, pad + '  ') : L.copyNoAnswer}`)
     }
+  }
+  const tasks = data.tasks || []
+  const noted = tasks.map((t, i) => ({ t, i, note: (taskNotes[i] || '').trim() })).filter(x => x.note)
+  if (noted.length) {
+    out.push('', `${L.copyTaskNotes}:`)
+    for (const { t, i, note } of noted) out.push(`- ${i + 1}. ${t.task}: ${indent(note, '    ')}`)
   }
   if (overall && overall.trim()) out.push('', `${L.copyOverall}: ${indent(overall, '  ')}`)
   return out.join('\n')

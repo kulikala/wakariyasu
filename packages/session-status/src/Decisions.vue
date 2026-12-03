@@ -2,7 +2,7 @@
   <article v-for="d in decisions" :key="d.number" :id="'decision-' + d.number" class="flex scroll-mt-6 flex-col gap-4 rounded-2xl border bg-panel p-5 transition-colors md:p-7" :class="isAnswered(d) ? 'border-accent' : 'border-line'">
     <div class="flex items-start gap-4">
       <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-decision-soft font-mono text-base font-medium text-decision">{{ d.number }}</span>
-      <h3 class="min-w-0 pt-1 text-lg font-bold leading-snug [text-wrap:balance]">{{ d.question }}</h3>
+      <div class="flex min-w-0 flex-col items-start gap-1.5 pt-1"><Category v-if="d.category" :name="d.category" /><h3 class="text-lg font-bold leading-snug [text-wrap:balance]">{{ d.question }}</h3></div>
     </div>
     <div v-if="d.context" class="max-w-[65ch] text-muted md:pl-13"><RichText :text="d.context" /></div>
 
@@ -22,7 +22,7 @@
 
     <div class="flex flex-col gap-2 md:pl-13">
       <label :for="'note-' + d.number" class="text-sm font-medium" :class="d.options.length ? 'text-muted' : ''">{{ d.options.length ? L.noteLabel : L.freeAnswerLabel }}</label>
-      <textarea :id="'note-' + d.number" v-model="answers[d.number].note" rows="2" class="w-full resize-y rounded-xl border border-line bg-page px-3 py-2 text-sm focus-visible:outline-2 focus-visible:outline-accent" :placeholder="d.options.length ? L.notePlaceholder : L.freeAnswerPlaceholder"></textarea>
+      <textarea :id="'note-' + d.number" v-model="answers[d.number].note" rows="2" class="w-full resize-y rounded-xl border border-line bg-page px-3 py-2 text-base md:text-sm focus-visible:outline-2 focus-visible:outline-accent" :placeholder="d.options.length ? L.notePlaceholder : L.freeAnswerPlaceholder"></textarea>
       <div v-if="isAnswered(d)" class="flex justify-end">
         <button type="button" class="flex cursor-pointer items-center gap-1.5 rounded-lg px-2 py-1 text-xs text-muted hover:bg-sunk focus-visible:outline-2 focus-visible:outline-accent" @click="clearAnswer(d)"><Icon :node="rotateCcw" :size="13" /><span>{{ L.clearAnswer }}</span></button>
       </div>
@@ -33,6 +33,7 @@
 <script setup lang="ts">
 import RichText from './RichText.vue'
 import Icon from './Icon.vue'
+import Category from './Category.vue'
 import rotateCcw from 'lucide/dist/esm/icons/rotate-ccw.mjs'
 import type { Answers, DecisionWithOptions } from './types.ts'
 

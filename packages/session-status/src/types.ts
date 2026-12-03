@@ -24,6 +24,7 @@ export type TaskState = TaskStateName | TaskStateObject
 
 export interface ReportTask {
   task: string
+  category?: string
   state?: TaskState
   decision?: number
   notes?: string
@@ -38,6 +39,7 @@ export interface DecisionOption {
 
 export interface Decision {
   number: number
+  category?: string
   question: string
   context?: string
   options?: DecisionOption[]
@@ -51,11 +53,21 @@ export interface Report {
   asOf?: string
   goal?: string
   instruction?: string
-  status?: string
+  status?: string | StatusItem[]
   tasks?: ReportTask[]
   decisions?: Decision[]
   labels?: Record<string, string>
 }
+
+export type StatusKind = 'done' | 'running' | 'next' | 'blocked'
+
+export interface StatusItem {
+  kind: StatusKind
+  text: string
+  category?: string
+}
+
+export type TaskNotes = Record<number, string>
 
 export interface AnswerValue {
   choice: string

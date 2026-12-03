@@ -1,6 +1,6 @@
 # The status page
 
-The status page shows a session-status report as one HTML page: the current goal, the latest instruction, the tasks with their states, the latest status, and the decisions needed. On the page the user can choose an option for each decision, write a message for each decision and for the whole report, and press the copy button to copy all answers as one text. The user pastes that text into the session. The text repeats each question with its number, so you can match every answer to its question without the page.
+The status page shows a session-status report as one HTML page: the current goal, the latest instruction, the tasks with their states, the latest status, and the decisions needed. On the page the user can choose an option for each decision, write a message for each decision, a note on any task, and a message for the whole report, and press the copy button to copy all of it as one text. The user pastes that text into the session. The text repeats each question with its number, so you can match every answer to its question without the page.
 
 You describe the report in a JSON file, and `scripts/build.py` turns it into the page by filling `scripts/template.html`. Paths that start with `scripts/` or `references/` are relative to the folder of the `session-status` skill; run the commands below from that folder, or give the full path of `build.py`.
 
@@ -21,10 +21,11 @@ The file has this structure; the table below says what each key holds.
 ```json
 {
   "title": "…", "lang": "…", "asOf": "…",
-  "goal": "…", "instruction": "…", "status": "…",
-  "tasks": [ { "task": "…", "state": "…", "decision": 0, "notes": "…" } ],
+  "goal": "…", "instruction": "…",
+  "status": "…"  or  [ { "kind": "…", "category": "…", "text": "…" } ],
+  "tasks": [ { "task": "…", "category": "…", "state": "…", "decision": 0, "notes": "…" } ],
   "decisions": [
-    { "number": 0, "question": "…", "context": "…",
+    { "number": 0, "category": "…", "question": "…", "context": "…",
       "options": [ { "letter": "…", "label": "…", "recommended": true, "text": "…" } ] }
   ]
 }
@@ -36,7 +37,9 @@ The file has this structure; the table below says what each key holds.
 | `lang` | The language code of the report: the language of the page being produced. It marks the language of the page's text, and `build.py` takes the page's words from `lang/<code>/labels.json` (see "Words on the page"). |
 | `asOf` | When the report was written, in the form the user reads dates. |
 | `goal`, `instruction`, `status` | The text of the goal, the latest instruction and the latest status sections. Leave out the key of a section that the report leaves out; the page then leaves out the section too. |
-| `tasks` | The rows of the task table, in order. `task` is required. `state` is one of `done`, `in_progress`, `waiting_process`, `waiting_decision`, `not_started`, `problem` and `cancelled`, which stand for the seven states in the state table of `SKILL.md`, from ✅ to ⛔ in table order. For a state you made up under the rules of `SKILL.md`, give `{ "emoji": …, "label": … }`. `decision` is the number of the decision the task waits for, and goes only with `waiting_decision`; the page then shows the state as a link to that decision. |
+| `status` as a list | The latest status can instead be a list of items, which the page draws as a line of steps. `kind` is `done` (what just finished), `running` (what is running), `blocked` (what has stopped) or `next` (what comes next), and `text` is the sentence. Use the list when the report has categories, and give every item its `category`; the page draws one line per category, in the order the categories first appear, and draws items without a category first, as a line without a tag. Within a category, give the items in the order of the reply: `done`, then `running` or `blocked`, then `next`. |
+| `category` | The effort a task, a decision or a status item belongs to, such as a client, a project or a product, when the session works on more than one. The page shows it as a tag, and the same name always gets the same colour. Use the same spelling for the same effort everywhere in the report. Leave the reply's brackets out of `task` and `question`, because the page shows the tag. Leave `category` out when the session works on one effort. |
+| `tasks` | The rows of the task table, in order. `task` is required. The page numbers the rows in list order, starting at 1. `state` is one of `done`, `in_progress`, `waiting_process`, `waiting_decision`, `not_started`, `problem` and `cancelled`, which stand for the seven states in the state table of `SKILL.md`, from ✅ to ⛔ in table order. For a state you made up under the rules of `SKILL.md`, give `{ "emoji": …, "label": … }`. `decision` is the number of the decision the task waits for, and goes only with `waiting_decision`; the page then shows the state as a link to that decision. |
 | `decisions` | The decision questions, in the order of the reply. `number` is the number of the question in the reply. `question` is the question sentence, and `context` is the paragraph under it. Each option has the answer `letter`, an optional short `label` that names the option, and `text`, which is the background-and-effects column of that row. Mark at most one option `recommended`. The reply already puts the recommended option in the first row with letter A, so keep the options in the order of the reply. For a question without options, leave out `options`; the page then shows a box for a written answer. |
 
 Text fields are plain text. A blank line starts a new paragraph, lines that start with `- ` make a list, text between backticks is shown as code, and an http or https URL becomes a link that opens in a new tab. Write the full URL of an artifact or page the user should open to decide. Any other markup is shown as written.
@@ -68,4 +71,13 @@ The page keeps the user's unsent answers in the user's browser, under the page's
 
 ## When the answers arrive
 
-Treat each numbered answer as the answer to the question with that number, and a message as part of the answer it follows. A question marked with the no-answer word (the `copyNoAnswer` label) is still open. If an answer names a letter that is not an option of its question, or the text does not match the questions you asked, ask the user what they meant instead of guessing.
+Treat each numbered answer as the answer to the question with that number, and a message as part of the answer it follows. Notes on tasks follow under their own heading (the `copyTaskNotes` label), one line per note with the task's row number and its `task` text, and the message about the whole report comes last (the `copyOverall` label). In English the end of the text looks like this:
+
+```
+Notes on tasks:
+- 6. Write the contributor guide: Keep the style section short.
+
+Message about the whole report: Go ahead with the rest.
+```
+
+Treat a note as the user's word on that task. When the report has no decisions, the text has only these notes and the message about the whole report. A question marked with the no-answer word (the `copyNoAnswer` label) is still open. If an answer names a letter that is not an option of its question, or the text does not match the questions you asked, ask the user what they meant instead of guessing.

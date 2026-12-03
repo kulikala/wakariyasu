@@ -27,7 +27,7 @@
   "freeAnswerPlaceholder": "Write your answer",
   "clearAnswer": "Clear this answer",
   "overallLabel": "Message about the whole report (optional)",
-  "overallPlaceholder": "Anything else for the agent",
+  "overallPlaceholder": "Message to the agent (optional)",
   "previewLabel": "Text to paste into the session",
   "progress": "{answered} of {total} answered",
   "copy": "Copy answers",
@@ -39,5 +39,17 @@
   "copyNote": "Message",
   "copyOverall": "Message about the whole report",
   "copySelection": "Copy the selected text",
-  "copySelectionFailed": "Copying was refused here. Copy the selected text with the copy shortcut."
+  "copySelectionFailed": "Copying was refused here. Copy the selected text with the copy shortcut.",
+  "statusDone": "Done",
+  "statusRunning": "Running",
+  "statusNext": "Next",
+  "statusBlocked": "Stuck",
+  "taskNoteAdd": "Add a note",
+  "taskNoteHas": "Note added",
+  "taskNoteLabel": "Note on task {n}",
+  "taskNotePlaceholder": "Anything you want to tell the agent about this task",
+  "taskNoteCount": "{n} task notes",
+  "copyReply": "Copy the reply",
+  "copyHeadingReply": "Reply to the report \"{title}\"",
+  "copyTaskNotes": "Notes on tasks"
 }

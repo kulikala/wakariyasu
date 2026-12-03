@@ -2,11 +2,11 @@
 
 A small card that appears below a link when the reader rests the pointer on it for a moment, or focuses it with the keyboard (then at once). The card has up to three lines:
 
-- the kind: the `artifact` word for a claude.ai artifact (a URL that starts with `https://claude.ai/artifact/` or `https://claude.ai/code/artifact/`), or the `webPage` word and the host, such as "Web page · example.com", for any other link;
+- the kind: "Artifact" for a claude.ai artifact (a URL that starts with `https://claude.ai/artifact/` or `https://claude.ai/code/artifact/`), or "Web page" and the host, such as "Web page · example.com", for any other link;
 - the link's text, when it differs from the URL, so a link written with a title shows that title;
 - a button that opens the link in a new tab (with `rel="noopener noreferrer"`).
 
-Links to claude.ai artifacts also get a small window icon before their text. The card and the icon apply to `http` and `https` links inside `root`, including links added later. The links stay as they are: clicking a link does what the page made it do. It has no framework and no dependencies, and works with plain HTML.
+The words can be changed (see "Options"). Links to claude.ai artifacts also get a small window icon before their text. The card and the icon apply to `http` and `https` links in the page, or inside the element given as `root`, including links added later. The links stay as they are: clicking a link does what the page made it do. It has no framework and no dependencies, and works with plain HTML.
 
 ## Install
 
@@ -14,7 +14,7 @@ Links to claude.ai artifacts also get a small window icon before their text. The
 npm install @wakariyasu/link-card
 ```
 
-Call it once, after the element given as `root` exists. Every option has a default, so `installLinkCard()` also works.
+Call it once. If you pass `root`, call it after that element exists. Every option has a default, so `installLinkCard()` also works.
 
 ```js
 import installLinkCard from '@wakariyasu/link-card'

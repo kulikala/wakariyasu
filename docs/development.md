@@ -30,6 +30,9 @@ dev/test-packages.py             Checks that build.py names the versions of the 
 packages/                        The page packages published to npm: copy-selection, link-card, show-changes and session-status (see "Page packages")
 dev/vite-lang-files.js           Copies the labels.json of show-changes and session-status into their packages as dist/lang-<code>.json
 dev/check-lang-files.py          Checks the built (or, with --published, the published) language files against labels.json (dev/test runs it)
+dev/pin-page-scripts.py          Records the hash of every file a page of show-changes or session-status loads from jsDelivr, in the skill's scripts/integrity.json
+dev/update-pins.py               Before a release, decides the library versions of the pages and the compose-page template and records them in shared/package.json
+shared/package.json              The library versions a release guarantees; dev/build copies it into compose-page, show-changes and session-status
 package.json                     The npm workspace of the page packages and their build tools
 .github/workflows/test.yml       GitHub Actions configuration that runs dev/test on every push and pull request
 evals/                           Cases for claude plugin eval that measure whether skills are called
@@ -137,12 +140,12 @@ The pages of `show-changes` and `session-status` are drawn by npm packages that 
 
 | Package | Folder | Used by |
 |---|---|---|
-| `@wakariyasu/copy-selection` | `packages/copy-selection/` | the two page packages, and the template in `skills/compose-page/references/single-file-page.md` |
-| `@wakariyasu/link-card` | `packages/link-card/` | `session-status`, and the template in `skills/compose-page/references/single-file-page.md` |
+| `@wakariyasu/copy-selection` | `packages/copy-selection/` | the two page packages, and the template `skills/compose-page/assets/single-file-page.html` |
+| `@wakariyasu/link-card` | `packages/link-card/` | `session-status`, and the template `skills/compose-page/assets/single-file-page.html` |
 | `@wakariyasu/show-changes` | `packages/show-changes/` | `skills/show-changes/scripts/build.py` |
 | `@wakariyasu/session-status` | `packages/session-status/` | `skills/session-status/scripts/build.py` |
 
-Only working on the packages needs Node.js (22.18 or later, which runs the TypeScript tests directly); the skills and their `build.py` do not. The packages are written in TypeScript (`.ts`, and `<script setup lang="ts">` in the Vue components). The workspace at the repository root holds the build tools (Vite+, the Vue plugin, Tailwind CSS, TypeScript and vue-tsc), and `tsconfig.base.json` the shared compiler settings. Install them from the lock file, then build and test every package:
+Working on the packages needs Node.js 22.18 or later, which runs the TypeScript tests directly. Of the skills, only `show-changes` needs Node.js, to build a page. The packages are written in TypeScript (`.ts`, and `<script setup lang="ts">` in the Vue components). The workspace at the repository root holds the build tools (Vite+, the Vue plugin, Tailwind CSS, TypeScript and vue-tsc), and `tsconfig.base.json` the shared compiler settings. Install them from the lock file, then build and test every package:
 
 ```sh
 npm ci
@@ -157,13 +160,25 @@ To check a change in a browser before publishing, serve the repository over HTTP
 
 The two page packages also carry the words of each language that has a pack, as `dist/lang-<code>.json`, copied from the skill's `labels.json` when the package is built; the page loads the file of its language from jsDelivr with `/+esm`, which serves a JSON file as a module. A changed or added language pack therefore reaches the pages with the next version of the package.
 
-The version of a page package and the `PACKAGE_VERSION` in its skill's `build.py` must be the same (`dev/test-packages.py` checks it). To publish a changed package:
+The version of a page package and its version in `shared/package.json` must be the same (`dev/test-packages.py` checks it). To publish a changed package:
 
-1. Raise `version` in the package's `package.json`, and `PACKAGE_VERSION` in `build.py` to the same value. For `copy-selection`, also raise the range in the `dependencies` of the packages that use it when they need the change.
+1. Raise `version` in the package's `package.json`, and its version in `shared/package.json` to the same value, then run `dev/build` to copy `shared/package.json` into the skills. Write every version in `dependencies` as an exact version, not a range. When jsDelivr serves a package with `+esm`, it rewrites the package's imports to URLs of versions chosen from these entries, and with a range the files a page loads could change after their hashes are recorded. When a package that uses `copy-selection` or `link-card` needs a change in it, raise that dependency to the new version.
 2. Run `npm pack --dry-run` in the package's folder and check that the package holds only `dist/` (with `lang-<code>.json` for the page packages), `package.json`, `README.md` and `LICENSE`.
 3. Publish in the order of the table above (`copy-selection` and `link-card` first): `npm publish` in the package's folder. npm may ask for a code of two-factor authentication.
 4. Check that `https://cdn.jsdelivr.net/npm/<package>@<version>/+esm` returns the module, run `python3 dev/check-lang-files.py --published` to compare the published language files with `labels.json`, build a page with the published versions, and open it. jsDelivr may answer 404 for a short while after a package is first published; check again after a few minutes.
-5. Then release the plugin version that names it (below). A plugin version that names an unpublished package builds pages that do not open.
+5. For `show-changes` and `session-status`, run `python3 dev/pin-page-scripts.py <show-changes|session-status>`. Starting from the published package and its `lang-<code>.json` files, it follows every import, and writes the hash of each file to `skills/<skill>/scripts/integrity.json`. `build.py` puts these hashes into the page, so the browser does not run a file that differs from the recorded one. `build.py` stops when `integrity.json` records another version than the skill's `package.json`; run this step again then. For `show-changes`, the file also holds the hash of the utfpack decoder module of the recorded utfpack version. Commit `integrity.json` together with the raised versions.
+6. Then release the plugin version that names it (below). A plugin version that names an unpublished package builds pages that do not open.
+
+### Library versions
+
+The pages and the `compose-page` template load exact versions of their libraries, so a release keeps the versions it was checked with. Before a release, `python3 dev/update-pins.py` decides the versions and records them:
+
+- in the `dependencies` of the page packages, the latest version on npm. It raises a page package's own version when its dependencies changed and its current version is already published;
+- in `shared/package.json`, the `@wakariyasu/` packages at the versions in `packages/`, utfpack at its latest version, `@lucide/vue` and `@tailwindcss/browser` at the latest version within their recorded major version, and Vue at the version that this `@lucide/vue` imports, so that a page made from the template and its icons share one Vue.
+
+`dev/build` copies `shared/package.json` into `compose-page`, `show-changes` and `session-status` as `package.json`, because an installation receives only the skill folders, and `dev/build --check` (run by `dev/test`) fails when a copy differs. `build.py` reads the versions of its package and of utfpack from the copy, and `skills/compose-page/scripts/page-template` fills the template's version placeholders from it.
+
+After recording, `dev/update-pins.py` runs `dev/build` and `npm install`, and prints the steps that stay manual: building and testing, checking the pages in a browser, publishing the changed packages and recording their hashes (steps 3 to 5 above), and releasing the plugin. `--dry-run` prints the changes without making them. The list of changes marks each move to a new major version, so that its release notes can be read before taking it. `dev/test-packages.py` checks that the packages' READMEs and `shared/package.json` name the versions in `packages/`, and that every version placeholder of the template has a version.
 
 ## Raising the version and publishing
 

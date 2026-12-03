@@ -20,16 +20,16 @@ import tempfile  # noqa: E402
 SCHEMA_VERSION = 2
 INITIAL_SCOPES = ('diff', 'full', 'after')
 CDN = 'https://cdn.jsdelivr.net/npm/'
+# The library versions of a release, in package.json of this skill (dev/build copies it from shared/package.json).
+PINNED = json.loads(Path(__file__).resolve().parent.parent.joinpath('package.json').read_text(encoding='utf-8'))['dependencies']
+UTFPACK_VERSION = PINNED['utfpack']
 # utfpack packs the data: build.py runs the npm package's command (`utfpack pack`) at this version through npx, and the
-# page loads the decoder module of the same version, with its integrity value from that version's dist/cdn/sri.json. The
-# browser refuses the module if the file on jsDelivr differs.
-UTFPACK_VERSION = '0.1.0'
+# page loads the decoder module of the same version. Its integrity value is in integrity.json with the package's files.
 UTFPACK_MODULE_URL = f'{CDN}utfpack@{UTFPACK_VERSION}/dist/cdn/utfpack.mjs'
-UTFPACK_MODULE_INTEGRITY = 'sha384-tzg+8GDE8NiPf5F7ZG+0uvqs+92+tOnVL2cBhYJLeJxuYIeU9kDkbZ281na1oNNF'
-# The package that renders the page, loaded from jsDelivr. The version is kept equal to packages/show-changes/package.json
+# The package that renders the page, loaded from jsDelivr. Its version is kept equal to packages/show-changes/package.json
 # (dev/test checks it), so the page loads the code that matches this build.py.
 PACKAGE = '@wakariyasu/show-changes'
-PACKAGE_VERSION = '0.1.1'
+PACKAGE_VERSION = PINNED[PACKAGE]
 # The package carries the words of each language with a pack as dist/lang-<code>.json (copied from lang/<code>/labels.json
 # when it is built); the page loads that file from jsDelivr instead of carrying the words.
 # Libraries the package imports, for a page that loads the package from a local build (--dev-package) through an import map.
@@ -619,22 +619,46 @@ def make_html(data, template, artifact=False, embed_decoder=False, dev_package=N
                    + (f'<script>{decoder}</script>\n' if embed_decoder else '')
                    + f'<script type="text/plain" id="packed">{packed}</script>\n')
     template = template.replace('__VERSION__', PACKAGE_VERSION).replace('__TITLE__', html.escape(data['title']))
-    imports, integrity = {}, None
+    imports, hashes = {}, {}
+    if not dev_package:
+        hashes = script_integrity()
+        template = pin_entry(template, hashes)
     if dev_package:
         base = dev_package.rstrip('/') + '/'
         template = template.replace(f'{CDN}{PACKAGE}@{PACKAGE_VERSION}/+esm', base + 'show-changes/dist/index.js')
         imports = {**DEV_LIBRARIES, '@wakariyasu/copy-selection': base + 'copy-selection/dist/index.js'}
-    # A plain HTML file keeps the check that the decoder module is the published file (an artifact cannot hold an import map).
-    if not embed_decoder and not artifact:
-        integrity = UTFPACK_MODULE_INTEGRITY
     import_map = {}
     if imports:
         import_map['imports'] = imports
-    if integrity:
-        import_map['integrity'] = {UTFPACK_MODULE_URL: integrity}
+    # An artifact cannot hold an import map, so only its module script carries a value.
+    if not artifact and hashes:
+        import_map['integrity'] = hashes
     # Put the data in last, so no replacement can touch it.
     before, after = assemble(template, data.get('lang') or 'en', artifact, import_map).split('<!--__PACKED__-->\n')
     return before + data_script + after
+
+
+
+def script_integrity():
+    """The integrity values of the scripts the page loads from jsDelivr, recorded in integrity.json next to this file.
+
+    dev/pin-page-scripts.py writes the file after the package version that PACKAGE_VERSION names is published. The page
+    puts the values into its import map and on its module script, so the browser refuses a file that differs.
+    """
+    path = Path(__file__).with_name('integrity.json')
+    recorded = json.loads(path.read_text(encoding='utf-8'))
+    if recorded.get('version') != PACKAGE_VERSION or UTFPACK_MODULE_URL not in recorded.get('integrity', {}):
+        raise ValueError(f'{path.name} is not for {PACKAGE}@{PACKAGE_VERSION} and utfpack@{UTFPACK_VERSION}; run dev/pin-page-scripts.py')
+    return recorded['integrity']
+
+
+def pin_entry(template, hashes):
+    """Add the integrity value to the module script that loads the package."""
+    url = f'{CDN}{PACKAGE}@{PACKAGE_VERSION}/+esm'
+    tag = f'<script type="module" src="{url}"></script>'
+    if tag not in template or url not in hashes:
+        raise ValueError(f'no integrity value for {url}; run dev/pin-page-scripts.py')
+    return template.replace(tag, f'<script type="module" src="{url}" integrity="{hashes[url]}" crossorigin="anonymous"></script>')
 
 
 def assemble(template, lang, artifact, import_map=None):

@@ -2,82 +2,14 @@
 
 This is the starting point when nothing in the environment or the project sets the page's code. The page is one HTML file with no build step, so it opens directly in a browser. Publishing it as a Claude artifact changes how the libraries are loaded (see "Publishing as a Claude artifact"). It uses Vue 3 for state (switching views, filtering, opening details), Tailwind CSS v4 for styling, and Lucide for icons, all loaded from jsDelivr.
 
-Each URL names an exact version, so the page always runs the code that was checked with this starting point and does not change when a library publishes a new release. Keep the versions exact when you change them.
+Each URL names an exact version, so the page keeps running the code this skill was released with when a library publishes a new release.
 
 Vue is loaded from jsDelivr's `+esm` build of the bundler file, which includes the template compiler. Lucide's `+esm` bundle imports Vue's runtime from jsDelivr in the same form, so the page and the icons share one Vue runtime. When they run on separate copies of Vue, icons fail to render and the console shows an error from inside the Lucide bundle.
 
 ## The file
 
-```html
-<!DOCTYPE html>
-<html lang="{{language code of the page}}">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>{{name}}</title>
-  <script type="importmap">
-    {
-      "imports": {
-        "vue": "https://cdn.jsdelivr.net/npm/vue@3.5.45/dist/vue.esm-bundler.js/+esm",
-        "@lucide/vue": "https://cdn.jsdelivr.net/npm/@lucide/vue@1.85.0/+esm",
-        "@wakariyasu/copy-selection": "https://cdn.jsdelivr.net/npm/@wakariyasu/copy-selection@0.1.1/+esm",
-        "@wakariyasu/link-card": "https://cdn.jsdelivr.net/npm/@wakariyasu/link-card@0.1.0/+esm"
-      }
-    }
-  </script>
-  <script type="module" src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.3.5"></script>
-  <style type="text/tailwindcss">
-    @theme {
-      /* One line per color role the page uses, with its light value */
-      --color-{{role}}: {{light value}};
-    }
-    @layer base {
-      :root { color-scheme: light; }
-      @media (prefers-color-scheme: dark) {
-        :root {
-          /* The same roles with their dark values */
-          --color-{{role}}: {{dark value}};
-          color-scheme: dark;
-        }
-      }
-      body { @apply bg-{{background role}} text-{{text role}}; }
-    }
-    @layer components {
-      .read { border-radius: 0.375rem; transition: background-color 0.15s; }
-      @media (hover: hover) {
-        .read:hover { background-color: color-mix(in oklab, var(--color-{{text role}}) 6%, transparent); }
-      }
-    }
-  </style>
-</head>
-<body>
-  <div id="app">
-    <!-- Page content -->
-  </div>
+The file is `assets/single-file-page.html` in this skill's folder. Its library URLs carry each version as a placeholder (`{{vue version}}` and the like). Run `sh scripts/page-template` in this skill's folder: it prints the file with every library version filled in from `package.json` in the same folder, which records the versions this skill was released with. Start the page from that output. Where the script cannot run, read the file and fill each version placeholder with the version of the same name in `package.json`. The other placeholders (`{{name}}`, `{{IconName}}` and the like) are yours to fill, as described below.
 
-  <script type="module">
-    import { createApp, ref, computed, reactive } from 'vue'
-    // Import each icon the page uses by its Lucide component name, and list the same names in components
-    import { {{IconName}} } from '@lucide/vue'
-    import installCopySelection from '@wakariyasu/copy-selection'
-    import installLinkCard from '@wakariyasu/link-card'
-
-    const app = createApp({
-      components: { {{IconName}} },
-      setup () {
-        // Composition API state for the page
-        return {}
-      }
-    })
-    app.mount('#app')
-    // A small copy button appears next to any text the reader selects in the page
-    installCopySelection({ root: document.getElementById('app'), copy: '{{copy word}}', copied: '{{copied word}}', failed: '{{copy failed sentence}}' })
-    // A card appears when the reader rests on a link: what it opens, and a button to open it in a new tab
-    installLinkCard({ root: document.getElementById('app'), artifact: '{{artifact word}}', webPage: '{{web page word}}', open: '{{open in new tab words}}' })
-  </script>
-</body>
-</html>
-```
 
 - Set `lang` to the language the page is written in. Browsers choose the default font from it, so a page with the wrong `lang` can show text in a typeface meant for another language.
 - The page specifies no font and uses the browser's default.
@@ -103,7 +35,7 @@ Vue reads the template from the HTML in the page, which the browser parses first
 When the page is published as a Claude artifact, follow the environment's rules for artifacts (the instructions of the tool that publishes them); they take precedence over this file. The points below are where those rules touch this file.
 
 - The publishing step wraps the page in the document skeleton (DOCTYPE, `html`, `head`, `body`) and puts what you publish inside `<body>`. Leave out those four parts and start the file with the `<title>`, followed by the Tailwind script, the Tailwind style and the color-switching style described below, then the element with the id `app` and the module script. With no `html` element to carry `lang`, put `lang` on the element with the id `app`.
-- An import map is not allowed inside `<body>`, so an artifact has none. Write each import in the module script with the full jsDelivr URL that the import map would have given (`import { createApp, ref } from 'https://cdn.jsdelivr.net/npm/vue@3.5.45/dist/vue.esm-bundler.js/+esm'`, and the same for `@lucide/vue`, `@wakariyasu/copy-selection` and `@wakariyasu/link-card`).
+- An import map is not allowed inside `<body>`, so an artifact has none. Write each import in the module script with the full jsDelivr URL that the import map would have given (`import { createApp, ref } from 'https://cdn.jsdelivr.net/npm/vue@<version>/dist/vue.esm-bundler.js/+esm'`, with the versions filled in the import map, and the same for `@lucide/vue`, `@wakariyasu/copy-selection` and `@wakariyasu/link-card`).
 - Scripts load only from the hosts the environment allows. jsDelivr, which the file uses, is one of them.
 - The viewer can force a theme by setting `data-theme="dark"` or `data-theme="light"` on the root element, while the default leaves it unset and follows the device. The publishing skeleton also sets `color-scheme: light` on `:root` outside any CSS layer, and a rule outside a layer wins over Tailwind's layered rules, so `color-scheme: dark` inside `@layer base` has no effect and form controls and scrollbars stay light. Remove the `:root` rule and the media query from the `@layer base` block, leaving only the `body` rule there, and put the color switching in a plain `<style>` element (without `type="text/tailwindcss"`) after the Tailwind style, guarded so that the page follows whichever applies.
 

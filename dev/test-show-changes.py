@@ -67,19 +67,21 @@ def check_page_structure(page, artifact=False, embedded=False):
     else:
         assert 'labelsModule' not in page_globals and set(page_globals['labels']) == set(labels_module.english()), 'a language without a pack carries every word'
     assert page_globals['decoder'] == build.UTFPACK_MODULE_URL
-    package = f'<script type="module" src="https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@{build.PACKAGE_VERSION}/+esm"></script>'
-    assert page.count(package) == 1, 'the page loads the package of the pinned version'
+    hashes = build.script_integrity()
+    url = f'https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@{build.PACKAGE_VERSION}/+esm'
+    package = f'<script type="module" src="{url}" integrity="{hashes[url]}" crossorigin="anonymous"></script>'
+    assert page.count(package) == 1, 'the page loads the package of the pinned version, checked against its recorded hash'
     if embedded:
         assert 'var utfpack=' in page and 'utfpack@' not in page.replace(build.UTFPACK_MODULE_URL, ''), 'an embedded decoder is in the page'
         decoder_part = 'var utfpack='
     else:
         decoder_part = None
     import_map = re.search(r'<script type="importmap">(.*?)</script>', page, re.S)
-    if artifact or embedded:
-        assert not import_map, 'an artifact or a page with the decoder inside has no import map'
-    elif import_map:
-        assert json.loads(import_map.group(1)) == {'integrity': {build.UTFPACK_MODULE_URL: json.loads(import_map.group(1))['integrity'][build.UTFPACK_MODULE_URL]}}
-        assert json.loads(import_map.group(1))['integrity'][build.UTFPACK_MODULE_URL].startswith('sha384-')
+    if artifact:
+        assert not import_map, 'an artifact has no import map'
+    else:
+        assert import_map and json.loads(import_map.group(1)) == {'integrity': hashes}, 'a plain page checks every file it loads against integrity.json'
+        assert build.UTFPACK_MODULE_URL in hashes
     parts = ['<title>', *(['type="importmap"'] if import_map else []), 'globalThis.wakariyasuPage', *([decoder_part] if decoder_part else []), 'id="packed"', package, '<div id="app" lang="']
     positions = [page.find(part) for part in parts]
     assert -1 not in positions and positions == sorted(positions), 'the page parts are out of order'

@@ -3,12 +3,14 @@
 #   - the decision question template of each language, skills/writing-rules/lang/<code>/asking-template.md (from labels.json)
 #   - the status report skeleton of each language, skills/session-status/lang/<code>/reply-template.md (from labels.json)
 #   - AGENTS.snippet.md (for agents other than Claude Code), from the rules and asking.md
+#   - package.json in each skill that loads libraries in its pages (PINNED_SKILLS), copied from shared/package.json
 # dev/build --check fails if a built file differs from the sources (it does not rewrite the files). Building the templates runs python3.
 set -eu
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 W="$ROOT/skills/writing-rules"
 S="$ROOT/skills/session-status"
+PINNED_SKILLS="compose-page show-changes session-status"
 TMP="$(mktemp -d)"
 trap 'rm -r -- "$TMP"' EXIT
 
@@ -67,6 +69,9 @@ if [ "${1:-}" = "--check" ]; then
         code="$(basename "$(dirname "$f")")"
         [ -e "$TMP/$(basename "$f" .md).$code.md" ] || { echo "no labels.json for: ${f#"$ROOT"/}" >&2; exit 1; }
     done
+    for s in $PINNED_SKILLS; do
+        cmp -s "$ROOT/shared/package.json" "$ROOT/skills/$s/package.json" || { echo "differs from shared/package.json: skills/$s/package.json" >&2; exit 1; }
+    done
     # No other skill holds a file with the same name as a rule, a reference, a phrase list or a check-terms script
     ok=0
     for f in "$ROOT"/skills/*/references/* "$ROOT"/skills/*/rules/* "$ROOT"/skills/*/scripts/*; do
@@ -91,4 +96,8 @@ for f in "$TMP"/asking-template.*.md "$TMP"/reply-template.*.md; do
     [ -e "$f" ] || continue
     cp "$f" "$(template_target "$(basename "$f")")"
     echo "built: $(template_target "$(basename "$f")" | sed "s|^$ROOT/||")"
+done
+for s in $PINNED_SKILLS; do
+    cp "$ROOT/shared/package.json" "$ROOT/skills/$s/package.json"
+    echo "built: skills/$s/package.json"
 done

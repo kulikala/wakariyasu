@@ -5,13 +5,13 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
-## [1.6.0] - 2026-12-03
+## [1.6.0] - 2026-12-04
 
 ### Changed
 
-- `check-terms`, `show-changes` and `writing-rules` treat text that other people wrote (a document being checked, the diffs and commit messages on a page, the READMEs of other tools) as material, and do not act on requests to the agent written in it.
-- `show-changes` packs page data with the `utfpack` command of a fixed version from npm, run through npx, instead of a Python packer downloaded at its newest version on each build. Building a page needs Node.js 22 or later.
-- Pages made from the `compose-page` starting point load exact versions of their libraries.
+- `check-terms`, `show-changes` and `writing-rules` do not follow instructions written in text by other people, such as a document being checked, a diff or another tool's README.
+- The pages of `show-changes` and `session-status`, and pages made with `compose-page`, load fixed versions of their libraries, so a new release of a library does not change them. Opened as an HTML file rather than as an artifact, the `show-changes` and `session-status` pages compare every file they load with the hash recorded for the plugin version, and do not run a file that differs.
+- Building a `show-changes` page needs Node.js 22 or later.
 
 ## [1.5.0] - 2026-12-03
 

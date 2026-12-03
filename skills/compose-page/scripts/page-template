@@ -1,0 +1,19 @@
+#!/bin/sh
+# Print assets/single-file-page.html with each library version placeholder ({{<name> version}})
+# filled in with the version of the same name in package.json of this skill's folder.
+# Exits 2 when a file is missing or a version placeholder is left unfilled.
+set -u
+dir=$(cd "$(dirname "$0")/.." && pwd) || exit 2
+template="$dir/assets/single-file-page.html"
+versions="$dir/package.json"
+for f in "$template" "$versions"; do
+  [ -r "$f" ] || { echo "page-template: cannot read $f" >&2; exit 2; }
+done
+script=$(sed -n 's/^ *"\([^"]*\)": *"\([0-9][0-9.]*\)",\{0,1\} *$/s|{{\1 version}}|\2|g/p' "$versions")
+out=$(sed "$script" "$template") || exit 2
+left=$(printf '%s\n' "$out" | grep -o '{{[^}]* version}}' | sort -u)
+if [ -n "$left" ]; then
+  echo "page-template: no version in package.json for: $left" >&2
+  exit 2
+fi
+printf '%s\n' "$out"

@@ -3,7 +3,7 @@
 Draws the diff review page that the skill `show-changes` of [wakariyasu](https://github.com/kulikala/wakariyasu) builds with `skills/show-changes/scripts/build.py`. The page loads this package from jsDelivr:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.1.0/+esm"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.1.2/+esm"></script>
 ```
 
 ## What the page provides

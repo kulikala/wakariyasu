@@ -1,0 +1,15 @@
+{
+  "name": "wakariyasu-page-libraries",
+  "private": true,
+  "description": "The versions of the libraries that the pages of show-changes and session-status and the compose-page template load, decided for a release by dev/update-pins.py. dev/build copies this file into each of those skills.",
+  "dependencies": {
+    "@wakariyasu/show-changes": "0.1.2",
+    "@wakariyasu/session-status": "0.1.2",
+    "@wakariyasu/copy-selection": "0.1.1",
+    "@wakariyasu/link-card": "0.1.0",
+    "utfpack": "0.1.0",
+    "vue": "3.5.46",
+    "@lucide/vue": "1.85.0",
+    "@tailwindcss/browser": "4.3.5"
+  }
+}

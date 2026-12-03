@@ -24,7 +24,7 @@ const uninstall = installCopySelection({
 
 ```html
 <script type="module">
-  import installCopySelection from 'https://cdn.jsdelivr.net/npm/@wakariyasu/copy-selection@0.1.0/+esm'
+  import installCopySelection from 'https://cdn.jsdelivr.net/npm/@wakariyasu/copy-selection@0.1.1/+esm'
 
   installCopySelection({
     copy: 'Copy',

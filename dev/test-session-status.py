@@ -43,6 +43,11 @@ check('full page keeps the document skeleton', page.startswith('<!DOCTYPE html>'
 check('title is filled in', '<title>Docs site migration</title>' in page)
 check('data is filled in once', page.count('"Docs site migration"') == 1 and page.count('id="data"') == 1)
 check('the page loads the package of the pinned version', f'src="https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@{build.PACKAGE_VERSION}/+esm"' in page)
+hashes = build.script_integrity()
+entry = f'https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@{build.PACKAGE_VERSION}/+esm'
+import_map = re.search(r'<script type="importmap">(.*?)</script>', page, re.S)
+check('the page checks the package and every file it loads against integrity.json',
+      f'src="{entry}" integrity="{hashes[entry]}" crossorigin="anonymous"' in page and bool(import_map) and json.loads(import_map.group(1)) == {'integrity': hashes})
 
 artifact = build.make_html(report, template, artifact=True)
 check('artifact starts with the title', artifact.startswith('<title>Docs site migration</title>'))

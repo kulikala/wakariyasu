@@ -15,7 +15,9 @@ STATES = ('done', 'in_progress', 'waiting_process', 'waiting_decision', 'not_sta
 # The package that renders the page, loaded from jsDelivr. The version is kept equal to packages/session-status/package.json
 # (dev/test checks it), so the page loads the code that matches this build.py.
 PACKAGE = '@wakariyasu/session-status'
-PACKAGE_VERSION = '0.1.1'
+# The library versions of a release, in package.json of this skill (dev/build copies it from shared/package.json).
+PINNED = json.loads(Path(__file__).resolve().parent.parent.joinpath('package.json').read_text(encoding='utf-8'))['dependencies']
+PACKAGE_VERSION = PINNED[PACKAGE]
 # The package carries the words of each language with a pack as dist/lang-<code>.json (copied from lang/<code>/labels.json
 # when it is built); the page loads that file from jsDelivr instead of carrying the words.
 CDN = 'https://cdn.jsdelivr.net/npm/'
@@ -180,9 +182,38 @@ def make_html(report, template, labels=None, artifact=False, dev_package=None):
         base = dev_package.rstrip('/') + '/'
         template = template.replace(f'{CDN}{PACKAGE}@{PACKAGE_VERSION}/+esm', base + 'session-status/dist/index.js')
         import_map = {'imports': {**DEV_LIBRARIES, '@wakariyasu/copy-selection': base + 'copy-selection/dist/index.js', '@wakariyasu/link-card': base + 'link-card/dist/index.js'}}
+    else:
+        hashes = script_integrity()
+        template = pin_entry(template, hashes)
+        # An artifact cannot hold an import map, so only its module script carries a value.
+        if not artifact:
+            import_map = {'integrity': hashes}
     before, after = assemble(template, lang, artifact, import_map).split('<!--__PACKED__-->\n')
     # The report goes in last, so no replacement can touch it.
     return before + packed + after
+
+
+
+def script_integrity():
+    """The integrity values of the scripts the page loads from jsDelivr, recorded in integrity.json next to this file.
+
+    dev/pin-page-scripts.py writes the file after the package version that PACKAGE_VERSION names is published. The page
+    puts the values into its import map and on its module script, so the browser refuses a file that differs.
+    """
+    path = Path(__file__).with_name('integrity.json')
+    recorded = json.loads(path.read_text(encoding='utf-8'))
+    if recorded.get('version') != PACKAGE_VERSION:
+        raise ValueError(f'{path.name} is for version {recorded.get("version")}, not {PACKAGE_VERSION}; run dev/pin-page-scripts.py')
+    return recorded['integrity']
+
+
+def pin_entry(template, hashes):
+    """Add the integrity value to the module script that loads the package."""
+    url = f'{CDN}{PACKAGE}@{PACKAGE_VERSION}/+esm'
+    tag = f'<script type="module" src="{url}"></script>'
+    if tag not in template or url not in hashes:
+        raise ValueError(f'no integrity value for {url}; run dev/pin-page-scripts.py')
+    return template.replace(tag, f'<script type="module" src="{url}" integrity="{hashes[url]}" crossorigin="anonymous"></script>')
 
 
 def assemble(template, lang, artifact, import_map=None):

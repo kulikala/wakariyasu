@@ -12,7 +12,7 @@ This skill does not cover the following.
 - How to write and polish the text on the page. Text on a page is a document too, and follows rules `writing-documents.md` and `polishing.md` of the `writing-rules` skill.
 - The look itself, such as an attractive palette or typeface. The skill uses color, placement and layering only as far as they help readers tell things apart and read the page.
 
-If the environment, the user, the team or the project has rules for building pages, those rules come first, and this skill fills the places they leave open. When nothing sets the page's code, start from `references/single-file-page.md`, a single HTML file that runs without a build step.
+If the environment, the user, the team or the project has rules for building pages, those rules come first, and this skill fills the places they leave open. When nothing sets the page's code, start from the single HTML file that `references/single-file-page.md` describes, which runs without a build step.
 
 When you use a timeline, a flow diagram, collapsible sections, badges (short words or phrases shown apart from headings and body text) or view switches, read in `references/page-techniques.md` the failures each technique tends to produce.
 
@@ -31,8 +31,8 @@ Before making the page, settle who the readers are, what they do not know, and w
 
 - Make what readers need first, such as the conclusion, the overall situation and what is still undecided, readable on the first screen. Even on a page asked to cover every detail, a page of details alone does not let readers grasp the content.
 - Let readers check what they treat as evidence, such as sources and how numbers were obtained, near the figure or field that uses it.
-- Let readers copy the text they select, because readers carry parts of a page into their own notes and messages. The template in `references/single-file-page.md` has a copy button for this. When you build a page that does not start from the template, add a button that behaves the same way.
-- Help readers keep their place while they read, not only when the content is laid out. When the pointer rests on a unit that readers read as one (a paragraph, a list item, a table row, a card), give the unit a soft tint, so the eye does not lose its line in long text or wide rows. Keep the tint fainter than the cues for telling things apart, so that it does not read as a difference, and show it only on devices whose pointer can hover, so that it does not stay on after a tap. The template in `references/single-file-page.md` has a class for this.
+- Let readers copy the text they select, because readers carry parts of a page into their own notes and messages. The template that `references/single-file-page.md` describes has a copy button for this. When you build a page that does not start from the template, add a button that behaves the same way.
+- Help readers keep their place while they read, not only when the content is laid out. When the pointer rests on a unit that readers read as one (a paragraph, a list item, a table row, a card), give the unit a soft tint, so the eye does not lose its line in long text or wide rows. Keep the tint fainter than the cues for telling things apart, so that it does not read as a difference, and show it only on devices whose pointer can hover, so that it does not stay on after a tap. The template that `references/single-file-page.md` describes has a class for this.
 - Group information that differs by item so that readers can finish reading one item at a time. When you lay out items of the same kind, show the same information in the same place and form, so that readers can compare items. When an item has no content for some information, keep its slot and show that it is empty; dropping the slot shifts the places readers compare.
 
 ## Headings and words

@@ -58,7 +58,7 @@ The emoji in the state column carry meaning, so keep them when polishing.
 
 The report can be shown as a page on which the user reads it, answers the decisions, writes notes on tasks and a message to the agent, and copies all of it to paste into the session. Show the report as a page when you can publish a page that the user opens from a link and that you can update in place, and the user has not asked for the report elsewhere, such as in the chat or as an HTML file. Otherwise write the report in the reply, or make what the user asked for. When the page carries the report, the reply gives the link and need not repeat the report. Publish the later reports of the session to the same page, so that the user keeps one link.
 
-The page's text follows the same rules and polishing as a reply. Before making the page, read `references/status-page.md`, which describes how to build and update it. When it opens, the page loads the code that draws it from jsDelivr, at the exact versions that `scripts/build.py` names.
+The page's text follows the same rules and polishing as a reply. Before making the page, read `references/status-page.md`, which describes how to build and update it.
 
 ## Check before sending
 

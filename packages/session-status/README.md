@@ -3,7 +3,7 @@
 Draws the status page that the skill `session-status` of [wakariyasu](https://github.com/kulikala/wakariyasu) builds with `skills/session-status/scripts/build.py`. The page loads this package from jsDelivr:
 
 ```html
-<script type="module" src="https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.1.0/+esm"></script>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.1.2/+esm"></script>
 ```
 
 ## What the page provides

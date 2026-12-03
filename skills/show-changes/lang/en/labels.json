@@ -23,7 +23,7 @@
   "backToList": "Back to the file list",
   "copySelection": "Copy the selected text",
   "copiedSelection": "Copied the selected text",
-  "copySelectionFailed": "Couldn't copy. Press Ctrl+C (⌘C on a Mac) instead.",
+  "copySelectionFailed": "Couldn't copy. Copy the selected text the way you usually do.",
   "copied": "Copied",
   "noNewline": "No newline at end of file",
   "spaceOnly": "Only whitespace differs. Choose \"Show\" under \"Whitespace\" to see the difference.",

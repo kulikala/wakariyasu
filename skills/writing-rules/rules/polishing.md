@@ -15,6 +15,7 @@ Polish for readability. Do not change the claims, conditions, numbers, or the st
 - When a sentence denies something and then restates it, write only the side you mean if that side stands on its own.
 - When consecutive sentences repeat the same pattern (the same opening, the same ending, or the same structure) and read monotonously, change how the sentences connect.
 - Do not state the number of listed items or steps. Every time you add or remove an item, you would have to update the number, and a forgotten update makes the text contradict itself. State a number only when the number itself is the rule, such as a limit or a count of times.
+- When what the reader does depends on their environment (operating system, device, app), do not set the variants for every environment side by side, such as one key per system in parentheses: each reader has to pick out their own, and none is served well. Write the step for the reader's environment when you know it; otherwise name the action without the details that differ. Setting variants side by side is right when the text states how a product behaves in each environment, as a specification does.
 - Check each parenthetical remark and each quoted example, one at a time. Ask whether its content is essential to the reader. If it is not essential, remove it.
   - If it is essential, work it into the main text.
   - Keep parentheses only when working the content into the sentence would make the sentence hard to follow.

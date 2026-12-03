@@ -70,3 +70,6 @@ allow 力が抜ける。抜け道がある。
 flag 結果を確かめる。
 flag 条件に当たる文を探す。
 allow 日当たりのよい部屋。予想が当たった。見当たらない。
+flag Ctrl+C（Mac では ⌘C）でコピーしてください。
+flag ⌘V（Windows なら Ctrl+V）で貼り付ける。
+allow このアプリは Windows と Mac で動きます。

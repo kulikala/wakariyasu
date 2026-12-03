@@ -39,7 +39,7 @@
   "copyNote": "Message",
   "copyOverall": "Message to the agent",
   "copySelection": "Copy the selected text",
-  "copySelectionFailed": "Couldn't copy. Press Ctrl+C (⌘C on a Mac) instead.",
+  "copySelectionFailed": "Couldn't copy. Copy the selected text the way you usually do.",
   "statusDone": "Done",
   "statusRunning": "Running",
   "statusNext": "Next",

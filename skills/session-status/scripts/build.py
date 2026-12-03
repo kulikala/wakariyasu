@@ -156,7 +156,7 @@ def make_html(report, template, labels=None, artifact=False, dev_package=None):
     """Build the page. labels is the complete set of words for the report's language (default: English).
 
     dev_package is a URL prefix that serves the repository's packages/ folder; the page then loads the local builds of
-    the package and of @wakariyasu/copy-selection instead of the published version.
+    the package and of @wakariyasu/copy-selection and @wakariyasu/link-card instead of the published version.
     """
     labels = labels or labels_module.english()
     validate(report)
@@ -179,7 +179,7 @@ def make_html(report, template, labels=None, artifact=False, dev_package=None):
     if dev_package:
         base = dev_package.rstrip('/') + '/'
         template = template.replace(f'{CDN}{PACKAGE}@{PACKAGE_VERSION}/+esm', base + 'session-status/dist/index.js')
-        import_map = {'imports': {**DEV_LIBRARIES, '@wakariyasu/copy-selection': base + 'copy-selection/dist/index.js'}}
+        import_map = {'imports': {**DEV_LIBRARIES, '@wakariyasu/copy-selection': base + 'copy-selection/dist/index.js', '@wakariyasu/link-card': base + 'link-card/dist/index.js'}}
     before, after = assemble(template, lang, artifact, import_map).split('<!--__PACKED__-->\n')
     # The report goes in last, so no replacement can touch it.
     return before + packed + after

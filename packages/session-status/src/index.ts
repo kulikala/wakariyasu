@@ -2,6 +2,7 @@ import { createApp } from 'vue'
 import css from './style.css?inline'
 import App from './App.vue'
 import installCopySelection from '@wakariyasu/copy-selection'
+import installLinkCard from '@wakariyasu/link-card'
 import type { Report, WakariyasuPage } from './types.ts'
 
 const style = document.createElement('style')
@@ -28,4 +29,10 @@ installCopySelection({
   copy: labels.copySelection,
   copied: labels.copied,
   failed: labels.copySelectionFailed
+})
+installLinkCard({
+  root: appEl || document.body,
+  artifact: labels.linkArtifact,
+  webPage: labels.linkWebPage,
+  open: labels.openInNewTab
 })

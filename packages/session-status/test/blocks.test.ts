@@ -12,6 +12,12 @@ test('links splits urls', () => {
   assert.deepEqual(out, [{ text: 'see ' }, { url: 'https://example.com/path', text: 'https://example.com/path' }, { text: ' now' }])
 })
 
+test('links takes a title in [text](url)', () => {
+  const out = links('open [Status page](https://claude.ai/artifact/abc) now')
+  assert.deepEqual(out, [{ text: 'open ' }, { url: 'https://claude.ai/artifact/abc', text: 'Status page' }, { text: ' now' }])
+})
+
+
 test('toBlocks paragraphs and lists', () => {
   const blocks = toBlocks('First para.\n\n- one\n- two')
   assert.equal(blocks.length, 2)

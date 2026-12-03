@@ -51,5 +51,8 @@
   "taskNoteCount": "Task notes: {n}",
   "copyReply": "Copy the reply",
   "copyHeadingReply": "Reply to \"{title}\"",
-  "copyTaskNotes": "Notes on tasks"
+  "copyTaskNotes": "Notes on tasks",
+  "linkArtifact": "Artifact",
+  "linkWebPage": "Web page",
+  "openInNewTab": "Open in a new tab"
 }

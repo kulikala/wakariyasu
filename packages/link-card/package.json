@@ -1,0 +1,36 @@
+{
+  "name": "@wakariyasu/link-card",
+  "version": "0.1.0",
+  "description": "A card that appears when the reader rests on a link, naming what the link opens and offering to open it in a new tab.",
+  "license": "MIT",
+  "author": "Kaz Namba",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/kulikala/wakariyasu.git",
+    "directory": "packages/link-card"
+  },
+  "homepage": "https://github.com/kulikala/wakariyasu/tree/main/packages/link-card#readme",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
+  "scripts": {
+    "build": "vp build && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "node --test test/",
+    "prepack": "node -e \"require('fs').copyFileSync('../../LICENSE', 'LICENSE')\" && npm run build"
+  },
+  "publishConfig": {
+    "access": "public"
+  }
+}

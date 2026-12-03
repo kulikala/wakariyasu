@@ -120,3 +120,12 @@
   --copy-selection-border: var(--color-line);
   --copy-selection-error: var(--color-problem);
 }
+
+.wakariyasu-link-card {
+  --link-card-bg: var(--color-panel);
+  --link-card-fg: var(--color-ink);
+  --link-card-muted: var(--color-muted);
+  --link-card-border: var(--color-line);
+  --link-card-accent: var(--color-accent);
+  --link-card-accent-fg: var(--color-accent-ink);
+}

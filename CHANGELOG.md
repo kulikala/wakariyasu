@@ -12,6 +12,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The `session-status` page keeps a message box at the bottom of the screen, so you can write to the agent while you read.
 - On the `session-status` page you can write a note on any task; the note is copied with your answers.
 - When a session works on several clients or projects, `session-status` names the project of each task and decision, and shows the latest status per project.
+- On the `session-status` page, and on pages made with `compose-page`, resting on a link shows what it opens, such as an artifact, and a button to open it in a new tab. The `session-status` page can show a link by its title instead of its URL.
 
 ### Changed
 

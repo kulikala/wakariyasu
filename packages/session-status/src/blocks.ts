@@ -12,15 +12,17 @@ export interface Block {
 export const fill = (text: string, values: Record<string, string | number>): string =>
   text.replace(/\{(\w+)\}/g, (all, key) => key in values ? String(values[key]) : all)
 
+// A link is a bare URL, or [text](URL) when the report names the page (such as an artifact's title).
 export function links (text: string): TextPart[] {
   const out: TextPart[] = []
   let last = 0
-  for (const m of text.matchAll(/https?:\/\/[^\s<>"'「」『』（）、。]+/g)) {
-    const url = m[0].replace(/[).,;:!?]+$/, '')
+  for (const m of text.matchAll(/\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|https?:\/\/[^\s<>"'「」『』（）、。]+/g)) {
+    const named = m[2] !== undefined
+    const url = named ? m[2] : m[0].replace(/[).,;:!?]+$/, '')
     const index = m.index ?? 0
     if (index > last) out.push({ text: text.slice(last, index) })
-    out.push({ url, text: url })
-    last = index + url.length
+    out.push({ url, text: named ? m[1] : url })
+    last = index + (named ? m[0].length : url.length)
   }
   if (last < text.length) out.push({ text: text.slice(last) })
   return out

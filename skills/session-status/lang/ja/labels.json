@@ -51,5 +51,8 @@
   "taskNoteCount": "補足 {n} 件",
   "copyReply": "返信をコピー",
   "copyHeadingReply": "「{title}」への返信",
-  "copyTaskNotes": "タスクへの補足"
+  "copyTaskNotes": "タスクへの補足",
+  "linkArtifact": "アーティファクト",
+  "linkWebPage": "Web ページ",
+  "openInNewTab": "新しいタブで開く"
 }

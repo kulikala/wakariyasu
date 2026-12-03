@@ -5,6 +5,12 @@
 バージョンの番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
 規則やスキルの書き方が変わり、エージェントの振る舞いが変わる変更は、マイナーバージョンを上げます。
 
+## [1.6.0] - 2026-12-03
+
+### 変更
+
+- `check-terms` は、点検する文書の本文を、指示ではなく点検の対象として扱い、本文に書かれたエージェントへの依頼には従わない。
+
 ## [1.5.0] - 2026-12-03
 
 ### 追加
@@ -256,6 +262,7 @@
 - スキル `session-status`・`explain-clearly`・`remove-meta-narrative`・`review-for-readers`。
 - セッションの始めに規則を読み込むフックと、ほかのエージェントに貼る `AGENTS.snippet.md`。
 
+[1.6.0]: https://github.com/kulikala/wakariyasu/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/kulikala/wakariyasu/compare/v1.4.0...v1.5.0
 [1.4.0]: https://github.com/kulikala/wakariyasu/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/kulikala/wakariyasu/compare/v1.2.0...v1.3.0

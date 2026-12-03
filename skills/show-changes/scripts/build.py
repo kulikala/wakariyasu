@@ -5,7 +5,6 @@ import ast
 import datetime
 import difflib
 import html
-import importlib.util
 import json
 import os
 import re
@@ -13,19 +12,20 @@ import shutil
 from pathlib import Path
 import subprocess
 import sys
-import urllib.request
 
 sys.dont_write_bytecode = True
 import labels as labels_module  # noqa: E402
+# utfpack's packer (MIT, https://github.com/kulikala/utfpack), copied into this folder at the version below.
+import utfpack_pack  # noqa: E402
 
 SCHEMA_VERSION = 2
 INITIAL_SCOPES = ('diff', 'full', 'after')
-UTFPACK_PACKER_URL = 'https://cdn.jsdelivr.net/npm/utfpack@0/python/utfpack_pack.py'
-# Set by load_packer(): the packer module, its version and the URL of the decoder module that matches it.
-utfpack_pack = None
-UTFPACK_VERSION = None
-UTFPACK_MODULE_URL = None
 CDN = 'https://cdn.jsdelivr.net/npm/'
+# The decoder module of the same utfpack version as the copied packer, and its integrity value from that version's
+# dist/cdn/sri.json. The page refuses the module if the file on jsDelivr differs.
+UTFPACK_VERSION = utfpack_pack.VERSION
+UTFPACK_MODULE_URL = f'{CDN}utfpack@{UTFPACK_VERSION}/dist/cdn/utfpack.mjs'
+UTFPACK_MODULE_INTEGRITY = 'sha384-tzg+8GDE8NiPf5F7ZG+0uvqs+92+tOnVL2cBhYJLeJxuYIeU9kDkbZ281na1oNNF'
 # The package that renders the page, loaded from jsDelivr. The version is kept equal to packages/show-changes/package.json
 # (dev/test checks it), so the page loads the code that matches this build.py.
 PACKAGE = '@wakariyasu/show-changes'
@@ -48,60 +48,6 @@ NOTICE_NO_DIFF = 'There is no difference in content.'
 NOTICE_SUBMODULE = 'For a submodule, the diff of the referenced commit is shown.'
 NOTICE_NO_FULL = 'The full text cannot be restored from a diff file, so it is not included.'
 DEFAULT_TITLE = 'Diff review'
-
-
-def cache_root():
-    if os.name == 'nt':
-        base = os.environ.get('LOCALAPPDATA') or str(Path.home() / 'AppData' / 'Local')
-    else:
-        base = os.environ.get('XDG_CACHE_HOME') or str(Path.home() / '.cache')
-    return Path(base) / 'wakariyasu' / 'utfpack'
-
-
-def version_key(name):
-    return tuple(int(part) if part.isdigit() else 0 for part in re.split(r'[.\-]', name))
-
-
-def import_packer(path):
-    spec = importlib.util.spec_from_file_location('utfpack_pack', path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
-
-
-def load_packer():
-    """Load utfpack's Python packer: download the newest 0.x from jsDelivr into the user cache, or use the newest cached one."""
-    global utfpack_pack, UTFPACK_VERSION, UTFPACK_MODULE_URL
-    if utfpack_pack is not None:
-        return utfpack_pack
-    root = cache_root()
-    path = None
-    try:
-        with urllib.request.urlopen(UTFPACK_PACKER_URL, timeout=20) as response:
-            source = response.read()
-            version = response.headers.get('x-jsd-version')
-        if not version:
-            match = re.search(rb'^VERSION = "([^"]+)"', source, re.M)
-            version = match.group(1).decode() if match else None
-        if version and re.fullmatch(r'[0-9A-Za-z.\-]+', version):
-            path = root / version / 'utfpack_pack.py'
-            if not path.exists() or path.read_bytes() != source:
-                path.parent.mkdir(parents=True, exist_ok=True)
-                temporary = path.with_name(f'.{os.getpid()}.tmp')
-                temporary.write_bytes(source)
-                os.replace(temporary, path)
-    except (OSError, ValueError):
-        path = None
-    if path is None:
-        cached = sorted((p for p in root.glob('*/utfpack_pack.py') if p.is_file()), key=lambda p: version_key(p.parent.name), reverse=True) if root.is_dir() else []
-        if not cached:
-            sys.stderr.write('error: the utfpack packer could not be downloaded from jsDelivr\n')
-            sys.exit(2)
-        path = cached[0]
-    utfpack_pack = import_packer(path)
-    UTFPACK_VERSION = utfpack_pack.VERSION
-    UTFPACK_MODULE_URL = f'{CDN}utfpack@{UTFPACK_VERSION}/dist/cdn/utfpack.mjs'
-    return utfpack_pack
 
 
 def git(path, *args):
@@ -608,16 +554,6 @@ def validate(data):
     return data
 
 
-def module_integrity():
-    """The integrity value of the decoder module from the same version's sri.json, or None when it cannot be fetched."""
-    try:
-        with urllib.request.urlopen(f'{CDN}utfpack@{UTFPACK_VERSION}/dist/cdn/sri.json', timeout=10) as response:
-            value = json.loads(response.read().decode('utf-8')).get('utfpack.mjs')
-        return value if isinstance(value, str) and re.fullmatch(r'sha384-[A-Za-z0-9+/=]+', value) else None
-    except (OSError, ValueError):
-        return None
-
-
 def make_html(data, template, artifact=False, embed_decoder=False, dev_package=None):
     """Build the page: the packed data, the words and the decoder's URL for the package, and the package's script.
 
@@ -625,7 +561,6 @@ def make_html(data, template, artifact=False, embed_decoder=False, dev_package=N
     the package and of @wakariyasu/copy-selection instead of the published version.
     """
     data = validate(data)
-    load_packer()
     lang = data.get('lang') or 'en'
     words = {**labels_module.english(), **(data.get('labels') or {})}
     pack = labels_module.pack_code(lang)
@@ -668,7 +603,7 @@ def make_html(data, template, artifact=False, embed_decoder=False, dev_package=N
         imports = {**DEV_LIBRARIES, '@wakariyasu/copy-selection': base + 'copy-selection/dist/index.js'}
     # A plain HTML file keeps the check that the decoder module is the published file (an artifact cannot hold an import map).
     if not embed_decoder and not artifact:
-        integrity = module_integrity()
+        integrity = UTFPACK_MODULE_INTEGRITY
     import_map = {}
     if imports:
         import_map['imports'] = imports

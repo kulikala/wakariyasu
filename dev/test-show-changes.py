@@ -100,7 +100,6 @@ def main():
     parser.add_argument('--merge-base', action='append', default=[], metavar='NAME', help='compare the repository of this name from the divergence point')
     parser.add_argument('--sample-dir', type=Path, metavar='DIR', help='an existing writable folder to save samples in; without it, check in memory only')
     args = parser.parse_args()
-    build.load_packer()
     before = {path: snapshot(path) for _, path, _, _ in args.repo}
     protected_paths = [root for _, path, _, _ in args.repo for root in build.repository_paths(path)]
     cli = []

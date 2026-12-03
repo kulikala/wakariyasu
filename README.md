@@ -73,7 +73,7 @@ wakariyasu is a set of instructions for the agent. **Rules** apply to every repl
 | You want the status | "Where do things stand?" | `session-status` | Reports the goal, the tasks and their state, and asks what it needs you to decide |
 | A reply is unclear | "So what does that mean?" | `explain-clearly` | Says it again in plainer words, shorter or with more background |
 | A document talks about itself | "Remove the meta-narrative" | `remove-meta-narrative` | Removes sentences about the document or how it was made |
-| Before you share a document | "Review it as a reader" | `review-for-readers` | Has a fresh agent read only the document, and fixes where it got stuck |
+| Before you share a document, or to make one clearer | "Review it as a reader", "Make this doc easier to follow" | `review-for-readers` | Has a fresh agent read only the document, and fixes where it got stuck |
 | You want to see changes | "Show me the diff" | `show-changes` | Turns a diff, across repositories if needed, into one page |
 | You want a page to read | "Make it a page" | `compose-page` | Builds an HTML page around what the reader wants to know |
 | A skill needs checking | "Check this skill" | `clarify-skill` | Checks a skill as instructions for an agent, and rewrites it on request |

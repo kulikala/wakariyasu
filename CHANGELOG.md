@@ -15,7 +15,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Changed
 
-- Where a page can be published and updated in place (an artifact, for example), `session-status` shows its report as a page by default and updates the same page for each new report.
+- Where a page can be published and updated in place (an artifact, for example), `session-status` shows its report as a page by default and updates the same page for each new report, unless you ask for the report in the chat or as a file.
 - The pages of `show-changes` and `session-status` load about 10% less script.
 
 ### Fixed

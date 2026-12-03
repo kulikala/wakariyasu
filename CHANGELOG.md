@@ -18,6 +18,10 @@ A change to how the rules or skills are written that changes the agent's behavio
 - Where a page can be published and updated in place (an artifact, for example), `session-status` shows its report as a page by default and updates the same page for each new report.
 - The pages of `show-changes` and `session-status` load about 10% less script.
 
+### Fixed
+
+- When the agent edited a changelog, README or SKILL.md from a shell command instead of an editing tool, it did not get the guide for that kind of document (since 1.2.0).
+
 ## [1.4.0] - 2026-12-02
 
 ### Changed

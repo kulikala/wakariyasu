@@ -86,6 +86,14 @@ for pair in CHANGELOG.md:changelog README.ja.md:readme SKILL.md:writing-instruct
 done
 [ -z "$(printf '%s' '{"session_id":"test-ref2","tool_input":{"file_path":"/x/main.py"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)" ] ||
     ng "the PreToolUse hook prints something for a file without a conventional name"
+# 5a''. A Bash command that writes a file with a conventional name gets the reference; one that only reads it does not.
+o="$(printf '%s' '{"session_id":"test-ref3","tool_name":"Bash","tool_input":{"command":"python3 - <<EOF\nimport pathlib\np=pathlib.Path(\"CHANGELOG.ja.md\")\nEOF"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)"
+printf '%s' "$o" | python3 -c 'import json,sys; c=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; sys.exit(0 if "changelog.md" in c else 1)' ||
+    ng "the PreToolUse hook does not add changelog.md for a Bash command that writes CHANGELOG.ja.md"
+o="$(printf '%s' '{"session_id":"test-ref4","tool_name":"Bash","tool_input":{"command":"sed -i '' s/a/b/ skills/x/SKILL.md"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)"
+printf '%s' "$o" | grep -q 'writing-instructions.md' || ng "the PreToolUse hook does not add writing-instructions.md for sed -i on a SKILL.md"
+[ -z "$(printf '%s' '{"session_id":"test-ref5","tool_name":"Bash","tool_input":{"command":"grep -n Unreleased CHANGELOG.md"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)" ] ||
+    ng "the PreToolUse hook prints something for a Bash command that only reads a CHANGELOG"
 rm -r "$TMPDIR"; unset TMPDIR
 for d in skills/writing-rules/lang/*/; do
     code="$(basename "$d")"

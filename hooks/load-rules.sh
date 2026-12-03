@@ -52,12 +52,22 @@ case "${1:-}" in
         done
         ;;
     references)
-        # PreToolUse (Edit, Write): when the file about to be written has the name that convention gives a kind of
-        # document with its own reference, add that reference to the conversation once per session. The agent
-        # treats adding a line to such a file as part of other work and skips reading the reference.
+        # PreToolUse (Edit, Write, Bash): when the file about to be written has the name that convention gives a kind
+        # of document with its own reference, add that reference to the conversation once per session. The agent
+        # treats adding a line to such a file as part of other work and skips reading the reference. An agent may
+        # also write the file from a shell command (sed -i, a redirect, a script), so a Bash command that writes and
+        # names such a file counts too.
         input="$(tr -d '\n')"
         sid="$(printf '%s' "$input" | sed -n 's/.*"session_id" *: *"\([A-Za-z0-9_-]*\)".*/\1/p')"
         file="$(printf '%s' "$input" | sed -n 's/.*"file_path" *: *"\([^"]*\)".*/\1/p')"
+        if [ -z "$file" ]; then
+            cmd="$(printf '%s' "$input" | sed -nE 's/.*"command" *: *"(([^"\\]|\\.)*)".*/\1/p')"
+            case "$cmd" in
+                *'>'* | *'sed -i'* | *tee* | *python* | *perl* | *ruby* | *node* | *awk* | *patch* | *'git apply'* | *'cp '* | *'mv '*) ;;
+                *) exit 0 ;;
+            esac
+            file="$(printf '%s' "$cmd" | grep -oE '[A-Za-z0-9_./~-]*(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES|README|SKILL\.md|AGENTS\.md|CLAUDE\.md)[A-Za-z0-9_.-]*' | head -1)"
+        fi
         [ -n "$sid" ] && [ -n "$file" ] || exit 0
         name="$(basename "$file" | tr '[:lower:]' '[:upper:]')"
         case "$name" in

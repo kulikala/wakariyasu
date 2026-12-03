@@ -1,0 +1,6 @@
+# Cases for check-terms --lang en with the list terms-caution.tsv.
+# flag: check-terms reports the line with "(check in context)" and still exits 0.
+# allow: check-terms reports nothing marked "(check in context)".
+flag Press Ctrl+C (⌘C on a Mac) to copy.
+flag Press ⌘V (Ctrl+V on Windows) to paste.
+allow The app runs on Windows and Mac.

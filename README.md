@@ -70,7 +70,7 @@ wakariyasu is a set of instructions for the agent. **Rules** apply to every repl
 | Every reply | (always) | Rule [`writing-to-user.md`](skills/writing-rules/rules/writing-to-user.md) | Writes replies someone who hasn't followed the work can understand |
 | Every document | (always) | Rule [`writing-documents.md`](skills/writing-rules/rules/writing-documents.md) | Writes documents that make sense on their own |
 | Before handing over text | (always) | Rule [`polishing.md`](skills/writing-rules/rules/polishing.md) | Polishes what it wrote |
-| You want the status | "Where do things stand?" | `session-status` | Reports the goal, the tasks and their state, and asks what it needs you to decide |
+| You want the status | "Where do things stand?", "How's it going?" | `session-status` | Reports the goal, the tasks and their state, and asks what it needs you to decide, on a page where it can publish one |
 | A reply is unclear | "So what does that mean?" | `explain-clearly` | Says it again in plainer words, shorter or with more background |
 | A document talks about itself | "Remove the meta-narrative" | `remove-meta-narrative` | Removes sentences about the document or how it was made |
 | Before you share a document, or to make one clearer | "Review it as a reader", "Make this doc easier to follow" | `review-for-readers` | Has a fresh agent read only the document, and fixes where it got stuck |

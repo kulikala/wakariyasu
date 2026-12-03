@@ -1,0 +1,6 @@
+#title: Phrases to check in context in English
+#intro: The phrases below are not wrong, but they are often the wrong choice when telling the reader what to do. Check them in context, and replace them when the second column fits. The text in parentheses gives the sense to replace.
+#columns: Phrase|Consider instead
+# Phrases that English technical writing often replaces, depending on the context, and what to consider instead.
+# Columns are the same as in terms.tsv in this folder. scripts/check-terms marks a match "(check in context)" and does not count it in the exit code.
+a key or step for each environment in parentheses (telling the reader what to do, not stating how a product behaves in each environment)	the step for the reader's environment, or the action without the details that differ	\((⌘|Cmd|Command|Ctrl|Control|Option|Alt) ?\+|\([^)]*(on|for|in) (a )?(Mac|macOS|Windows|Linux|iOS|iPadOS|Android|iPhone|iPad)\)	-

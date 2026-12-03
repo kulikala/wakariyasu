@@ -70,7 +70,7 @@ wakariyasu は、エージェントへの指示文の集まりです。**規則*
 | 毎回の返答 | （頼まなくても） | 規則 [`writing-to-user.md`](skills/writing-rules/rules/writing-to-user.md) | 経緯を知らない人に通じる返答を書く |
 | 文書を書く | （頼まなくても） | 規則 [`writing-documents.md`](skills/writing-rules/rules/writing-documents.md) | 文書だけで通じるように書く |
 | 文章を渡す前 | （頼まなくても） | 規則 [`polishing.md`](skills/writing-rules/rules/polishing.md) | 書いた文章を整える |
-| 状況を知りたい | 「現状は？」 | `session-status` | ゴール・タスクと状態を報告し、判断してほしいことを問いかける |
+| 状況を知りたい | 「現状は？」「どんな感じ？」 | `session-status` | ゴール・タスクと状態を報告し、判断してほしいことを問いかける。ページを公開できる環境ではページで示す |
 | 返答が分からない | 「つまり？」 | `explain-clearly` | 短く、または前提を足して言い直す |
 | 文書が自分のことを語っている | 「メタ記述を除いて」 | `remove-meta-narrative` | 文書自身や作った経緯を語る文を直す |
 | 文書を人に渡す前、文書を分かりやすくしたいとき | 「読み手の目でレビューして」「この文書を分かりやすくして」 | `review-for-readers` | 経緯を知らない別のエージェントに読ませ、引っかかった箇所を直す |

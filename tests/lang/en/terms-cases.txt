@@ -1,0 +1,6 @@
+# Cases for check-terms --lang en with the list terms.tsv.
+# deny: the line contains a phrase to avoid, so check-terms reports it and exits 1.
+# allow: the line contains no such phrase, so check-terms reports nothing.
+deny Copy the selected text the usual way.
+deny Set it up as usual.
+allow Copy the selected text manually.

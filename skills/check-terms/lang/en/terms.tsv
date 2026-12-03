@@ -1,0 +1,9 @@
+#title: Phrases not to use in English
+#intro: In English, do not use the phrases below; write what the second column says instead. They point the reader to something only the writer knows, so the reader cannot act on them. The text in parentheses gives the sense not to use.
+#columns: Phrase|Write instead
+#detect: [A-Za-z]{2,}[ ,]+[A-Za-z]{2,}[ ,]+[A-Za-z]{2,}
+#nodetect: [のはをがにでとてしするたいまっ]
+# Phrases that English technical writing does not use, and what to write instead.
+# Columns are separated by tabs: phrase, write instead, detection (extended regular expression), exclusion (extended regular expression, or - for none).
+# scripts/check-terms reports a match and exits 1. scripts/terms-table makes the table from the #title, #intro and #columns lines and the first two columns.
+the usual way, as usual (a way of doing something that the reader was not told about)	the way itself, such as manually or with the copy button	[Tt]he usual (way|method|steps?|place)|[Aa]s usual|[Yy]our usual (way|method)	-

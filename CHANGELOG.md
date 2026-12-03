@@ -20,7 +20,8 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The message shown when copying fails, and the headings of the copied answers, are shorter and plainer on the `session-status` and `show-changes` pages.
 - When the agent tells you what to do, it writes for your environment instead of listing a variant for each operating system or device.
 - The agent no longer refers to steps, places or things it has not told you about.
-- Asking to make a document or page clearer, in any words, starts `review-for-readers`.
+- Asking how things are going starts `session-status`, and asking to make a document or page clearer starts `review-for-readers`, in whatever words you ask.
+- `check-terms` also checks English documents, for keys given per operating system and for wording that points to a way the reader was not told.
 
 ### Fixed
 

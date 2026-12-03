@@ -70,11 +70,12 @@ for d in skills/check-terms/lang/*/; do
     in="{\"session_id\":\"test-$code\",\"prompt\":\"$sample\"}"
     hook() { printf '%s' "$2" | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh "$1"; }
     hook terms "$in" | grep -qF "| $row |" || ng "the UserPromptSubmit hook does not print the list of $code for a message in $code"
-    hook terms "$in" | grep -q . && ng "the UserPromptSubmit hook prints the list of $code twice in one session"
+    hook terms "$in" | grep -qF "phrase lists: $code " && ng "the UserPromptSubmit hook prints the list of $code twice in one session"
     hook terms-reset "$in" >/dev/null
     hook terms "$in" | grep -qF "| $row |" || ng "the list of $code is not printed again after the SessionStart hook"
-    hook terms '{"session_id":"test-other","prompt":"Please write the README in English."}' | grep -q . &&
-        ng "the UserPromptSubmit hook prints the list of $code for a message in English"
+    if [ "$code" = en ]; then other='{"session_id":"test-other-en","prompt":"README を Ctrl+N の説明を含めて英語で書いて。"}'; else other='{"session_id":"test-other","prompt":"Please write the README in English."}'; fi
+    hook terms "$other" | grep -qF "phrase lists: $code " &&
+        ng "the UserPromptSubmit hook prints the list of $code for a message in another language"
 done
 # 5a'. The PreToolUse hook adds the reference for a file with a conventional name once per session, as valid JSON.
 for pair in CHANGELOG.md:changelog README.ja.md:readme SKILL.md:writing-instructions; do

@@ -44,6 +44,13 @@ case "${1:-}" in
             grep -qx "$code" "$state" 2>/dev/null && continue
             printf '%s\n' "$prompt" | LC_ALL=en_US.UTF-8 grep -Eq "$detect" 2>/dev/null ||
                 printf '%s\n' "$prompt" | LC_ALL=C.UTF-8 grep -Eq "$detect" || continue
+            # "#nodetect:" names text that marks a message as written in another language (English words also
+            # appear in messages in other languages).
+            nodetect="$(sed -n 's/^#nodetect: //p' "${d}terms.tsv")"
+            if [ -n "$nodetect" ]; then
+                printf '%s\n' "$prompt" | LC_ALL=en_US.UTF-8 grep -Eq "$nodetect" 2>/dev/null && continue
+                printf '%s\n' "$prompt" | LC_ALL=C.UTF-8 grep -Eq "$nodetect" 2>/dev/null && continue
+            fi
             mkdir -p "$(dirname "$state")" && printf '%s\n' "$code" >>"$state"
             printf '<!-- phrase lists: %s -->\n\n' "$code"
             printf 'The user writes in language %s. Apply this list to everything you write in that language in this session. The list of phrases to check in context is %sterms-caution.tsv.\n\n' "$code" "$d"

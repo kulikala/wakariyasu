@@ -67,7 +67,7 @@ wakariyasu は、エージェントへの指示文の集まりです。**規則*
 
 | 場面 | 頼み方の例 | 使われるもの | エージェントがすること |
 |---|---|---|---|
-| いつもの返答 | （頼まなくても） | 規則 [`writing-to-user.md`](skills/writing-rules/rules/writing-to-user.md) | 経緯を知らない人に通じる返答を書く |
+| 毎回の返答 | （頼まなくても） | 規則 [`writing-to-user.md`](skills/writing-rules/rules/writing-to-user.md) | 経緯を知らない人に通じる返答を書く |
 | 文書を書く | （頼まなくても） | 規則 [`writing-documents.md`](skills/writing-rules/rules/writing-documents.md) | 文書だけで通じるように書く |
 | 文章を渡す前 | （頼まなくても） | 規則 [`polishing.md`](skills/writing-rules/rules/polishing.md) | 書いた文章を整える |
 | 状況を知りたい | 「現状は？」 | `session-status` | ゴール・タスクと状態を報告し、判断してほしいことを問いかける |

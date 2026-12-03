@@ -39,7 +39,7 @@
   "copyNote": "メッセージ",
   "copyOverall": "エージェントへのメッセージ",
   "copySelection": "選んだ文字をコピー",
-  "copySelectionFailed": "コピーできませんでした。選んだ文字を、いつもの方法でコピーしてください。",
+  "copySelectionFailed": "コピーできませんでした。選んだ文字を手動でコピーしてください。",
   "statusDone": "終わったこと",
   "statusRunning": "動いていること",
   "statusNext": "次にすること",

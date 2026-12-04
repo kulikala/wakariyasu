@@ -9,7 +9,7 @@ Restate what the user did not understand in words the user understands. Keep the
 
 ## Choose between a reply and a page
 
-When what was unclear is the whole of a reply that lays out several items, steps, states or comparisons, the user grasps it faster on a page than in prose. In that case, when you can publish a page that the user opens from a link and that you can update in place, make the restatement a page with the `compose-page` skill, or update the page that already carries the content, and give the link in the reply. When the unclear reply was a status report, update it with the `session-status` skill instead. Restate in the reply when the user asked for a shorter answer, when what was unclear is a word, one connection or one conclusion, when another agent or an automated mechanism asked, or when the user asked for the answer in the chat.
+When the whole of a reply laying out several items, steps, states or comparisons was unclear, restate it as a page with the `compose-page` skill, or update the page that already carries it; for a status report, use `session-status`. Give the link in the reply. Restate in the reply instead when you cannot publish a page, when the user asked for a shorter answer or for the answer in the chat, when only a word, one connection or one conclusion was unclear, or when another agent or an automated mechanism asked.
 
 ## Identify what was unclear
 

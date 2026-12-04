@@ -13,6 +13,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Changed
 
+- The agent no longer asks whether to publish or send what it produced unless you asked for that action. It reports that the work is ready and stops.
 - Replies show what the work means for you (what changed for you, what you can now do, what remains and what you need to decide) instead of a record of the work. The record is shown when you ask for it.
 - `session-status` shows a report you read on a page by default, where a page can be published, and the reply gives the link without repeating the page. A report that another agent asks for stays text.
 - `session-status` tags every task with the name of its effort whenever the tasks belong to more than one effort. A tag never names a state such as waiting.

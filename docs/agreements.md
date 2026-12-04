@@ -65,3 +65,9 @@ Some of wakariyasu's skills and rules contain constraints whose wording or forma
 - Subject: the "Choose what to write" section of `skills/writing-rules/rules/writing-to-user.md`
 - Constraint: a reply shows what the work means for the user rather than a record of the work, without a fixed length; the record of the work is shown when the user asks for it.
 - Agreement: on 2026-12-04, the author rejected a length limit for replies and specified this policy instead.
+
+### Not asking to act on what the work produced
+
+- Subject: the section "Ask only what the user must decide, in a form they can answer without the history" of `skills/writing-rules/rules/writing-to-user.md`
+- Constraint: the agent asks about acting on what the work produced, such as publishing or sending it, only when the user's request named that action. A request to prepare for it ends at the prepared state, which the agent reports without asking.
+- Agreement: on 2026-12-04, the author pointed out again that asking for the action with the largest final effect, when the user has not announced it, is not allowed.

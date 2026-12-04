@@ -28,11 +28,11 @@ The skeleton has the sections in this order. Omit a section, including its headi
 
 Write the decisions in the form given in `asking.md` ("How to write a decision question") in the `writing-rules` skill; the skeleton has the question form with the words of the language. Decide what to ask by following the "Ask only what the user must decide, in a form they can answer without the history" section of `writing-to-user.md`.
 Put what you chose and went ahead with in the latest status, or in the background and notes of the tasks. Do not put it in the decisions.
-If the request is finished, say so in the latest status and stop. Whether the report asks what to do with what the work produced also follows the section "Ask only what the user must decide, in a form they can answer without the history" of `writing-to-user.md`. Write points of caution that the results of the work brought to light as sentences, not as questions.
+If the request is finished, say so in the latest status, with what is ready for the user to act on, and stop. Write points of caution that the results of the work brought to light as sentences, not as questions.
 
 If there is only one thing to decide and nothing else to report, such as task progress, the reply may consist of the decisions section alone.
 
-Before writing the tasks, sort them by effort. When the task section lists several tasks and they fall into more than one effort, tag every task with its effort, so that the user can see at a glance which tasks belong together; when all tasks belong to one effort, leave the tags out. An effort is a piece of work the user would name on its own. Two tasks belong to different efforts when any one of these differs: the request they serve, the deliverable they produce, or the repository or project they work on. This holds even when the goal section sums up all the work in one sentence. The tag names the effort, never a state or a kind of step such as checking or waiting for a push, because the state column already carries the state and a state tag does not tell the efforts apart. Spell the same effort the same way in every task and decision. In the reply, put the tag in square brackets at the start of the task text and of the question sentence of a decision that belongs to an effort. On the page, the `category` field carries the tag instead (see `references/status-page.md`). Write the report so that the user can also tell, for each effort, what finished, what is running or has stopped, and what comes next. The goal and the latest instruction stay one section each for the whole report, not one per effort. For the page, see `references/status-page.md`.
+When the tasks fall into more than one effort, tag every task with its effort, and every decision that belongs to one, so that the user sees which belong together; with one effort, leave the tags out. An effort is a piece of work the user would name on its own: tasks differ in effort when the request they serve, the deliverable, or the repository or project differs, even if the goal sums them up in one sentence. A tag names the effort, never a state or a kind of step such as checking or waiting for a push, which the state column carries. Spell an effort the same way everywhere. In the reply the tag goes in square brackets at the start of the task text and the question sentence; for the page, see `references/status-page.md`. Make clear for each effort what finished, what is running or stopped, and what comes next. The goal and the latest instruction stay one section each.
 
 ## Notation of the task state
 
@@ -56,15 +56,7 @@ The emoji in the state column carry meaning, so keep them when polishing.
 
 ## Showing the report as a page
 
-The report can be shown as a page on which the user reads it, answers the decisions, writes notes on tasks and a message to the agent, and copies all of it to paste into the session. The page shows the state at a glance and lets the user answer without retyping, so it is the default for a report the user reads. Show the report as a page when all of the following hold:
-
-- The user asked for the report, or you report to the user on your own. When another agent or an automated mechanism asks for the status, such as another session sending a message, write the report as text in the reply, because the asker reads the reply as text and does not open a page.
-- You can publish a page that the user opens from a link and that you can update in place.
-- The user has not asked for the report elsewhere, such as in the chat or as an HTML file. Asking about the status in the chat is not by itself a request for the report in the chat.
-
-Otherwise write the report in the reply, or make what the user asked for. When the page carries the report, the report on the page, decisions included, follows the structure, notation and polishing in this file, and the user answers the decisions there; the reply gives the link and does not repeat what the page shows, as rule `writing-to-user.md` says. Publish the later reports of the session to the same page, so that the user keeps one link.
-
-The page's text follows the same rules and polishing as a reply. Before making the page, read `references/status-page.md`, which describes how to build and update it.
+A report the user reads goes on a page by default: the user sees the state at a glance, answers the decisions, adds notes, and copies it all back into the session. Write the report in the reply instead when another agent or an automated mechanism asked, or when you cannot publish a page that opens from a link and can be updated in place. When the user asked for the report elsewhere, such as in the chat or as an HTML file, make what they asked for; asking about the status in the chat is not such a request. The page holds the whole report, decisions included, in the structure, notation and polishing of this file. The reply does not repeat the report; it gives the link, as rule `writing-to-user.md` says. Publish later reports to the same page, so that the user keeps one link. Before making the page, read `references/status-page.md`.
 
 ## Check before sending
 

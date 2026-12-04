@@ -69,5 +69,5 @@ Some of wakariyasu's skills and rules contain constraints whose wording or forma
 ### Asking about the next step, not the final outcome
 
 - Subject: the section "Ask only what the user must decide, in a form they can answer without the history" of `skills/writing-rules/rules/writing-to-user.md`
-- Constraint: the agent does not skip the steps between a request and its final outcome to ask for a yes or no on that outcome, such as publishing, booking or sending. It asks about the first step that needs the user. A request to lay out, report or prepare ends with a report of the state.
+- Constraint: the agent does not skip the steps between a request and its final outcome to ask for a yes or no on that outcome, such as publishing, booking or sending. It asks about the first step that needs the user. A request to lay out, report or prepare ends with a report of the state. A pending final action is reported once and not raised again in later replies because the user has not answered.
 - Agreement: on 2026-12-04, the author pointed out again that the error is not the question itself but jumping past the process to ask for approval of the final outcome with effect outside the session.

@@ -99,7 +99,7 @@ $(cat "$body")"
             { printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"'; cat; printf '"}}\n'; }
         ;;
     finish-track)
-        # PostToolUse (Edit, Write, MultiEdit): remember the files of a skill (its SKILL.md and the files in the
+        # PostToolUse (Edit, Write, MultiEdit, Bash): remember the files of a skill (its SKILL.md and the files in the
         # folder that holds it) written in this session. Finishing a skill is easy to skip as part of other work.
         # PreToolUse (Skill): invoking review-for-readers, the last finishing step, clears the record.
         input="$(tr -d '\n')"
@@ -112,15 +112,27 @@ $(cat "$body")"
                 exit 0
                 ;;
         esac
-        file="$(printf '%s' "$input" | sed -n 's/.*"file_path" *: *"\([^"]*\)".*/\1/p')"
-        case "$file" in *.md) ;; *) exit 0 ;; esac
-        dir="$(dirname "$file")"
-        for d in "$dir" "$(dirname "$dir")" "$(dirname "$(dirname "$dir")")"; do
-            if [ -f "$d/SKILL.md" ]; then
-                mkdir -p "$(dirname "$pending")"
-                grep -qxF "$file" "$pending" 2>/dev/null || printf '%s\n' "$file" >>"$pending"
-                break
-            fi
+        # A Bash command that writes (a redirect, sed -i, a script) counts for every Markdown path it names.
+        files="$(printf '%s' "$input" | sed -n 's/.*"file_path" *: *"\([^"]*\)".*/\1/p')"
+        if [ -z "$files" ]; then
+            cmd="$(printf '%s' "$input" | sed -nE 's/.*"command" *: *"(([^"\\]|\\.)*)".*/\1/p')"
+            case "$cmd" in
+                *'>'* | *'sed -i'* | *tee* | *python* | *perl* | *ruby* | *node* | *awk* | *patch* | *'git apply'* | *'cp '* | *'mv '*) ;;
+                *) exit 0 ;;
+            esac
+            cwd="$(printf '%s' "$input" | sed -n 's/.*"cwd" *: *"\([^"]*\)".*/\1/p')"
+            files="$(printf '%s' "$cmd" | grep -oE '[A-Za-z0-9_./~-]+\.md' | sort -u)"
+        fi
+        printf '%s\n' "$files" | while IFS= read -r file; do
+            case "$file" in '') continue ;; /*) ;; *) file="${cwd:-.}/$file" ;; esac
+            dir="$(dirname "$file")"
+            for d in "$dir" "$(dirname "$dir")" "$(dirname "$(dirname "$dir")")"; do
+                if [ -f "$d/SKILL.md" ]; then
+                    mkdir -p "$(dirname "$pending")"
+                    grep -qxF "$file" "$pending" 2>/dev/null || printf '%s\n' "$file" >>"$pending"
+                    break
+                fi
+            done
         done
         exit 0
         ;;
@@ -136,7 +148,7 @@ $(cat "$body")"
         [ -s "$pending" ] || exit 0
         files="$(tr '\n' ' ' <"$pending")"
         rm -f "$pending"
-        text="You changed files of a skill and have not finished them: $files. Rule writing-documents.md asks you to finish a skill before you present it: check it with the clarify-skill skill, then run remove-meta-narrative and review-for-readers on the changed parts. Do it now. If the files are not ready to present, or the user asked you not to, say so in your reply instead."
+        text="You changed files of a skill and have not finished them: $files. Rule writing-documents.md asks you to finish a skill before you present it. Check the changed text against writing-instructions.md (state purposes, not lists of examples; remove sentences whose absence changes nothing) with the clarify-skill skill, then run remove-meta-narrative and review-for-readers on it. Do it now. If the files are not ready to present, or the user asked you not to, say so in your reply instead."
         printf '%s' "$text" | awk 'BEGIN { ORS = "" } { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\t/, "\\t"); gsub(/\r/, ""); if (NR > 1) print "\\n"; print }' |
             { printf '{"decision":"block","reason":"'; cat; printf '"}\n'; }
         ;;

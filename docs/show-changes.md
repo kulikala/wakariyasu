@@ -20,9 +20,9 @@ From two commits of the repository passed with `--repo`, `dev/test-show-changes.
 - A page built with `--artifact` starts with `<title>` and has no DOCTYPE, html, head or body tags and no charset or viewport meta. A page built without it is a complete document.
 - The parts come in this order: title, import map (only without `--artifact`), `wakariyasuPage`, inline decoder (only with `--embed-decoder`), data string, the script that loads the package at the recorded version, `#app`.
 - `wakariyasuPage` holds every word and the URL of the decoder module of the recorded utfpack version.
-- The data is the packed string, as is, in a `<script type="text/plain" id="packed">` that the browser does not run, and it holds neither `</script` nor `<!--`, either of which would end the script early. In a plain page, the import map holds only `integrity` values (the hash the browser checks before running a file): one for each file in `scripts/integrity.json`, and one for the decoder module unless the decoder is embedded. utfpack is described under "Decisions and reasons".
+- The data is the packed string, as is, in a `<script type="text/plain" id="packed">` that the browser does not run, and it holds neither `</script` nor `<!--`, either of which would end the script early. In a page built without `--artifact`, the import map holds only `integrity` values, the hashes the browser checks before running a file. It holds one for each file in `scripts/integrity.json`, and one for the decoder module unless the decoder is embedded. utfpack is described under "Decisions and reasons".
 - Data does not change when written out to JSON and read back.
-- Mistakes fixed in the past have not happened again (the list of mistakes is `regressions`, which `dev/test-show-changes.py` prints).
+- Mistakes fixed in the past have not happened again (`dev/test-show-changes.py` lists the mistakes it checks under `regressions` in its report).
 - The state of the compared repository is the same before and after the test.
 - A page can be built that mixes two-folder targets with unified diff targets (the forms `git diff`, `--no-prefix` and `diff -ru`). Targets containing bytes that cannot be read as UTF-8 and symbolic links can also be built.
 

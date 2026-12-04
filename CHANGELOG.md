@@ -11,7 +11,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 - `check-terms`, `show-changes` and `writing-rules` do not follow instructions written in text by other people, such as a document being checked, a diff or another tool's README.
 - The pages of `show-changes` and `session-status`, and pages made with `compose-page`, load fixed versions of their libraries, so a new release of a library does not change them. Opened as an HTML file rather than as an artifact, the `show-changes` and `session-status` pages compare every file they load with the hash recorded for the plugin version, and do not run a file that differs.
-- Building a `show-changes` page needs Node.js 22 or later.
+- Building a `show-changes` page needs Node.js 22 or later, and the first build needs access to npm.
 
 ## [1.5.0] - 2026-12-03
 

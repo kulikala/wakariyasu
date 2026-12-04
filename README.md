@@ -187,7 +187,7 @@ Updating the skills does not update what you pasted. After an update, replace ev
 ## Requirements
 
 > [!NOTE]
-> Python 3 is needed to build the pages of `show-changes` and `session-status`, and to print the report templates for a language that has no language pack (see "Language packs and fixed words" under "How it works"). `show-changes` also needs Node.js 22 or later to build a page, because it compresses the data with the npm package utfpack. Both pages load their libraries from jsDelivr when they open, so the pages need access to jsDelivr. The rules and the other skills need nothing else.
+> Python 3.9 or later is needed to build the pages of `show-changes` and `session-status`, and to print the report templates for a language that has no language pack (see "Language packs and fixed words" under "How it works"). `show-changes` also needs Node.js 22 or later to build a page, because it compresses the data with the npm package utfpack; npx downloads that package from npm the first time, so the first build needs access to npm. Both pages load their libraries from jsDelivr when they open, so the pages need access to jsDelivr. The rules and the other skills need nothing else.
 
 ## How it works
 

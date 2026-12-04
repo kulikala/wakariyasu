@@ -8,7 +8,7 @@
 # The list of phrases to avoid for a language is printed by the UserPromptSubmit hook ("terms") when the user first
 # writes in that language, so that sessions in other languages do not carry it; "terms-reset" at SessionStart lets it
 # be printed again after /compact or /clear. A list the agent is only told to read is easy to skip and is gone after /compact.
-# Usage: load-rules.sh writing-to-user | writing-documents | polishing | asking | index | terms-reset | terms | references
+# Usage: load-rules.sh writing-to-user | writing-documents | polishing | asking | index | terms-reset | terms | references | finish-track | finish-check
 set -eu
 
 W="${CLAUDE_PLUGIN_ROOT}/skills/writing-rules"
@@ -98,11 +98,53 @@ $(cat "$body")"
         printf '%s' "$text" | awk 'BEGIN { ORS = "" } { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\t/, "\\t"); gsub(/\r/, ""); if (NR > 1) print "\\n"; print }' |
             { printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"'; cat; printf '"}}\n'; }
         ;;
+    finish-track)
+        # PostToolUse (Edit, Write, MultiEdit): remember the files of a skill (its SKILL.md and the files in the
+        # folder that holds it) written in this session. Finishing a skill is easy to skip as part of other work.
+        # PreToolUse (Skill): invoking review-for-readers, the last finishing step, clears the record.
+        input="$(tr -d '\n')"
+        sid="$(printf '%s' "$input" | sed -n 's/.*"session_id" *: *"\([A-Za-z0-9_-]*\)".*/\1/p')"
+        [ -n "$sid" ] || exit 0
+        pending="${TMPDIR:-/tmp}/wakariyasu-terms/$sid.finish"
+        case "$input" in
+            *'"tool_name"'*'"Skill"'*)
+                case "$input" in *review-for-readers*) rm -f "$pending" ;; esac
+                exit 0
+                ;;
+        esac
+        file="$(printf '%s' "$input" | sed -n 's/.*"file_path" *: *"\([^"]*\)".*/\1/p')"
+        case "$file" in *.md) ;; *) exit 0 ;; esac
+        dir="$(dirname "$file")"
+        for d in "$dir" "$(dirname "$dir")" "$(dirname "$(dirname "$dir")")"; do
+            if [ -f "$d/SKILL.md" ]; then
+                mkdir -p "$(dirname "$pending")"
+                grep -qxF "$file" "$pending" 2>/dev/null || printf '%s\n' "$file" >>"$pending"
+                break
+            fi
+        done
+        exit 0
+        ;;
+    finish-check)
+        # Stop: if files of a skill were written and review-for-readers has not run since, stop the agent once and
+        # ask it to finish them as rule writing-documents.md says. The record is cleared, so the agent is stopped
+        # only once for the same files; it may also say in its reply why it did not finish them.
+        input="$(tr -d '\n')"
+        sid="$(printf '%s' "$input" | sed -n 's/.*"session_id" *: *"\([A-Za-z0-9_-]*\)".*/\1/p')"
+        [ -n "$sid" ] || exit 0
+        case "$input" in *'"stop_hook_active"'*true*) exit 0 ;; esac
+        pending="${TMPDIR:-/tmp}/wakariyasu-terms/$sid.finish"
+        [ -s "$pending" ] || exit 0
+        files="$(tr '\n' ' ' <"$pending")"
+        rm -f "$pending"
+        text="You changed files of a skill and have not finished them: $files. Rule writing-documents.md asks you to finish a skill before you present it: check it with the clarify-skill skill, then run remove-meta-narrative and review-for-readers on the changed parts. Do it now. If the files are not ready to present, or the user asked you not to, say so in your reply instead."
+        printf '%s' "$text" | awk 'BEGIN { ORS = "" } { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\t/, "\\t"); gsub(/\r/, ""); if (NR > 1) print "\\n"; print }' |
+            { printf '{"decision":"block","reason":"'; cat; printf '"}\n'; }
+        ;;
     index)
         sh "${CLAUDE_PLUGIN_ROOT}/hooks/lang-index.sh" "$W" "${CLAUDE_PLUGIN_ROOT}/skills/check-terms" "${CLAUDE_PLUGIN_ROOT}/skills/session-status"
         ;;
     *)
-        echo "usage: load-rules.sh writing-to-user | writing-documents | polishing | asking | index | terms-reset | terms | references" >&2
+        echo "usage: load-rules.sh writing-to-user | writing-documents | polishing | asking | index | terms-reset | terms | references | finish-track | finish-check" >&2
         exit 2
         ;;
 esac

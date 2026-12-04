@@ -58,7 +58,7 @@ def in_order(text, tokens):
     positions = [text.find(t) for t in tokens]
     return -1 not in positions and positions == sorted(positions)
 parts = ['<title>', 'globalThis.wakariyasuPage', 'id="data"', 'src="https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@', '<div id="app"']
-check('neither page has an import map', 'importmap' not in artifact and 'importmap' not in page)
+check('the artifact has no import map', 'importmap' not in artifact)
 check('artifact parts are in order', in_order(artifact, parts))
 check('plain page parts are in order', in_order(page, ['<!DOCTYPE html>', '<head>', *parts[:-1], '</head>', '<body>', parts[-1], '</body>', '</html>']))
 check('the app element carries lang', '<div id="app" lang="en"></div>' in artifact)
@@ -70,9 +70,10 @@ check('build.py names the version of packages/session-status', build.PACKAGE_VER
 tricky = json.loads(json.dumps(report))
 tricky['title'] = 'A & B <c>'
 tricky['goal'] = '</script><script>alert(1)</script>'
+plain_scripts = build.make_html(report, template).count('</script>')
 page = build.make_html(tricky, template)
 check('title is escaped', '<title>A &amp; B &lt;c&gt;</title>' in page)
-check('data cannot close the script element', '</script><script>alert' not in page and page.count('</script>') == template.count('</script>') + 2)
+check('data cannot close the script element', '</script><script>alert' not in page and page.count('</script>') == plain_scripts)
 
 rejects('an unknown state', lambda r: r['tasks'][0].update(state='doing'))
 rejects('an unknown key', lambda r: r.update(summary='x'))

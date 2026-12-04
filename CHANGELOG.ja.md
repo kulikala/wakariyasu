@@ -5,6 +5,12 @@
 バージョンの番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
 規則やスキルの書き方が変わり、エージェントの振る舞いが変わる変更は、マイナーバージョンを上げます。
 
+## [Unreleased]
+
+### 変更
+
+- `writing-rules` は、README を書くときにほかのプロジェクトの README を読まないようにした。そこで調べていた章と慣習（設定・使用例・トラブルシューティング・開発への参加・コマンドの示し方など）を、README の方針に含めた。
+
 ## [1.7.0] - 2026-12-04
 
 ### 追加
@@ -278,6 +284,7 @@
 - スキル `session-status`・`explain-clearly`・`remove-meta-narrative`・`review-for-readers`。
 - セッションの始めに規則を読み込むフックと、ほかのエージェントに貼る `AGENTS.snippet.md`。
 
+[Unreleased]: https://github.com/kulikala/wakariyasu/compare/v1.7.0...HEAD
 [1.7.0]: https://github.com/kulikala/wakariyasu/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/kulikala/wakariyasu/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/kulikala/wakariyasu/compare/v1.4.0...v1.5.0

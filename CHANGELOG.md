@@ -5,6 +5,12 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [Unreleased]
+
+### Changed
+
+- `writing-rules` no longer has the agent read other projects' READMEs when it writes a README. The README guidance now covers the sections and conventions it used to look up there, such as configuration, examples, troubleshooting, contributing and how to show commands.
+
 ## [1.7.0] - 2026-12-04
 
 ### Added
@@ -278,6 +284,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - A hook that loads the rules at the start of a session, and `AGENTS.snippet.md` for other agents.
 
+[Unreleased]: https://github.com/kulikala/wakariyasu/compare/v1.7.0...HEAD
 [1.7.0]: https://github.com/kulikala/wakariyasu/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/kulikala/wakariyasu/compare/v1.5.0...v1.6.0
 [1.5.0]: https://github.com/kulikala/wakariyasu/compare/v1.4.0...v1.5.0

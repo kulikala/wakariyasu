@@ -1,11 +1,15 @@
 ---
 name: explain-clearly
-description: Use when the user says they do not understand your last reply, or a word or explanation in it. This covers requests like "Explain it more clearly", "So what does that mean?", "Shorter please", "What do you mean?", "In other words?", "Explain it simply", "Explain it so a child could understand", "What is X?" about a term that appeared in your reply, and "What is the difference between X and Y?" about things your reply listed. Also use it when the user says the same thing in another language. Restate in words that someone who has not followed the session understands, and choose from the user's wording whether to shorten or to add background. Answer a general question unrelated to your reply (such as "What is REST?") as usual. For questions about how the session is going, use session-status. To make a document or page clearer, use review-for-readers.
+description: Use when the user says they do not understand your last reply, or a word or explanation in it. This covers requests like "Explain it more clearly", "So what does that mean?", "Shorter please", "What do you mean?", "In other words?", "Explain it simply", "Explain it so a child could understand", "What is X?" about a term that appeared in your reply, and "What is the difference between X and Y?" about things your reply listed. Also use it when the user says the same thing in another language. Restate in words that someone who has not followed the session understands, and choose from the user's wording whether to shorten or to add background. When the whole of a reply laying out several items was unclear, restate it as a page. Answer a general question unrelated to your reply (such as "What is REST?") directly, without this skill. For questions about how the session is going, use session-status. To make a document or page clearer, use review-for-readers.
 ---
 
 # Purpose
 
 Restate what the user did not understand in words the user understands. Keep the content. Change how you say it.
+
+## Choose between a reply and a page
+
+When what was unclear is the whole of a reply that lays out several items, steps, states or comparisons, the user grasps it faster on a page than in prose. In that case, when you can publish a page that the user opens from a link and that you can update in place, make the restatement a page with the `compose-page` skill, or update the page that already carries the content, and give the link in the reply. When the unclear reply was a status report, update it with the `session-status` skill instead. Restate in the reply when the user asked for a shorter answer, when what was unclear is a word, one connection or one conclusion, when another agent or an automated mechanism asked, or when the user asked for the answer in the chat.
 
 ## Identify what was unclear
 

@@ -18,7 +18,7 @@
 | 6 | … | ❗ Problem | … |
 | 7 | … | ⛔ Cancelled | … |
 
-<!-- The emoji and state words stay as printed. For a language without a template, translate only the words. -->
+<!-- The emoji and state words stay as printed. For a language without a template, translate only the words. When the tasks fall into groups by effort, start each task with the effort name in square brackets (see SKILL.md). -->
 
 ## Latest status
 

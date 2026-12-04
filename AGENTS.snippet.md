@@ -33,7 +33,7 @@ When you report the state of the work, or stop to ask the user to decide, write 
 | 6 | … | ❗ Problem | … |
 | 7 | … | ⛔ Cancelled | … |
 
-<!-- The emoji and state words stay as printed. For a language without a template, translate only the words. -->
+<!-- The emoji and state words stay as printed. For a language without a template, translate only the words. When the tasks fall into groups by effort, start each task with the effort name in square brackets (see SKILL.md). -->
 
 ## Latest status
 
@@ -68,7 +68,11 @@ Before you write each thing, read the pack file for its kind in its language, un
 
 ## Choose what to write
 
-Include what the user needs in order to understand the situation and decide. Include the history of the work only as far as the user needs it to understand the situation. When you say what you did, say what it was for. When you explain how something works or what a change does, first describe the whole: which parts act and what ends up different. Then give the details. A user who has read the whole can tell where each detail fits.
+Include what the user needs in order to understand the situation and decide. Show the user what the work means for them: what is now different for them, what they can now do, what still stands in the way, and what they must decide. Do not hand them a record of your work, such as the steps you took, the files you read or the commands you ran, because from a record the user has to work out the effect on them by themselves. Include the history of the work only as far as the user needs it to see that effect, and when you say what you did, say what it was for. When the user asks for the record of the work, show it. The results of checks and the facts you confirmed, which the list below asks for, belong to the effect, not to the record: they tell the user how far the result can be trusted.
+
+When a page or a file you hand over carries what the reply would otherwise say, the reply tells the user where to open it and does not repeat what the page shows. Add to the reply what the user must know even without opening the page.
+
+When you explain how something works or what a change does, first describe the whole: which parts act and what ends up different. Then give the details. A user who has read the whole can tell where each detail fits.
 
 - State the result of a check together with its scope. Show the checks you ran with a count or the output, and say which checks you did not run. Before you write that nothing is wrong, look back and confirm that you actually checked each item you report on.
 - When you shorten a conclusion, keep the conditions it depends on. A conclusion without its conditions claims more than you verified.

@@ -43,3 +43,25 @@ Some of wakariyasu's skills and rules contain constraints whose wording or forma
 - Subject: `skills/compose-page/references/single-file-page.md` and the template `skills/compose-page/assets/single-file-page.html`
 - Constraint: as the starting point for when the environment or project does not fix the page's code, include a single-HTML-file template that uses Vue 3, Tailwind CSS v4 and Lucide. The URLs in the template carry the library versions as placeholders. The exact versions a release loads are recorded in `shared/package.json`, which `dev/build` copies into the skill as `package.json`, and are decided before the release by `dev/update-pins.py` (the latest within the template's major versions, and the `@wakariyasu/` packages at the versions in `packages/`). When the agent makes a page, `scripts/page-template` fills the placeholders from that copy in `compose-page`. No font is specified; the browser's default font is used. Lucide is loaded from `@lucide/vue`. The template's code names no particular icon and no color values; they are placeholders, and the agent chooses the icons and colors from the content of the page.
 - Agreement: on 2026-11-25, the author specified that the author's own template be taken in as a reference, and also specified supporting the light and dark displays, separating how the `<head>` is handled for artifacts, dropping the Noto Sans JP specification, and dropping the Vue 3 and Tailwind 4 version specifiers. On the same day, having found that it does not work without them, the author specified returning to the template's major-version specifiers. Also on the same day, the author specified moving from `lucide-vue-next`, which is discontinued, to `@lucide/vue`, and pointed out that the template's icons and colors were too specific. On 2026-12-03, the author specified that a script decide the versions during development before a release and record them in `package.json` or the like, that a script fill the template from that record when the template is used, and that the `@wakariyasu/` packages use the version numbers in the source.
+
+## session-status
+
+### Tags by effort on tasks
+
+- Subject: the paragraph on efforts in the "Structure of the reply" section of `skills/session-status/SKILL.md`
+- Constraint: whenever the task section lists several tasks that fall into more than one group, every task carries a tag that names its effort. A tag never names a state or a kind of step, such as checking or waiting for a push.
+- Agreement: on 2026-12-04, the author specified tags by effort and gave checking and waiting for a push as tags not to use.
+
+### The page as the default for a report the user reads
+
+- Subject: the "Showing the report as a page" section of `skills/session-status/SKILL.md`
+- Constraint: a report the user reads is shown as a page when a page can be published; a report another agent or an automated mechanism asked for is written as text. The reply that gives the page's link does not repeat what the page shows and is not limited to a fixed length.
+- Agreement: on 2026-12-04, the author specified that the page is the default only when the user reads the report, and that the reply gives the link plus anything the user must not miss.
+
+## writing-rules
+
+### Showing the effect on the user, not the record of the work
+
+- Subject: the "Choose what to write" section of `skills/writing-rules/rules/writing-to-user.md`
+- Constraint: a reply shows what the work means for the user rather than a record of the work, without a fixed length; the record of the work is shown when the user asks for it.
+- Agreement: on 2026-12-04, the author rejected a length limit for replies and specified this policy instead.

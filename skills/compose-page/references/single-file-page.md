@@ -30,6 +30,10 @@ Vue reads the template from the HTML in the page, which the browser parses first
 <div><{{icon-name}} /></div>
 ```
 
+## Drawing in the conversation
+
+When the page is drawn by a tool that shows HTML inside the conversation, follow that tool's rules for the code; they take precedence over this file. Where the tool also places what you give inside a document of its own, leave out the parts the next section leaves out for an artifact.
+
 ## Publishing as a Claude artifact
 
 When the page is published as a Claude artifact, follow the environment's rules for artifacts (the instructions of the tool that publishes them); they take precedence over this file. The points below are where those rules touch this file.

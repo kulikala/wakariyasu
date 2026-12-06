@@ -10,7 +10,7 @@ You describe the report in a JSON file, and `scripts/build.py` turns it into the
 2. Put the report into a JSON file (see "The JSON report" below). Write each section and decision in full, because the user reads the report on the page. Keep the JSON file outside the user's work folders, so that it does not enter the user's work, and reuse it for the later reports of the session, with a new `asOf` each time.
 3. Run `python3 -B scripts/build.py <report>.json --check`. It only validates the JSON and writes nothing: it prints `ok`, or a message naming the key that is wrong and exits with 2. Fix the JSON until it prints `ok`.
 4. Build the page and hand it over (see "Build and hand over the page" below).
-5. Give the link or the file location in the reply. The first time in a session, tell the user how to send the answers back from the page.
+5. Give the link or the file location in the reply, unless the page is drawn in the conversation. The first time in a session, tell the user how to send the answers back from the page.
 
 The page needs Python 3.9 or later to build. Where Python is not available, do not make the page; write the report in the reply only, and tell the user that the page could not be built.
 
@@ -57,14 +57,15 @@ With a language that has a pack, `--labels <file>` changes single words: the fil
 Run one of these two commands:
 
 ```
-python3 -B scripts/build.py <report>.json --artifact -o <page>.html   # to publish on a host such as Claude artifacts
+python3 -B scripts/build.py <report>.json --artifact -o <page>.html   # to draw in the conversation or publish on a host such as Claude artifacts
 python3 -B scripts/build.py <report>.json -o <page>.html              # to hand over an HTML file
 ```
 
 - Add `--labels <file>` to either command for a language without a pack (see "Words on the page").
 - Use `--artifact` when you publish the page on a host that wraps what it publishes in its own document skeleton, as Claude artifacts do. The page then leaves out its own skeleton, so the published page holds no document inside a document. Leave it out when you hand over an HTML file, which then opens in a browser as is.
-- Where you can publish the page, publish it and give the link. When the user asked for the report as an HTML file, save the file and give its location.
-- To update the page, rebuild it from the session's JSON file and publish it to the page's existing link. In a new conversation, ask the user for that link if you do not have it.
+- Use `--artifact` too when you draw the page in the conversation, and give the tool the built page as it is. Editing it by hand makes the page differ from the report the JSON file checked.
+- Where you publish the page at a link, give the link. When the user asked for the report as an HTML file, save the file and give its location.
+- To update a page published at a link, rebuild it from the session's JSON file and publish it to the page's existing link; in a new conversation, ask the user for that link if you do not have it. To update a page drawn in the conversation, rebuild it and draw it again.
 - The page loads the code that draws it (the package `@wakariyasu/session-status`, with Vue and Lucide icons) from jsDelivr when it opens, so the user needs a network connection, and a host must allow jsDelivr. Each file it loads is an exact version. A page built without `--artifact` carries the hash of every such file, and the browser does not run a file that differs from its hash; a page built with `--artifact` carries only the hash of the package `@wakariyasu/session-status` itself.
 - Where the host refuses the clipboard, the page asks the user to select the text in the box under the decisions and copy it by hand.
 

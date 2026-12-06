@@ -9,7 +9,7 @@ Restate what the user did not understand in words the user understands. Keep the
 
 ## Choose between a reply and a page
 
-When the whole of a reply laying out several items, steps, states or comparisons was unclear, restate it as a page with the `compose-page` skill, or update the page that already carries it; for a status report, use `session-status`. Give the link in the reply. Restate in the reply instead when you cannot publish a page, when the user asked for a shorter answer or for the answer in the chat, when only a word, one connection or one conclusion was unclear, or when another agent or an automated mechanism asked.
+When the whole of a reply laying out several items, steps, states or comparisons was unclear, restate it as a page with the `compose-page` skill, or update the page that already carries it; for a status report, use `session-status`. Show the page where `compose-page` says, and give the link in the reply when the page is published at one. Restate in the reply instead when you can neither draw a page in the conversation nor publish one at a link, when the user asked for a shorter answer or for the answer in the chat, when only a word, one connection or one conclusion was unclear, or when another agent or an automated mechanism asked.
 
 ## Identify what was unclear
 

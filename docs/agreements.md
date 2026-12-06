@@ -44,6 +44,12 @@ Some of wakariyasu's skills and rules contain constraints whose wording or forma
 - Constraint: as the starting point for when the environment or project does not fix the page's code, include a single-HTML-file template that uses Vue 3, Tailwind CSS v4 and Lucide. The URLs in the template carry the library versions as placeholders. The exact versions a release loads are recorded in `shared/package.json`, which `dev/build` copies into the skill as `package.json`, and are decided before the release by `dev/update-pins.py` (the latest within the template's major versions, and the `@wakariyasu/` packages at the versions in `packages/`). When the agent makes a page, `scripts/page-template` fills the placeholders from that copy in `compose-page`. No font is specified; the browser's default font is used. Lucide is loaded from `@lucide/vue`. The template's code names no particular icon and no color values; they are placeholders, and the agent chooses the icons and colors from the content of the page.
 - Agreement: on 2026-11-25, the author specified that the author's own template be taken in as a reference, and also specified supporting the light and dark displays, separating how the `<head>` is handled for artifacts, dropping the Noto Sans JP specification, and dropping the Vue 3 and Tailwind 4 version specifiers. On the same day, having found that it does not work without them, the author specified returning to the template's major-version specifiers. Also on the same day, the author specified moving from `lucide-vue-next`, which is discontinued, to `@lucide/vue`, and pointed out that the template's icons and colors were too specific. On 2026-12-03, the author specified that a script decide the versions during development before a release and record them in `package.json` or the like, that a script fill the template from that record when the template is used, and that the `@wakariyasu/` packages use the version numbers in the source.
 
+### The order of places to show a page
+
+- Subject: the "Where to show the page" section of `skills/compose-page/SKILL.md`, and the sections of `session-status`, `show-changes` and `explain-clearly` that point to it
+- Constraint: a page is shown inside the conversation by a tool that draws HTML there when the environment has one, otherwise at a link such as an artifact, otherwise as text in the reply. A page drawn inside the conversation counts as a page for `compose-page`.
+- Agreement: on 2026-12-05, the author specified the order of drawing inside the conversation (`show_widget`), then an artifact, then text.
+
 ## session-status
 
 ### Tags by effort on tasks
@@ -57,6 +63,7 @@ Some of wakariyasu's skills and rules contain constraints whose wording or forma
 - Subject: the "Showing the report as a page" section of `skills/session-status/SKILL.md`
 - Constraint: a report the user reads is shown as a page when a page can be published; a report another agent or an automated mechanism asked for is written as text. The reply that gives the page's link does not repeat what the page shows and is not limited to a fixed length.
 - Agreement: on 2026-12-04, the author specified that the page is the default only when the user reads the report, and that the reply gives the link plus anything the user must not miss.
+- Agreement: on 2026-12-05, the author specified that the page is drawn inside the conversation when the environment allows it (see "The order of places to show a page" under compose-page); such a page has no link, so the reply does not give one.
 
 ## writing-rules
 

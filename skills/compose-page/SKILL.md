@@ -1,11 +1,13 @@
 ---
 name: compose-page
-description: Use when creating or revising a single HTML page that shows content to people (a report, a summary of materials, a meeting or open issues, research results, and other pages that convey content, including pages published as Claude artifacts). Decide its content, structure, wording, visual distinctions and figures so that readers who do not know how the page was made can read the conclusion, the state of things, and the differences between items from the screen. Use when asked to make something into a page or an artifact, to make a page easier to read, or to show something visually, and when told that a page you presented is hard to follow. Also use, without being asked, before you present a page you made for people. For a page that shows the diff of a change, use show-changes. For a page that another skill builds from its bundled template, follow that skill. Do not use for a page only its author will look at. Also applies when the user says the same thing in another language.
+description: Use when creating or revising content shown to people as a page, whether an HTML page, an artifact, or HTML or a figure drawn inside the chat (a report, a summary of materials, open issues, research results, a list of statuses and so on). Decide its content, structure, wording, visual distinctions and figures so that readers who do not know how it was made can read the conclusion, the state of things and the differences between items from the screen, and decide where to show it. Use when asked to make something into a page, an artifact or a visual, to make a page easier to read, or to show something visually or plainly, and when told that a page you presented is hard to follow. Also use, without being asked, before you present a page you made for people. For the diff of a change, use show-changes. For a page another skill builds from its bundled template, follow that skill for the content and this skill for where to show it. Not for a page only its author will look at. Also applies in another language.
 ---
 
 # Purpose of the skill
 
 Make a single HTML page that people look at into one where readers can read the conclusion, the state of things, and the differences between items from the screen. An item is each thing the page lays out side by side: something the reader handles as distinct, such as a case, a work stage, a person or an option. Readers know neither the exchanges in which the page was made nor the numbers and nicknames that the authors (the agent making the page and the person who asked for it) used during the work. On a page that only moves prose onto the screen, readers cannot tell what was decided, what the problem is, or where things differ until they have read all of it. Decide what the page shows, in what order and in what form, by what the reader should take from the screen.
+
+A page here is any HTML that readers look at: a file, a page published at a link such as an artifact, or HTML drawn inside the conversation. A figure or table drawn inside the conversation is a page too, because its readers also read it without the exchanges in which it was made. Where the tool that draws or publishes the page has its own rules for the code, follow them for the code, and this skill for the content.
 
 This skill does not cover the following.
 
@@ -17,6 +19,16 @@ If the environment, the user, the team or the project has rules for building pag
 When you use a timeline, a flow diagram, collapsible sections, badges (short words or phrases shown apart from headings and body text) or view switches, read in `references/page-techniques.md` the failures each technique tends to produce.
 
 Put an element on the page (a summary, a description of the page, badges, a legend, controls) when readers would lose information without it. An element that carries no information buries the content readers use to decide.
+
+## Where to show the page
+
+When the user asked for a particular place, such as an artifact, a file or the chat, use that place. Otherwise show the page where the reader sees it with the least effort, so that the reader reads it while still in the conversation: take the first of these places that the tools available to you offer.
+
+1. A tool that draws HTML inside the conversation itself, not at a link. The reader sees the page in the flow of the conversation without opening anything.
+2. A page published at a link, such as an artifact.
+3. Text in the reply. When the reader would lose what the page shows if it were text, such as the colored lines of a diff, save the HTML file instead and say where it is.
+
+Move down the list when the page cannot work in a place. A drawing tool takes the page as input that the agent writes out in full, so a page that is mostly data copied in, such as a large diff, belongs at a link. A page the reader needs to come back to or pass on, such as one the user said they will share, also belongs at a link. A page drawn in the conversation is already in front of the reader, so the reply gives no link and does not repeat the page.
 
 ## Readers and what the page carries
 

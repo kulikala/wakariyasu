@@ -5,6 +5,13 @@
 バージョンの番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
 規則やスキルの書き方が変わり、エージェントの振る舞いが変わる変更は、マイナーバージョンを上げます。
 
+## [1.9.0] - 2026-12-06
+
+### 変更
+
+- 人に見せるページ（状況の報告・差分・言い直した説明など）は、`show_widget` のようにチャットの中に HTML を描くツールがあればチャットの中に表示する。無ければアーティファクトのようなリンクで開くページとして公開し、それも無ければテキストで書く。
+- `compose-page` を、チャットの中に描く HTML や図にも使う。`session-status` を、ほかのセッションや直近のセッションの状況を聞かれたときにも使う。
+
 ## [1.8.0] - 2026-12-04
 
 ### 変更
@@ -284,6 +291,7 @@
 - スキル `session-status`・`explain-clearly`・`remove-meta-narrative`・`review-for-readers`。
 - セッションの始めに規則を読み込むフックと、ほかのエージェントに貼る `AGENTS.snippet.md`。
 
+[1.9.0]: https://github.com/kulikala/wakariyasu/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/kulikala/wakariyasu/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/kulikala/wakariyasu/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/kulikala/wakariyasu/compare/v1.5.0...v1.6.0

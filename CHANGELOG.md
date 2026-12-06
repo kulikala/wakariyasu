@@ -5,6 +5,13 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [1.9.0] - 2026-12-06
+
+### Changed
+
+- Pages for people (status reports, diffs, restated explanations and other pages) are shown inside the chat when the environment has a tool that draws HTML there, such as `show_widget`. Otherwise they are published at a link such as an artifact, and otherwise written as text.
+- `compose-page` is also used for HTML and figures drawn inside the chat, and `session-status` is also used when the user asks for the status of other or recent sessions.
+
 ## [1.8.0] - 2026-12-04
 
 ### Changed
@@ -284,6 +291,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - A hook that loads the rules at the start of a session, and `AGENTS.snippet.md` for other agents.
 
+[1.9.0]: https://github.com/kulikala/wakariyasu/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/kulikala/wakariyasu/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/kulikala/wakariyasu/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/kulikala/wakariyasu/compare/v1.5.0...v1.6.0

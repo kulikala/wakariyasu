@@ -3,7 +3,7 @@ export type IconNode = [tag: string, attrs: Record<string, string | number | und
 export interface WakariyasuPage {
   lang: string
   labels: Record<string, string>
-  labelsModule?: string
+  pack?: string
 }
 
 export type TaskStateName =
@@ -28,6 +28,25 @@ export interface ReportTask {
   state?: TaskState
   decision?: number
   notes?: string
+}
+
+export interface ProcessStep {
+  step: string
+  state?: TaskState
+  notes?: string
+}
+
+export interface Process {
+  category?: string
+  steps: ProcessStep[]
+}
+
+export type ExtraSlot = 'start' | 'goal' | 'instruction' | 'status' | 'processes' | 'tasks' | 'decisions'
+
+export interface ExtraSection {
+  after: ExtraSlot
+  heading: string
+  text: string
 }
 
 export interface DecisionOption {
@@ -55,6 +74,8 @@ export interface Report {
   instruction?: string
   status?: string | StatusItem[]
   tasks?: ReportTask[]
+  processes?: Process[]
+  sections?: ExtraSection[]
   decisions?: Decision[]
   labels?: Record<string, string>
 }
@@ -68,6 +89,9 @@ export interface StatusItem {
 }
 
 export type TaskNotes = Record<number, string>
+
+// Keyed by "<process index>-<step index>".
+export type ProcessNotes = Record<string, string>
 
 export interface AnswerValue {
   choice: string

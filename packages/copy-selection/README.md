@@ -20,11 +20,13 @@ const uninstall = installCopySelection({
 })
 ```
 
-### From a CDN
+### Without a bundler
+
+The package has no dependencies, so a page can import its file `dist/index.js` from any place that serves the package, such as a CDN or the page's own server:
 
 ```html
 <script type="module">
-  import installCopySelection from 'https://cdn.jsdelivr.net/npm/@wakariyasu/copy-selection@0.1.1/+esm'
+  import installCopySelection from '<location of this package>/dist/index.js'
 
   installCopySelection({
     copy: 'Copy',

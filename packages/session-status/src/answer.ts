@@ -1,5 +1,5 @@
 import { fill } from './blocks.ts'
-import type { Answers, DecisionWithOptions, Report, TaskNotes } from './types.ts'
+import type { Answers, DecisionWithOptions, ProcessNotes, Report, TaskNotes } from './types.ts'
 
 export interface BuildAnswerTextArgs {
   data: Report
@@ -7,12 +7,13 @@ export interface BuildAnswerTextArgs {
   answers: Answers
   overall: string
   taskNotes?: TaskNotes
+  processNotes?: ProcessNotes
   L: Record<string, string>
 }
 
 export const indent = (text: string, pad: string): string => text.trim().replace(/\r\n?/g, '\n').split('\n').join('\n' + pad)
 
-export function buildAnswerText ({ data, decisions, answers, overall, taskNotes = {}, L }: BuildAnswerTextArgs): string {
+export function buildAnswerText ({ data, decisions, answers, overall, taskNotes = {}, processNotes = {}, L }: BuildAnswerTextArgs): string {
   const out = [fill(decisions.length ? L.copyHeading : L.copyHeadingReply, { title: data.title || '' })]
   if (data.asOf) out.push(fill(L.asOf, { asOf: data.asOf }))
   for (const d of decisions) {
@@ -26,6 +27,11 @@ export function buildAnswerText ({ data, decisions, answers, overall, taskNotes 
     } else {
       out.push(`${pad}${L.copyAnswer}: ${a.note && a.note.trim() ? indent(a.note, pad + '  ') : L.copyNoAnswer}`)
     }
+  }
+  const steps = (data.processes || []).flatMap((p, pi) => p.steps.map((s, si) => ({ p, s, si, note: (processNotes[pi + '-' + si] || '').trim() }))).filter(x => x.note)
+  if (steps.length) {
+    out.push('', `${L.copyProcessNotes}:`)
+    for (const { p, s, si, note } of steps) out.push(`- ${p.category ? p.category + ' › ' : ''}${si + 1}. ${s.step}: ${indent(note, '    ')}`)
   }
   const tasks = data.tasks || []
   const noted = tasks.map((t, i) => ({ t, i, note: (taskNotes[i] || '').trim() })).filter(x => x.note)

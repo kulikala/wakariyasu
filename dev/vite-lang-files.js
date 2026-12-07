@@ -1,8 +1,7 @@
-// A Vite plugin for the page packages: copy the language packs of a skill into the package's build, as
-// dist/lang-<code>.json from skills/<skill>/lang/<code>/labels.json. The page loads the file of its language from
-// jsDelivr (with /+esm, which serves a JSON file as a module whose default export is the object), so the words stay
-// written only in the skill's labels.json.
-import { copyFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs'
+// A Vite plugin for the page packages: write the language packs of a skill into the package's build, as the module
+// dist/lang/<code>.js whose default export is the object in skills/<skill>/lang/<code>/labels.json. The page imports
+// the module of its language by name through its import map, so the words stay written only in the skill's labels.json.
+import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -14,11 +13,11 @@ export default function langFiles (skill) {
     apply: 'build',
     closeBundle () {
       const source = join(ROOT, 'skills', skill, 'lang')
-      const out = join(ROOT, 'packages', skill, 'dist')
+      const out = join(ROOT, 'packages', skill, 'dist', 'lang')
       mkdirSync(out, { recursive: true })
       for (const code of readdirSync(source)) {
         const labels = join(source, code, 'labels.json')
-        if (existsSync(labels)) copyFileSync(labels, join(out, `lang-${code}.json`))
+        if (existsSync(labels)) writeFileSync(join(out, `${code}.js`), `export default ${JSON.stringify(JSON.parse(readFileSync(labels, 'utf8')))}\n`)
       }
     }
   }

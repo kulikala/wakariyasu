@@ -26,11 +26,13 @@ const uninstall = installLinkCard({
 })
 ```
 
-### From a CDN
+### Without a bundler
+
+The package has no dependencies, so a page can import its file `dist/index.js` from any place that serves the package, such as a CDN or the page's own server:
 
 ```html
 <script type="module">
-  import installLinkCard from 'https://cdn.jsdelivr.net/npm/@wakariyasu/link-card@0.1.0/+esm'
+  import installLinkCard from '<location of this package>/dist/index.js'
 
   installLinkCard({
     artifact: 'Artifact',

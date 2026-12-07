@@ -12,7 +12,7 @@ export default defineConfig({
       fileName: 'index',
     },
     rollupOptions: {
-      external: [/^(vue|lucide|highlight\.js|@wakariyasu\/)/],
+      external: [/^(vue|lucide|highlight\.js|utfpack|@wakariyasu\/)/],
       // Vite keeps the whitespace of an ES library; minify the output too.
       output: { minify: true },
     },

@@ -2,7 +2,7 @@
   <div class="hidden overflow-x-auto rounded-xl border border-line bg-panel md:block">
     <table class="w-full border-collapse text-left text-sm">
       <thead class="bg-sunk text-xs text-muted">
-        <tr><th class="w-10 px-4 py-2.5 font-medium">{{ L.colNumber }}</th><th class="px-4 py-2.5 font-medium">{{ L.colTask }}</th><th class="w-64 px-4 py-2.5 font-medium">{{ L.colState }}</th><th class="px-4 py-2.5 font-medium">{{ L.colNotes }}</th></tr>
+        <tr><th class="w-10 px-4 py-2.5 font-medium">{{ L.colNumber }}</th><th class="px-4 py-2.5 font-medium">{{ L.colTask }}</th><th class="w-px whitespace-nowrap px-4 py-2.5 font-medium">{{ L.colState }}</th><th class="px-4 py-2.5 font-medium">{{ L.colNotes }}</th></tr>
       </thead>
       <tbody>
         <template v-for="(t, i) in tasks" :key="i">

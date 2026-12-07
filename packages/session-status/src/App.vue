@@ -17,25 +17,42 @@
         </div>
       </header>
 
+      <Extras place="start" :sections="extras.start" />
+
       <section v-if="data.goal" class="flex flex-col gap-3" aria-labelledby="h-goal">
         <h2 id="h-goal" class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-muted"><div><Icon :node="target" :size="16" /></div><span>{{ L.goal }}</span></h2>
         <div class="max-w-[65ch] text-lg leading-relaxed"><RichText :text="data.goal" /></div>
       </section>
+
+      <Extras place="goal" :sections="extras.goal" />
 
       <section v-if="data.instruction" class="flex flex-col gap-3" aria-labelledby="h-instruction">
         <h2 id="h-instruction" class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-muted"><div><Icon :node="cornerDownRight" :size="16" /></div><span>{{ L.instruction }}</span></h2>
         <div class="max-w-[65ch] border-l-4 border-accent pl-4"><RichText :text="data.instruction" /></div>
       </section>
 
-      <section v-if="tasks.length" class="flex flex-col gap-3" aria-labelledby="h-tasks">
-        <h2 id="h-tasks" class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-muted"><div><Icon :node="listChecks" :size="16" /></div><span>{{ L.tasks }}</span></h2>
-        <TaskTable :tasks="tasks" :L="L" :notes="taskNotes" @jump="jump" />
-      </section>
+      <Extras place="instruction" :sections="extras.instruction" />
 
       <section v-if="data.status" class="flex flex-col gap-3" aria-labelledby="h-status">
         <h2 id="h-status" class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-muted"><div><Icon :node="activity" :size="16" /></div><span>{{ L.status }}</span></h2>
         <Status :status="data.status" :L="L" />
       </section>
+
+      <Extras place="status" :sections="extras.status" />
+
+      <section v-if="processes.length" class="flex flex-col gap-3" aria-labelledby="h-processes">
+        <h2 id="h-processes" class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-muted"><div><Icon :node="workflow" :size="16" /></div><span>{{ L.processes }}</span></h2>
+        <Processes :processes="processes" :L="L" :notes="processNotes" />
+      </section>
+
+      <Extras place="processes" :sections="extras.processes" />
+
+      <section v-if="tasks.length" class="flex flex-col gap-3" aria-labelledby="h-tasks">
+        <h2 id="h-tasks" class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-muted"><div><Icon :node="listChecks" :size="16" /></div><span>{{ L.tasks }}</span></h2>
+        <TaskTable :tasks="tasks" :L="L" :notes="taskNotes" @jump="jump" />
+      </section>
+
+      <Extras place="tasks" :sections="extras.tasks" />
 
       <section v-if="decisions.length" class="flex flex-col gap-5" aria-labelledby="h-decisions">
         <h2 id="h-decisions" class="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.12em] text-decision"><div><Icon :node="flag" :size="16" /></div><span>{{ L.decisions }}</span></h2>
@@ -43,6 +60,8 @@
         <Decisions :decisions="decisions" :L="L" :answers="answers" />
 
       </section>
+
+      <Extras place="decisions" :sections="extras.decisions" />
 
       <section v-if="hasTray && (decisions.length || hasInput)" id="answer-sheet" class="flex scroll-mt-6 flex-col gap-2 rounded-2xl border border-dashed border-line bg-sunk p-5 md:p-7" aria-labelledby="answer-text-label">
         <label id="answer-text-label" for="answer-text" class="text-sm font-medium">{{ L.previewLabel }}</label>
@@ -84,8 +103,10 @@ import RichText from './RichText.vue'
 import TaskTable from './TaskTable.vue'
 import Decisions from './Decisions.vue'
 import Status from './Status.vue'
+import Processes from './Processes.vue'
+import Extras from './Extras.vue'
 import Icon from './Icon.vue'
-import type { Answers, DecisionWithOptions, Report, TaskNotes } from './types.ts'
+import type { Answers, DecisionWithOptions, ExtraSection, ExtraSlot, ProcessNotes, Report, TaskNotes } from './types.ts'
 
 import activity from 'lucide/dist/esm/icons/activity.mjs'
 import check from 'lucide/dist/esm/icons/check.mjs'
@@ -95,6 +116,7 @@ import flag from 'lucide/dist/esm/icons/flag.mjs'
 import listChecks from 'lucide/dist/esm/icons/list-checks.mjs'
 import target from 'lucide/dist/esm/icons/target.mjs'
 import messageText from 'lucide/dist/esm/icons/message-square-text.mjs'
+import workflow from 'lucide/dist/esm/icons/workflow.mjs'
 
 const props = withDefaults(defineProps<{ data?: Report; L?: Record<string, string> }>(), {
   data: () => ({ title: '' }),
@@ -114,6 +136,12 @@ const decisions = (data.decisions || []).map(d => ({ ...d, options: d.options ||
 const answers = reactive(Object.fromEntries(decisions.map(d => [d.number, { choice: '', note: '' }]))) as Answers
 const overall = ref('')
 const taskNotes = reactive<TaskNotes>({})
+const processes = data.processes || []
+const processNotes = reactive<ProcessNotes>({})
+
+// The agent's own sections, each placed after the fixed section it names, in the order of the report.
+const SLOTS: ExtraSlot[] = ['start', 'goal', 'instruction', 'status', 'processes', 'tasks', 'decisions']
+const extras = Object.fromEntries(SLOTS.map(slot => [slot, (data.sections || []).filter(x => x.after === slot)])) as Record<ExtraSlot, ExtraSection[]>
 
 const draftKey = 'session-status:' + (data.title || '') + ':' + (data.asOf || '')
 try {
@@ -129,10 +157,16 @@ try {
     if (saved.taskNotes && typeof saved.taskNotes === 'object') {
       for (const [i, note] of Object.entries(saved.taskNotes)) if (typeof note === 'string' && Number(i) < tasks.length) taskNotes[Number(i)] = note
     }
+    if (saved.processNotes && typeof saved.processNotes === 'object') {
+      for (const [k, note] of Object.entries(saved.processNotes)) {
+        const [pi, si] = k.split('-').map(Number)
+        if (typeof note === 'string' && processes[pi] && processes[pi].steps[si]) processNotes[k] = note
+      }
+    }
   }
 } catch {}
-watch([answers, overall, taskNotes], () => {
-  try { localStorage.setItem(draftKey, JSON.stringify({ answers, overall: overall.value, taskNotes })) } catch {}
+watch([answers, overall, taskNotes, processNotes], () => {
+  try { localStorage.setItem(draftKey, JSON.stringify({ answers, overall: overall.value, taskNotes, processNotes })) } catch {}
 }, { deep: true })
 
 const isAnswered = (d: DecisionWithOptions): boolean => {
@@ -141,17 +175,20 @@ const isAnswered = (d: DecisionWithOptions): boolean => {
 }
 const clearAnswer = (d: DecisionWithOptions): void => { if (answers[d.number]) { answers[d.number].choice = ''; answers[d.number].note = '' } }
 const answeredCount = computed(() => decisions.filter(isAnswered).length)
-const noteCount = computed(() => Object.values(taskNotes).filter(n => (n || '').trim()).length)
+const taskNoteCount = computed(() => Object.values(taskNotes).filter(n => (n || '').trim()).length)
+const processNoteCount = computed(() => Object.values(processNotes).filter(n => (n || '').trim()).length)
+const noteCount = computed(() => taskNoteCount.value + processNoteCount.value)
 const progressText = computed(() => {
   const parts = []
   if (decisions.length) parts.push(fill(L.progress, { answered: answeredCount.value, total: decisions.length }))
-  if (noteCount.value) parts.push(fill(L.taskNoteCount, { n: noteCount.value }))
+  if (taskNoteCount.value) parts.push(fill(L.taskNoteCount, { n: taskNoteCount.value }))
+  if (processNoteCount.value) parts.push(fill(L.processNoteCount, { n: processNoteCount.value }))
   return parts.join(' · ')
 })
-const hasTray = tasks.length > 0 || decisions.length > 0
+const hasTray = tasks.length > 0 || processes.length > 0 || decisions.length > 0
 const hasInput = computed(() => noteCount.value > 0 || Boolean(overall.value.trim()))
 
-const answerText = computed(() => buildAnswerText({ data, decisions, answers, overall: overall.value, taskNotes, L }))
+const answerText = computed(() => buildAnswerText({ data, decisions, answers, overall: overall.value, taskNotes, processNotes, L }))
 
 // The message box grows while it has focus and returns to one line when focus leaves it.
 const trayOpen = ref(false)

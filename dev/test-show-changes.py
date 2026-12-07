@@ -51,38 +51,54 @@ def command(args, stdin=None):
 
 
 def check_page_structure(page, artifact=False, embedded=False):
-    """Read the HTML text of a built page: the words and the decoder's URL for the package, the data string, the package's script, and a packed string that cannot break out of its script."""
+    """Read the HTML text of a built page: the import map, the words for the package, the data string, the script that imports the package, and a packed string that cannot break out of its script."""
     match = re.search(r'<script type="text/plain" id="packed">(.*?)</script>', page, re.S)
     assert match and page.count('id="packed"') == 1
     packed = match.group(1)
     assert '</script' not in packed and '<!--' not in packed
-    for marker in ('<!--__PACKED__-->', '<!--__IMPORTMAP__-->', '<!--__BODY__-->', '__VERSION__', '__LANG__'):
+    for marker in ('<!--__PACKED__-->', '<!--__IMPORTMAP__-->', '<!--__BODY__-->', '__LANG__'):
         assert marker not in page, marker
     assert 'globalThis.utfpackData' not in page and '<script src=' not in page, 'no classic decoder script from the CDN and no global data'
     page_globals = json.loads(re.search(r'<script>globalThis.wakariyasuPage = (.*?)</script>', page, re.S).group(1))
     assert {'loadingData', 'dataLoadError'} <= set(page_globals['labels']), 'the words for loading and for a failure are in the page'
     lang = page_globals['lang']
-    if labels_module.pack_code(lang):
-        assert page_globals['labelsModule'] == f'https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@{build.PACKAGE_VERSION}/dist/lang-{labels_module.pack_code(lang)}.json/+esm'
+    if labels_module.pack_code(lang) and not artifact:
+        assert page_globals['pack'] == labels_module.pack_code(lang)
+    elif labels_module.pack_code(lang):
+        assert 'pack' not in page_globals and set(page_globals['labels']) != set(labels_module.english()), 'an artifact page carries only the changed words and imports the words module'
     else:
-        assert 'labelsModule' not in page_globals and set(page_globals['labels']) == set(labels_module.english()), 'a language without a pack carries every word'
-    assert page_globals['decoder'] == build.UTFPACK_MODULE_URL
-    hashes = build.script_integrity()
-    url = f'https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@{build.PACKAGE_VERSION}/+esm'
-    package = f'<script type="module" src="{url}" integrity="{hashes[url]}" crossorigin="anonymous"></script>'
-    assert page.count(package) == 1, 'the page loads the package of the pinned version, checked against its recorded hash'
+        assert 'pack' not in page_globals and set(page_globals['labels']) == set(labels_module.english()), 'a language without a pack carries every word'
+    assert 'http' not in json.dumps(page_globals), 'wakariyasuPage carries no URL'
+    recorded = build.recorded_modules()
+    url = f'https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@{build.PACKAGE_VERSION}/dist/index.js'
+    assert recorded['imports']['@wakariyasu/show-changes'] == url and url in recorded['integrity'], 'the name resolves to the pinned version, which has a hash'
+    assert all(u in recorded['integrity'] for u in recorded['imports'].values() if not u.endswith('/')), 'every file the import map names has a hash'
+    entry = f'https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@{build.PACKAGE_VERSION}/+esm'
+    assert recorded['artifact']['entry'] == entry and entry in recorded['artifact']['integrity'], 'the artifact imports the pinned +esm module, which has a hash'
+    if artifact:
+        package = f'<script type="module" src="{entry}" integrity="{recorded["artifact"]["integrity"][entry]}"></script>'
+        assert page.count(package) == 1 and 'type="importmap"' not in page, 'an artifact page loads the +esm module with its hash, without an import map'
+        pack = labels_module.pack_code(lang)
+        handed = ([] if embedded else [build.UTFPACK_MODULE_URL]) + ([recorded['imports']['@wakariyasu/show-changes/lang/'] + f'{pack}.js'] if pack else [])
+        links = re.findall(r'<link rel="modulepreload" href="([^"]+)" integrity="([^"]+)">', page)
+        expected = {**{u: d for u, d in recorded['artifact']['integrity'].items() if u != entry}, **{u: recorded['integrity'][u] for u in handed}}
+        assert dict(links) == expected, 'an artifact page preloads every other module, the decoder and the words module with their hashes'
+        handover = re.search(r'<script type="module">\n(import .*?)</script>', page, re.S)
+        assert all(f"from '{u}'" in handover.group(1) for u in handed) and page.find(handover.group(0)) < page.find(package), 'a module script imports the decoder and the words by their pinned URLs before the package runs'
+        modules_part = 'rel="modulepreload"'
+    else:
+        package = "<script type=\"module\">import '@wakariyasu/show-changes'</script>"
+        assert page.count(package) == 1 and 'modulepreload' not in page, 'the page imports the package by name'
+        import_map = re.search(r'<script type="importmap">(.*?)</script>', page, re.S)
+        assert import_map and json.loads(import_map.group(1)) == {k: recorded[k] for k in ('imports', 'integrity')}, 'the page carries the import map of import-map.json'
+        modules_part = 'type="importmap"'
     if embedded:
         assert 'var utfpack=' in page and 'utfpack@' not in page.replace(build.UTFPACK_MODULE_URL, ''), 'an embedded decoder is in the page'
         decoder_part = 'var utfpack='
     else:
         decoder_part = None
-    import_map = re.search(r'<script type="importmap">(.*?)</script>', page, re.S)
-    if artifact:
-        assert not import_map, 'an artifact has no import map'
-    else:
-        assert import_map and json.loads(import_map.group(1)) == {'integrity': hashes}, 'a plain page checks every file it loads against integrity.json'
-        assert build.UTFPACK_MODULE_URL in hashes
-    parts = ['<title>', *(['type="importmap"'] if import_map else []), 'globalThis.wakariyasuPage', *([decoder_part] if decoder_part else []), 'id="packed"', package, '<div id="app" lang="']
+    assert recorded['imports']['utfpack'] == build.UTFPACK_MODULE_URL and build.UTFPACK_MODULE_URL in recorded['integrity']
+    parts = ['<title>', modules_part, 'globalThis.wakariyasuPage', *([decoder_part] if decoder_part else []), 'id="packed"', package, '<div id="app" lang="']
     positions = [page.find(part) for part in parts]
     assert -1 not in positions and positions == sorted(positions), 'the page parts are out of order'
     skeleton = re.compile(r'(?i)<!doctype|<html[\s>]|<head>|</head>|<body[\s>]|</body>|</html>|charset|name="viewport"')
@@ -192,7 +208,7 @@ def main():
         partial = subprocess.run([*build_py, '--data', '-', '-o', '-', '--lang', 'fr', '--labels', str(started)], input=english, text=True, capture_output=True)
         assert partial.returncode == 2 and 'missing label keys: sidebar' in partial.stderr
         page_en = command(['--data', '-', '-o', '-'], english)
-        assert '"sidebar":"Changed files"' not in page_en and f'@wakariyasu/show-changes@{build.PACKAGE_VERSION}/dist/lang-en.json/+esm' in page_en, 'an English page loads the English words'
+        assert '"sidebar":"Changed files"' not in page_en and '"pack":"en"' in page_en, 'an English page loads the English words'
     missing = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'build.py'), *cli, '--json-out', '-'], capture_output=True, text=True)
     assert missing.returncode == 2 and '--data-version' in missing.stderr
     assert build.numstats(b'2\t1\t\0old\tname\0new\nname\0' + b'1\t0\told\tname\0') == {'new\nname': (b'2', b'1'), 'old\tname': (b'1', b'0')}
@@ -260,11 +276,18 @@ def main():
     assert json.dumps(ja_words['dataLoadError'], ensure_ascii=False)[1:-1] in ja_page and ja_words['dataLoadError'] not in escaped
     artifact = command([*cli, '--data-version', 'for-check', '--artifact', '-o', '-'])
     check_page_structure(artifact, artifact=True)
+    check_page_structure(command([*cli, '--data-version', 'for-check', '--lang', 'ja', '--artifact', '-o', '-']), artifact=True)
     report['artifact'] = {}
     embedded = command([*cli, '--data-version', 'for-check', '--embed-decoder', '-o', '-'])
     check_page_structure(embedded, embedded=True)
     check_page_structure(command([*cli, '--data-version', 'for-check', '--embed-decoder', '--artifact', '-o', '-']), artifact=True, embedded=True)
     report['embeddedDecoder'] = True
+    # A page for a local build resolves the packages to the local builds and every other name as the published page does.
+    dev = command([*cli, '--data-version', 'for-check', '--dev-package', 'http://127.0.0.1:8000/packages/', '-o', '-'])
+    dev_map = json.loads(re.search(r'<script type="importmap">(.*?)</script>', dev, re.S).group(1))
+    recorded = build.recorded_modules()
+    assert dev_map['imports']['@wakariyasu/show-changes'] == 'http://127.0.0.1:8000/packages/show-changes/dist/index.js' and 'integrity' not in dev_map
+    assert {k: v for k, v in dev_map['imports'].items() if not k.startswith('@wakariyasu/')} == {k: v for k, v in recorded['imports'].items() if not k.startswith('@wakariyasu/')}
     # A page of whole files: no comparison, every file an addition with its text, opening on the text after the change.
     with tempfile.TemporaryDirectory(prefix='files-') as folder:
         folder = Path(folder)

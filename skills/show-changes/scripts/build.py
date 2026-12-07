@@ -24,22 +24,40 @@ CDN = 'https://cdn.jsdelivr.net/npm/'
 PINNED = json.loads(Path(__file__).resolve().parent.parent.joinpath('package.json').read_text(encoding='utf-8'))['dependencies']
 UTFPACK_VERSION = PINNED['utfpack']
 # utfpack packs the data: build.py runs the npm package's command (`utfpack pack`) at this version through npx, and the
-# page loads the decoder module of the same version. Its integrity value is in integrity.json with the package's files.
+# page imports the decoder module of the same version as `utfpack`.
 UTFPACK_MODULE_URL = f'{CDN}utfpack@{UTFPACK_VERSION}/dist/cdn/utfpack.mjs'
 # The package that renders the page, loaded from jsDelivr. Its version is kept equal to packages/show-changes/package.json
-# (dev/test checks it), so the page loads the code that matches this build.py.
+# (dev/test checks it), so the page loads the code that matches this build.py. The package carries the words of each
+# language with a pack as the module dist/lang/<code>.js, and the page imports the module of its language by name.
 PACKAGE = '@wakariyasu/show-changes'
 PACKAGE_VERSION = PINNED[PACKAGE]
-# The package carries the words of each language with a pack as dist/lang-<code>.json (copied from lang/<code>/labels.json
-# when it is built); the page loads that file from jsDelivr instead of carrying the words.
-# Libraries the package imports, for a page that loads the package from a local build (--dev-package) through an import map.
 HIGHLIGHT_LANGUAGES = ('javascript', 'typescript', 'python', 'bash', 'yaml', 'xml', 'css', 'json', 'sql')
-DEV_LIBRARIES = {
-    'vue': CDN + 'vue@3/+esm',
-    'lucide/dist/esm/icons/': CDN + 'lucide@1/dist/esm/icons/',
-    'highlight.js/lib/core': CDN + 'highlight.js@11/lib/core/+esm',
-    **{f'highlight.js/lib/languages/{name}': CDN + f'highlight.js@11/lib/languages/{name}/+esm' for name in HIGHLIGHT_LANGUAGES},
-}
+# import-map.json, written by dev/pin-page-scripts.py after the package is published, holds what the page loads: for a
+# page opened as a file, the import map (the file each name resolves to, and the hash of every file); for an artifact,
+# the package's jsDelivr +esm module and the hash of every module it can load. An artifact cannot use an import map: the
+# host loads its own modules before the page, and some browsers (Firefox) then refuse the page's import map.
+IMPORT_MAP = Path(__file__).with_name('import-map.json')
+LOCAL_PACKAGES = Path(__file__).resolve().parents[3] / 'packages'
+
+
+def page_imports(dependencies, package_url, copy_selection_url):
+    """The names the package imports, each resolved to a file of the exact version in its package.json dependencies.
+
+    The package and copy-selection resolve to package_url and copy_selection_url (their folders on jsDelivr, or local
+    builds). Each file is one the browser runs as it is; only highlight.js's core goes through jsDelivr's +esm, because
+    its ES module file imports a CommonJS file.
+    """
+    highlight = f"{CDN}highlight.js@{dependencies['highlight.js']}/"
+    return {
+        PACKAGE: package_url + 'dist/index.js',
+        f'{PACKAGE}/lang/': package_url + 'dist/lang/',
+        '@wakariyasu/copy-selection': copy_selection_url + 'dist/index.js',
+        'vue': f"{CDN}vue@{dependencies['vue']}/dist/vue.runtime.esm-browser.prod.js",
+        'lucide/dist/esm/icons/': f"{CDN}lucide@{dependencies['lucide']}/dist/esm/icons/",
+        'highlight.js/lib/core': highlight + 'lib/core/+esm',
+        **{f'highlight.js/lib/languages/{name}': highlight + f'es/languages/{name}.js' for name in HIGHLIGHT_LANGUAGES},
+        'utfpack': UTFPACK_MODULE_URL,
+    }
 # Dates offer more words than a language needs, so these labels may leave some out.
 LOOSE_LABELS = {'dayFormat': {'{y}', '{m}', '{d}', '{mm}', '{dd}', '{w}'}, 'monthDay': {'{m}', '{d}', '{mm}', '{dd}'}}
 UNREADABLE = 'Bytes that are not valid UTF-8 are shown as \\xNN.'
@@ -578,7 +596,7 @@ def validate(data):
 
 
 def make_html(data, template, artifact=False, embed_decoder=False, dev_package=None):
-    """Build the page: the packed data, the words and the decoder's URL for the package, and the package's script.
+    """Build the page: the import map, the words for the package, the packed data, and the script that imports the package.
 
     dev_package is a URL prefix that serves the repository's packages/ folder; the page then loads the local builds of
     the package and of @wakariyasu/copy-selection instead of the published version.
@@ -589,15 +607,16 @@ def make_html(data, template, artifact=False, embed_decoder=False, dev_package=N
     pack = labels_module.pack_code(lang)
     # The words go to the package in wakariyasuPage, so the packed data does not carry them again.
     page_data = {key: value for key, value in data.items() if key != 'labels'}
-    page_words, labels_url = words, None
+    page_words = words
+    # An artifact page imports the package's +esm module, which cannot resolve the names of the decoder and the words
+    # modules; a module script of the page imports both by their pinned URLs and hands them to the package.
+    preload = artifact and not dev_package
     if pack:
         # The page loads the pack's words and carries only the words that --labels changed, plus the words for loading
         # and for a failure, which show even when the words cannot be loaded.
         base = labels_module.read(labels_module.LANG_DIR / pack / 'labels.json')
         changed = {key: value for key, value in words.items() if base.get(key) != value}
         page_words = {**changed, **{key: words[key] for key in ('loadingData', 'dataLoadError')}}
-        labels_url = (dev_package.rstrip('/') + f'/show-changes/dist/lang-{pack}.json' if dev_package
-                      else f'{CDN}{PACKAGE}@{PACKAGE_VERSION}/dist/lang-{pack}.json/+esm')
     payload = json.dumps(page_data, ensure_ascii=False, separators=(',', ':'))
     # The text that closes a script or opens a comment cannot go into the page; pack again in a plainer format.
     for options in ((), ('--ascii',), ('--format', 'base64')):
@@ -606,73 +625,91 @@ def make_html(data, template, artifact=False, embed_decoder=False, dev_package=N
             break
     else:
         raise ValueError('The packed data contains "</script" or "<!--" in every format, so it cannot be put in an HTML page safely')
-    for marker in ('<!--__PACKED__-->', '<!--__IMPORTMAP__-->', '<!--__BODY__-->', '__LANG__', '__TITLE__', '__VERSION__'):
+    for marker in ('<!--__PACKED__-->', '<!--__IMPORTMAP__-->', '<!--__BODY__-->', '__LANG__', '__TITLE__'):
         if template.count(marker) != 1:
             raise ValueError(f'The template must contain {marker} exactly once')
     safe = lambda value: json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
-    page_globals = {'lang': lang, 'labels': page_words, 'decoder': UTFPACK_MODULE_URL}
-    if labels_url:
-        page_globals['labelsModule'] = labels_url
+    page_globals = {'lang': lang, 'labels': page_words}
+    if pack and not preload:
+        page_globals['pack'] = pack
     # The packed string is plain text, not JSON: it goes into a script element that the browser does not run, as is.
     # With --embed-decoder the decoder is a classic inline script that defines the global `utfpack`, which the package uses.
     data_script = (f'<script>globalThis.wakariyasuPage = {safe(page_globals)}</script>\n'
                    + (f'<script>{decoder}</script>\n' if embed_decoder else '')
                    + f'<script type="text/plain" id="packed">{packed}</script>\n')
-    template = template.replace('__VERSION__', PACKAGE_VERSION).replace('__TITLE__', html.escape(data['title']))
-    imports, hashes = {}, {}
-    if not dev_package:
-        hashes = script_integrity()
-        template = pin_entry(template, hashes)
+    template = template.replace('__TITLE__', html.escape(data['title']))
     if dev_package:
         base = dev_package.rstrip('/') + '/'
-        template = template.replace(f'{CDN}{PACKAGE}@{PACKAGE_VERSION}/+esm', base + 'show-changes/dist/index.js')
-        imports = {**DEV_LIBRARIES, '@wakariyasu/copy-selection': base + 'copy-selection/dist/index.js'}
-    import_map = {}
-    if imports:
-        import_map['imports'] = imports
-    # An artifact cannot hold an import map, so only its module script carries a value.
-    if not artifact and hashes:
-        import_map['integrity'] = hashes
+        dependencies = json.loads((LOCAL_PACKAGES / 'show-changes' / 'package.json').read_text(encoding='utf-8'))['dependencies']
+        modules = {'imports': page_imports(dependencies, base + 'show-changes/', base + 'copy-selection/')}
+    elif preload:
+        recorded = recorded_modules()
+        modules = {**recorded['artifact'], 'handover': handover(recorded, pack, embed_decoder)}
+    else:
+        modules = {key: recorded_modules()[key] for key in ('imports', 'integrity')}
     # Put the data in last, so no replacement can touch it.
-    before, after = assemble(template, data.get('lang') or 'en', artifact, import_map).split('<!--__PACKED__-->\n')
+    before, after = assemble(template, data.get('lang') or 'en', artifact, modules).split('<!--__PACKED__-->\n')
     return before + data_script + after
 
 
 
-def script_integrity():
-    """The integrity values of the scripts the page loads from jsDelivr, recorded in integrity.json next to this file.
-
-    dev/pin-page-scripts.py writes the file after the package version that PACKAGE_VERSION names is published. The page
-    puts the values into its import map and on its module script, so the browser refuses a file that differs.
-    """
-    path = Path(__file__).with_name('integrity.json')
-    recorded = json.loads(path.read_text(encoding='utf-8'))
-    if recorded.get('version') != PACKAGE_VERSION or UTFPACK_MODULE_URL not in recorded.get('integrity', {}):
-        raise ValueError(f'{path.name} is not for {PACKAGE}@{PACKAGE_VERSION} and utfpack@{UTFPACK_VERSION}; run dev/pin-page-scripts.py')
-    return recorded['integrity']
+def recorded_modules():
+    """The contents of import-map.json, checked against the versions this build.py names."""
+    recorded = json.loads(IMPORT_MAP.read_text(encoding='utf-8'))
+    if (recorded.get('version') != PACKAGE_VERSION or recorded.get('imports', {}).get('utfpack') != UTFPACK_MODULE_URL
+            or 'artifact' not in recorded):
+        raise ValueError(f'{IMPORT_MAP.name} is not for {PACKAGE}@{PACKAGE_VERSION} and utfpack@{UTFPACK_VERSION}; run dev/pin-page-scripts.py')
+    return recorded
 
 
-def pin_entry(template, hashes):
-    """Add the integrity value to the module script that loads the package."""
-    url = f'{CDN}{PACKAGE}@{PACKAGE_VERSION}/+esm'
-    tag = f'<script type="module" src="{url}"></script>'
-    if tag not in template or url not in hashes:
-        raise ValueError(f'no integrity value for {url}; run dev/pin-page-scripts.py')
-    return template.replace(tag, f'<script type="module" src="{url}" integrity="{hashes[url]}" crossorigin="anonymous"></script>')
+def handover(recorded, pack, embed_decoder):
+    """For an artifact page: the decoder and the words module, each a URL with its hash from import-map.json, and the
+    module script that imports them and hands them to the package as globalThis.utfpack and the page's words."""
+    urls = [] if embed_decoder else [recorded['imports']['utfpack']]
+    if pack:
+        urls.append(recorded['imports'][f'{PACKAGE}/lang/'] + f'{pack}.js')
+    lines = []
+    if not embed_decoder:
+        lines.append(f"import * as utfpack from '{urls[0]}'\nglobalThis.utfpack = utfpack")
+    if pack:
+        lines.append(f"import words from '{urls[-1]}'\nconst page = globalThis.wakariyasuPage\npage.labels = {{ ...words, ...page.labels }}")
+    return {'integrity': {url: recorded['integrity'][url] for url in urls},
+            'script': ('<script type="module">\n' + '\n'.join(lines) + '\n</script>\n') if lines else ''}
 
 
-def assemble(template, lang, artifact, import_map=None):
+def module_tags(head, modules):
+    """Put the page's modules into the template's head: an import map, or for an artifact (modules with 'entry') a
+    modulepreload link with the hash of each module and the +esm module in place of the package's name."""
+    if not modules:
+        return head.replace('<!--__IMPORTMAP__-->\n', '')
+    if 'entry' not in modules:
+        return head.replace('<!--__IMPORTMAP__-->\n', '<script type="importmap">\n' + json.dumps(modules, indent=2) + '\n</script>\n')
+    # The browser keeps one copy of each module, so a module that the preload fetched with its hash is the one the
+    # imports receive. Chromium then refuses the page when a file does not match; Firefox loads such a file again without
+    # the hash, so there only the +esm module itself, loaded by a script element with its hash, is always checked.
+    entry = modules['entry']
+    preloads = {**modules['integrity'], **modules['handover']['integrity']}
+    links = ''.join(f'<link rel="modulepreload" href="{html.escape(url)}" integrity="{digest}">\n'
+                    for url, digest in preloads.items() if url != entry)
+    statement = f"<script type=\"module\">import '{PACKAGE}'</script>"
+    if head.count(statement) != 1:
+        raise ValueError(f'The template must import {PACKAGE} exactly once')
+    # Module scripts run in the order of the page, so the handover runs before the package.
+    script = (modules['handover']['script']
+              + f'<script type="module" src="{html.escape(entry)}" integrity="{modules["integrity"][entry]}"></script>')
+    return head.replace('<!--__IMPORTMAP__-->\n', links).replace(statement, script)
+
+
+def assemble(template, lang, artifact, modules=None):
     """Put the template's parts into the shape of the destination.
 
-    The template holds the head parts (title, import map marker, data marker, the package's module script), the marker
+    The template holds the head parts (title, module marker, data marker, the package's module script), the marker
     <!--__BODY__-->, and the body part (#app). A destination that wraps pages in its own document skeleton gets the
-    parts alone, starting with the title. A plain HTML file gets a complete document. The package imports its libraries
-    from jsDelivr by itself, so the import map only checks the decoder or points to local builds.
+    parts alone, starting with the title. A plain HTML file gets a complete document.
     """
     head, body = template.split('<!--__BODY__-->')
     body = body.replace('__LANG__', html.escape(lang, quote=True)).lstrip('\n')
-    map_text = '<script type="importmap">\n' + json.dumps(import_map, indent=2) + '\n</script>\n' if import_map else ''
-    head = head.replace('<!--__IMPORTMAP__-->\n', map_text)
+    head = module_tags(head, modules)
     if artifact:
         return head + body
     return ('<!DOCTYPE html>\n' + f'<html lang="{html.escape(lang, quote=True)}">\n<head>\n'

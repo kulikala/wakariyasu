@@ -9,7 +9,7 @@
     {
       "name": "wakariyasu",
       "description": "Rules and skills that make what an AI agent writes understandable to readers who have not followed its work",
-      "version": "1.9.0",
+      "version": "1.10.0",
       "author": {
         "name": "Kaz Namba"
       },

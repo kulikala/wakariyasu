@@ -12,8 +12,10 @@ style.textContent = css
 document.head.append(style)
 
 const page = globalThis.wakariyasuPage || {}
-// jsDelivr serves the words (a JSON file) as a module when the URL ends in /+esm; a local build serves the JSON itself.
-const importWords = (url: string) => url.endsWith('/+esm') ? import(/* @vite-ignore */ url) : import(/* @vite-ignore */ url, { with: { type: 'json' } })
+// The page's import map resolves these names to files of fixed versions and carries their hashes. The names are
+// held in variables so that the build leaves the imports as they are.
+const DECODER = 'utfpack'
+const wordsModule = (pack: string) => `@wakariyasu/show-changes/lang/${pack}.js`
 const appEl = document.getElementById('app')
 
 const loading = document.createElement('div')
@@ -30,7 +32,7 @@ try {
   const text = document.getElementById('packed')!.textContent!
   let unpack: (s: string) => Promise<Record<string, string | Uint8Array>>
   if (globalThis.utfpack) unpack = globalThis.utfpack.unpack
-  else ({ unpack } = await import(/* @vite-ignore */ page.decoder as string))
+  else ({ unpack } = await import(/* @vite-ignore */ DECODER))
   DATA = JSON.parse((await unpack(text))['data.json'] as string)
 } catch (error) {
   loading.textContent = page.labels?.dataLoadError ?? ''
@@ -39,9 +41,9 @@ try {
 }
 // The words of a language with a pack come from its module; the page carries only the words it changed.
 let packWords: Record<string, string> = {}
-if (page.labelsModule) {
+if (page.pack) {
   try {
-    packWords = (await importWords(page.labelsModule)).default
+    packWords = (await import(/* @vite-ignore */ wordsModule(page.pack))).default
   } catch (error) {
     loading.textContent = page.labels?.dataLoadError ?? ''
     if (appEl) appEl.hidden = true

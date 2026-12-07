@@ -14,7 +14,7 @@ sys.dont_write_bytecode = True
 TEMPLATE = '''<title>__TITLE__</title>
 <!--__IMPORTMAP__-->
 <!--__PACKED__-->
-<script type="module" src="https://cdn.jsdelivr.net/npm/@wakariyasu/{name}@__VERSION__/+esm"></script>
+<script type="module">import '@wakariyasu/{name}'</script>
 <!--__BODY__-->
 <div id="app" lang="__LANG__"></div>
 '''

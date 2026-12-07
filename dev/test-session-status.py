@@ -42,12 +42,13 @@ page = build.make_html(report, template)
 check('full page keeps the document skeleton', page.startswith('<!DOCTYPE html>') and page.rstrip().endswith('</html>'))
 check('title is filled in', '<title>Docs site migration</title>' in page)
 check('data is filled in once', page.count('"Docs site migration"') == 1 and page.count('id="data"') == 1)
-check('the page loads the package of the pinned version', f'src="https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@{build.PACKAGE_VERSION}/+esm"' in page)
-hashes = build.script_integrity()
-entry = f'https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@{build.PACKAGE_VERSION}/+esm'
+check('the page imports the package by name', "<script type=\"module\">import '@wakariyasu/session-status'</script>" in page)
+recorded = build.recorded_modules()
+entry = f'https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@{build.PACKAGE_VERSION}/dist/index.js'
 import_map = re.search(r'<script type="importmap">(.*?)</script>', page, re.S)
-check('the page checks the package and every file it loads against integrity.json',
-      f'src="{entry}" integrity="{hashes[entry]}" crossorigin="anonymous"' in page and bool(import_map) and json.loads(import_map.group(1)) == {'integrity': hashes})
+check('the page resolves the package to the pinned version and checks every file against import-map.json',
+      bool(import_map) and json.loads(import_map.group(1)) == {k: recorded[k] for k in ('imports', 'integrity')} and recorded['imports']['@wakariyasu/session-status'] == entry and entry in recorded['integrity']
+      and all(url in recorded['integrity'] for url in recorded['imports'].values() if not url.endswith('/')))
 
 artifact = build.make_html(report, template, artifact=True)
 check('artifact starts with the title', artifact.startswith('<title>Docs site migration</title>'))
@@ -57,13 +58,29 @@ check('plain page has charset, viewport, html lang and body', all(t in page for 
 def in_order(text, tokens):
     positions = [text.find(t) for t in tokens]
     return -1 not in positions and positions == sorted(positions)
-parts = ['<title>', 'globalThis.wakariyasuPage', 'id="data"', 'src="https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@', '<div id="app"']
-check('the artifact has no import map', 'importmap' not in artifact)
-check('artifact parts are in order', in_order(artifact, parts))
+parts = ['<title>', 'type="importmap"', 'globalThis.wakariyasuPage', 'id="data"', "import '@wakariyasu/session-status'", '<div id="app"']
+esm = f'https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@{build.PACKAGE_VERSION}/+esm'
+check('the artifact imports the pinned +esm module, without an import map',
+      recorded['artifact']['entry'] == esm and esm in recorded['artifact']['integrity'] and 'type="importmap"' not in artifact
+      and artifact.count(f'<script type="module" src="{esm}" integrity="{recorded["artifact"]["integrity"][esm]}"></script>') == 1)
+words_url = recorded['imports']['@wakariyasu/session-status/lang/'] + 'en.js'
+check('the artifact preloads every other module and the words module with their hashes',
+      dict(re.findall(r'<link rel="modulepreload" href="([^"]+)" integrity="([^"]+)">', artifact))
+      == {**{u: d for u, d in recorded['artifact']['integrity'].items() if u != esm}, words_url: recorded['integrity'][words_url]})
+artifact_globals = json.loads(re.search(r'<script>globalThis.wakariyasuPage = (.*?)</script>', artifact, re.S).group(1))
+check('the artifact carries only the changed words and imports the words module by its pinned URL',
+      'pack' not in artifact_globals and artifact_globals['labels'] == {} and f"import words from '{words_url}'" in artifact)
+check('artifact parts are in order', in_order(artifact, ['<title>', 'rel="modulepreload"', 'globalThis.wakariyasuPage', 'id="data"', 'import words from', f'src="{esm}"', '<div id="app"']))
 check('plain page parts are in order', in_order(page, ['<!DOCTYPE html>', '<head>', *parts[:-1], '</head>', '<body>', parts[-1], '</body>', '</html>']))
 check('the app element carries lang', '<div id="app" lang="en"></div>' in artifact)
 dev = build.make_html(report, template, dev_package='http://127.0.0.1:8000/packages/')
-check('a page for a local build loads it through an import map', 'src="http://127.0.0.1:8000/packages/session-status/dist/index.js"' in dev and '"@wakariyasu/copy-selection": "http://127.0.0.1:8000/packages/copy-selection/dist/index.js"' in dev and 'cdn.jsdelivr.net/npm/@wakariyasu' not in dev)
+dev_map = json.loads(re.search(r'<script type="importmap">(.*?)</script>', dev, re.S).group(1))
+check('a page for a local build resolves the packages to the local builds, without hashes',
+      dev_map['imports']['@wakariyasu/session-status'] == 'http://127.0.0.1:8000/packages/session-status/dist/index.js'
+      and dev_map['imports']['@wakariyasu/copy-selection'] == 'http://127.0.0.1:8000/packages/copy-selection/dist/index.js'
+      and 'integrity' not in dev_map and 'cdn.jsdelivr.net/npm/@wakariyasu' not in dev)
+check('a page for a local build resolves the other names as the published page does',
+      {k: v for k, v in dev_map['imports'].items() if not k.startswith('@wakariyasu/')} == {k: v for k, v in recorded['imports'].items() if not k.startswith('@wakariyasu/')})
 version = json.loads((ROOT / 'packages' / 'session-status' / 'package.json').read_text(encoding='utf-8'))['version']
 check('build.py names the version of packages/session-status', build.PACKAGE_VERSION == version)
 
@@ -101,6 +118,27 @@ rejects('an empty status list', lambda r: r.update(status=[]))
 rejects('a status list item without text', lambda r: r.update(status=[{'kind': 'done'}]))
 rejects('an empty category on a task', lambda r: r['tasks'][0].update(category=''))
 rejects('a category that is not a string on a decision', lambda r: r['decisions'][0].update(category=3))
+PROCESSES = [{'category': 'Docs', 'steps': [{'step': 'Draft', 'state': 'done', 'notes': 'Two reviews'}, {'step': 'Publish', 'state': {'emoji': '🔒', 'label': 'Locked'}}]},
+             {'steps': [{'step': 'Deploy', 'state': 'not_started'}]}]
+with_processes = {**json.loads(json.dumps(report)), 'processes': PROCESSES}
+try:
+    build.validate(with_processes)
+    check('accepts processes, with and without a category', True)
+except build.ReportError:
+    check('accepts processes, with and without a category', False)
+rejects('a process without steps', lambda r: r.update(processes=[{'category': 'Docs', 'steps': []}]))
+rejects('a process step without a name', lambda r: r.update(processes=[{'steps': [{'state': 'done'}]}]))
+rejects('a process step of an unknown state', lambda r: r.update(processes=[{'steps': [{'step': 'x', 'state': 'later'}]}]))
+rejects('an unknown key in a process step', lambda r: r.update(processes=[{'steps': [{'step': 'x', 'state': 'done', 'decision': 1}]}]))
+rejects('an unknown key in a process', lambda r: r.update(processes=[{'name': 'x', 'steps': [{'step': 'x', 'state': 'done'}]}]))
+try:
+    build.validate({**json.loads(json.dumps(report)), 'sections': [{'after': 'start', 'heading': 'Context', 'text': 'x'}, {'after': 'tasks', 'heading': 'Risks', 'text': 'y'}]})
+    check('accepts sections of the agent between the fixed sections', True)
+except build.ReportError:
+    check('accepts sections of the agent between the fixed sections', False)
+rejects('a section after an unknown place', lambda r: r.update(sections=[{'after': 'summary', 'heading': 'x', 'text': 'y'}]))
+rejects('a section without a heading', lambda r: r.update(sections=[{'after': 'goal', 'text': 'y'}]))
+rejects('a section without text', lambda r: r.update(sections=[{'after': 'goal', 'heading': 'x'}]))
 rejects('an unknown key in a status list item', lambda r: r.update(status=[{'kind': 'done', 'text': 'x', 'when': 'now'}]))
 
 ja = labels_module.read(ROOT / 'skills' / 'session-status' / 'lang' / 'ja' / 'labels.json')
@@ -113,14 +151,13 @@ japanese = {**json.loads(json.dumps(report)), 'lang': 'ja'}
 page_ja = build.make_html(japanese, template, labels_module.resolve('ja', None, 'build.py'))
 def page_globals(page):
     return json.loads(re.search(r'<script>globalThis.wakariyasuPage = (.*?)</script>', page, re.S).group(1))
-check('the ja page loads the ja words from the package', page_globals(page_ja) == {'lang': 'ja', 'labels': {}, 'labelsModule': f'https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@{build.PACKAGE_VERSION}/dist/lang-ja.json/+esm'})
-check('the English page loads the English words from the package', page_globals(build.make_html(report, template))['labelsModule'].endswith('/dist/lang-en.json/+esm'))
+check('the ja page loads the ja words from the package', page_globals(page_ja) == {'lang': 'ja', 'labels': {}, 'pack': 'ja'})
+check('the English page loads the English words from the package', page_globals(build.make_html(report, template))['pack'] == 'en')
 changed = build.make_html(japanese, template, labels_module.resolve('ja', {'copy': 'コピーする'}, 'build.py'))
 check('a word changed with --labels is carried by the page', page_globals(changed)['labels'] == {'copy': 'コピーする'})
 without_pack = build.make_html({**json.loads(json.dumps(report)), 'lang': 'fr'}, template, {**labels, 'copy': 'Copier'})
-check('a language without a pack carries every word and no module', 'labelsModule' not in page_globals(without_pack) and page_globals(without_pack)['labels']['copy'] == 'Copier' and len(page_globals(without_pack)['labels']) == len(labels))
-dev_ja = build.make_html(japanese, template, labels_module.resolve('ja', None, 'build.py'), dev_package='http://127.0.0.1:8000/packages/')
-check('a page for a local build loads the local words', page_globals(dev_ja)['labelsModule'] == 'http://127.0.0.1:8000/packages/session-status/dist/lang-ja.json')
+check('a language without a pack carries every word and no module', 'pack' not in page_globals(without_pack) and page_globals(without_pack)['labels']['copy'] == 'Copier' and len(page_globals(without_pack)['labels']) == len(labels))
+check('no page carries a URL in wakariyasuPage', not any('http' in json.dumps(page_globals(p)) for p in (page, page_ja, changed, without_pack)))
 
 
 def stops(name, call, message):

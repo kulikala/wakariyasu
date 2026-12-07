@@ -10,13 +10,14 @@ style.textContent = css
 document.head.append(style)
 
 const page: WakariyasuPage = globalThis.wakariyasuPage || ({} as WakariyasuPage)
-// jsDelivr serves the words (a JSON file) as a module when the URL ends in /+esm; a local build serves the JSON itself.
-const importWords = (url: string): Promise<{ default: Record<string, string> }> =>
-  url.endsWith('/+esm') ? import(/* @vite-ignore */ url) : import(/* @vite-ignore */ url, { with: { type: 'json' } })
+// The page's import map resolves this name to the file of a fixed version and carries its hash. The name is built at
+// run time, so the build leaves the import as it is.
+const importWords = (pack: string): Promise<{ default: Record<string, string> }> =>
+  import(/* @vite-ignore */ `@wakariyasu/session-status/lang/${pack}.js`)
 const dataEl = document.getElementById('data')
 const data: Report = dataEl ? JSON.parse(dataEl.textContent as string) : { title: '', tasks: [], decisions: [] }
 // The words of a language with a pack come from its module; the page carries only the words it changed.
-const packWords = page.labelsModule ? (await importWords(page.labelsModule)).default : {}
+const packWords = page.pack ? (await importWords(page.pack)).default : {}
 const labels: Record<string, string> = { ...packWords, ...(page.labels || {}), ...(data.labels || {}) }
 const lang = page.lang || data.lang || 'en'
 

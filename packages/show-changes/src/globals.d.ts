@@ -3,8 +3,7 @@ export {}
 interface WakariyasuPage {
   lang: string
   labels: Record<string, string>
-  labelsModule?: string
-  decoder?: string
+  pack?: string
 }
 
 interface Utfpack {

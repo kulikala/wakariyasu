@@ -5,6 +5,17 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [1.10.0] - 2026-12-07
+
+### Added
+
+- The `session-status` page can show the process of each effort as a row of connected steps, each with its state, when the agent knows the steps to the end. The user can write a note on any step, and the copied answers carry the notes.
+- The `session-status` page can hold sections of the agent's own between its fixed sections.
+
+### Security
+
+- The pages of `show-changes` and `session-status` published as artifacts now carry the recorded hash of every file they load from jsDelivr, as a saved HTML file already did.
+
 ## [1.9.0] - 2026-12-06
 
 ### Changed
@@ -291,6 +302,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - A hook that loads the rules at the start of a session, and `AGENTS.snippet.md` for other agents.
 
+[1.10.0]: https://github.com/kulikala/wakariyasu/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/kulikala/wakariyasu/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/kulikala/wakariyasu/compare/v1.7.0...v1.8.0
 [1.7.0]: https://github.com/kulikala/wakariyasu/compare/v1.6.0...v1.7.0

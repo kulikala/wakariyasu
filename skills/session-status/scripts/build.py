@@ -11,23 +11,25 @@ sys.dont_write_bytecode = True
 import labels as labels_module  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
+# The places an agent's own section can go: after the start of the page, or after a fixed section, in page order.
+SECTION_PLACES = ('start', 'goal', 'instruction', 'status', 'processes', 'tasks', 'decisions')
 STATES = ('done', 'in_progress', 'waiting_process', 'waiting_decision', 'not_started', 'problem', 'cancelled')
 # The package that renders the page, loaded from jsDelivr. The version is kept equal to packages/session-status/package.json
-# (dev/test checks it), so the page loads the code that matches this build.py.
+# (dev/test checks it), so the page loads the code that matches this build.py. The package carries the words of each
+# language with a pack as the module dist/lang/<code>.js, and the page imports the module of its language by name.
 PACKAGE = '@wakariyasu/session-status'
 # The library versions of a release, in package.json of this skill (dev/build copies it from shared/package.json).
 PINNED = json.loads(Path(__file__).resolve().parent.parent.joinpath('package.json').read_text(encoding='utf-8'))['dependencies']
 PACKAGE_VERSION = PINNED[PACKAGE]
-# The package carries the words of each language with a pack as dist/lang-<code>.json (copied from lang/<code>/labels.json
-# when it is built); the page loads that file from jsDelivr instead of carrying the words.
 CDN = 'https://cdn.jsdelivr.net/npm/'
-# Libraries the package imports, for a page that loads the package from a local build (--dev-package) through an import map.
-DEV_LIBRARIES = {
-    'vue': CDN + 'vue@3/+esm',
-    'lucide/dist/esm/icons/': CDN + 'lucide@1/dist/esm/icons/',
-}
+# import-map.json, written by dev/pin-page-scripts.py after the package is published, holds what the page loads: for a
+# page opened as a file, the import map (the file each name resolves to, and the hash of every file); for an artifact,
+# the package's jsDelivr +esm module and the hash of every module it can load. An artifact cannot use an import map: the
+# host loads its own modules before the page, and some browsers (Firefox) then refuse the page's import map.
+IMPORT_MAP = HERE / 'import-map.json'
+LOCAL_PACKAGES = HERE.parents[2] / 'packages'
 TEXT_FIELDS = ('goal', 'instruction')
-TOP_KEYS = {'title', 'lang', 'asOf', *TEXT_FIELDS, 'status', 'tasks', 'decisions'}
+TOP_KEYS = {'title', 'lang', 'asOf', *TEXT_FIELDS, 'status', 'tasks', 'processes', 'sections', 'decisions'}
 STATUS_KINDS = ('done', 'running', 'blocked', 'next')
 LETTER = re.compile(r'^[A-Za-z0-9]{1,3}$')
 
@@ -36,11 +38,36 @@ class ReportError(ValueError):
     pass
 
 
+def page_imports(dependencies, package_url, copy_selection_url, link_card_url):
+    """The names the package imports, each resolved to a file of the exact version in its package.json dependencies.
+
+    The package, copy-selection and link-card resolve to the given folders (on jsDelivr, or local builds).
+    """
+    return {
+        PACKAGE: package_url + 'dist/index.js',
+        f'{PACKAGE}/lang/': package_url + 'dist/lang/',
+        '@wakariyasu/copy-selection': copy_selection_url + 'dist/index.js',
+        '@wakariyasu/link-card': link_card_url + 'dist/index.js',
+        'vue': f"{CDN}vue@{dependencies['vue']}/dist/vue.runtime.esm-browser.prod.js",
+        'lucide/dist/esm/icons/': f"{CDN}lucide@{dependencies['lucide']}/dist/esm/icons/",
+    }
+
+
 def text(value, where, required=False):
     if value is None and not required:
         return
     if not isinstance(value, str) or (required and not value.strip()):
         raise ReportError(f'{where} must be a non-empty string' if required else f'{where} must be a string')
+
+
+def check_state(state, where):
+    if isinstance(state, dict):
+        if set(state) != {'emoji', 'label'}:
+            raise ReportError(f'{where}.state must have exactly "emoji" and "label"')
+        text(state['emoji'], f'{where}.state.emoji', required=True)
+        text(state['label'], f'{where}.state.label', required=True)
+    elif state not in STATES:
+        raise ReportError(f'{where}.state must be one of {", ".join(STATES)}, or {{"emoji": ..., "label": ...}}')
 
 
 def validate(report):
@@ -119,6 +146,46 @@ def validate(report):
         if recommended and not options[0].get('recommended'):
             raise ReportError(f'{where}: the recommended option must come first')
 
+    processes = report.get('processes', [])
+    if not isinstance(processes, list):
+        raise ReportError('processes must be a list')
+    for i, p in enumerate(processes):
+        where = f'processes[{i}]'
+        if not isinstance(p, dict):
+            raise ReportError(f'{where} must be an object')
+        unknown = set(p) - {'category', 'steps'}
+        if unknown:
+            raise ReportError(f'{where}: unknown keys: {", ".join(sorted(unknown))}')
+        text(p.get('category'), f'{where}.category', required='category' in p)
+        steps = p.get('steps')
+        if not isinstance(steps, list) or not steps:
+            raise ReportError(f'{where}.steps must be a non-empty list')
+        for j, step in enumerate(steps):
+            sw = f'{where}.steps[{j}]'
+            if not isinstance(step, dict):
+                raise ReportError(f'{sw} must be an object')
+            unknown = set(step) - {'step', 'state', 'notes'}
+            if unknown:
+                raise ReportError(f'{sw}: unknown keys: {", ".join(sorted(unknown))}')
+            text(step.get('step'), f'{sw}.step', required=True)
+            text(step.get('notes'), f'{sw}.notes')
+            check_state(step.get('state'), sw)
+
+    sections = report.get('sections', [])
+    if not isinstance(sections, list):
+        raise ReportError('sections must be a list')
+    for i, x in enumerate(sections):
+        where = f'sections[{i}]'
+        if not isinstance(x, dict):
+            raise ReportError(f'{where} must be an object')
+        unknown = set(x) - {'after', 'heading', 'text'}
+        if unknown:
+            raise ReportError(f'{where}: unknown keys: {", ".join(sorted(unknown))}')
+        if x.get('after') not in SECTION_PLACES:
+            raise ReportError(f'{where}.after must be one of {", ".join(SECTION_PLACES)}')
+        text(x.get('heading'), f'{where}.heading', required=True)
+        text(x.get('text'), f'{where}.text', required=True)
+
     tasks = report.get('tasks', [])
     if not isinstance(tasks, list):
         raise ReportError('tasks must be a list')
@@ -133,13 +200,7 @@ def validate(report):
         text(t.get('notes'), f'{where}.notes')
         text(t.get('category'), f'{where}.category', required='category' in t)
         state = t.get('state')
-        if isinstance(state, dict):
-            if set(state) != {'emoji', 'label'}:
-                raise ReportError(f'{where}.state must have exactly "emoji" and "label"')
-            text(state['emoji'], f'{where}.state.emoji', required=True)
-            text(state['label'], f'{where}.state.label', required=True)
-        elif state not in STATES:
-            raise ReportError(f'{where}.state must be one of {", ".join(STATES)}, or {{"emoji": ..., "label": ...}}')
+        check_state(state, where)
         decision = t.get('decision')
         if decision is not None:
             if decision not in numbers:
@@ -162,72 +223,91 @@ def make_html(report, template, labels=None, artifact=False, dev_package=None):
     """
     labels = labels or labels_module.english()
     validate(report)
-    for marker in ('<!--__BODY__-->', '<!--__IMPORTMAP__-->', '<!--__PACKED__-->', '__LANG__', '__TITLE__', '__VERSION__'):
+    for marker in ('<!--__BODY__-->', '<!--__IMPORTMAP__-->', '<!--__PACKED__-->', '__LANG__', '__TITLE__'):
         if template.count(marker) != 1:
             raise ReportError(f'the template must contain {marker} exactly once')
     lang = report.get('lang') or 'en'
     pack = labels_module.pack_code(lang)
     page_globals = {'lang': lang, 'labels': labels}
+    # An artifact page imports the package's +esm module, which cannot resolve the name of the words module; a module
+    # script of the page imports it by its pinned URL and hands the words to the package.
+    preload = artifact and not dev_package
     if pack:
         # The page loads the pack's words and carries only the words that --labels changed.
         base = labels_module.read(labels_module.LANG_DIR / pack / 'labels.json')
         page_globals['labels'] = {key: value for key, value in labels.items() if base.get(key) != value}
-        page_globals['labelsModule'] = (dev_package.rstrip('/') + f'/session-status/dist/lang-{pack}.json' if dev_package
-                                        else f'{CDN}{PACKAGE}@{PACKAGE_VERSION}/dist/lang-{pack}.json/+esm')
+        if not preload:
+            page_globals['pack'] = pack
     packed = (f'<script>globalThis.wakariyasuPage = {safe_json(page_globals)}</script>\n'
               f'<script type="application/json" id="data">{safe_json(report)}</script>\n')
-    template = template.replace('__VERSION__', PACKAGE_VERSION).replace('__TITLE__', html.escape(report['title']))
-    import_map = None
+    template = template.replace('__TITLE__', html.escape(report['title']))
     if dev_package:
         base = dev_package.rstrip('/') + '/'
-        template = template.replace(f'{CDN}{PACKAGE}@{PACKAGE_VERSION}/+esm', base + 'session-status/dist/index.js')
-        import_map = {'imports': {**DEV_LIBRARIES, '@wakariyasu/copy-selection': base + 'copy-selection/dist/index.js', '@wakariyasu/link-card': base + 'link-card/dist/index.js'}}
+        dependencies = json.loads((LOCAL_PACKAGES / 'session-status' / 'package.json').read_text(encoding='utf-8'))['dependencies']
+        modules = {'imports': page_imports(dependencies, base + 'session-status/', base + 'copy-selection/', base + 'link-card/')}
+    elif preload:
+        recorded = recorded_modules()
+        modules = {**recorded['artifact'], 'handover': handover(recorded, pack)}
     else:
-        hashes = script_integrity()
-        template = pin_entry(template, hashes)
-        # An artifact cannot hold an import map, so only its module script carries a value.
-        if not artifact:
-            import_map = {'integrity': hashes}
-    before, after = assemble(template, lang, artifact, import_map).split('<!--__PACKED__-->\n')
+        modules = {key: recorded_modules()[key] for key in ('imports', 'integrity')}
+    before, after = assemble(template, lang, artifact, modules).split('<!--__PACKED__-->\n')
     # The report goes in last, so no replacement can touch it.
     return before + packed + after
 
 
 
-def script_integrity():
-    """The integrity values of the scripts the page loads from jsDelivr, recorded in integrity.json next to this file.
-
-    dev/pin-page-scripts.py writes the file after the package version that PACKAGE_VERSION names is published. The page
-    puts the values into its import map and on its module script, so the browser refuses a file that differs.
-    """
-    path = Path(__file__).with_name('integrity.json')
-    recorded = json.loads(path.read_text(encoding='utf-8'))
-    if recorded.get('version') != PACKAGE_VERSION:
-        raise ValueError(f'{path.name} is for version {recorded.get("version")}, not {PACKAGE_VERSION}; run dev/pin-page-scripts.py')
-    return recorded['integrity']
+def recorded_modules():
+    """The contents of import-map.json, checked against the version this build.py names."""
+    recorded = json.loads(IMPORT_MAP.read_text(encoding='utf-8'))
+    if recorded.get('version') != PACKAGE_VERSION or 'artifact' not in recorded:
+        raise ValueError(f'{IMPORT_MAP.name} is not for version {PACKAGE_VERSION}; run dev/pin-page-scripts.py')
+    return recorded
 
 
-def pin_entry(template, hashes):
-    """Add the integrity value to the module script that loads the package."""
-    url = f'{CDN}{PACKAGE}@{PACKAGE_VERSION}/+esm'
-    tag = f'<script type="module" src="{url}"></script>'
-    if tag not in template or url not in hashes:
-        raise ValueError(f'no integrity value for {url}; run dev/pin-page-scripts.py')
-    return template.replace(tag, f'<script type="module" src="{url}" integrity="{hashes[url]}" crossorigin="anonymous"></script>')
+def handover(recorded, pack):
+    """For an artifact page: the words module, a URL with its hash from import-map.json, and the module script that
+    imports it and hands the words to the package."""
+    if not pack:
+        return {'integrity': {}, 'script': ''}
+    url = recorded['imports'][f'{PACKAGE}/lang/'] + f'{pack}.js'
+    script = (f"<script type=\"module\">\nimport words from '{url}'\nconst page = globalThis.wakariyasuPage\n"
+              "page.labels = { ...words, ...page.labels }\n</script>\n")
+    return {'integrity': {url: recorded['integrity'][url]}, 'script': script}
 
 
-def assemble(template, lang, artifact, import_map=None):
+def module_tags(head, modules):
+    """Put the page's modules into the template's head: an import map, or for an artifact (modules with 'entry') a
+    modulepreload link with the hash of each module and the +esm module in place of the package's name."""
+    if not modules:
+        return head.replace('<!--__IMPORTMAP__-->\n', '')
+    if 'entry' not in modules:
+        return head.replace('<!--__IMPORTMAP__-->\n', '<script type="importmap">\n' + json.dumps(modules, indent=2) + '\n</script>\n')
+    # The browser keeps one copy of each module, so a module that the preload fetched with its hash is the one the
+    # imports receive. Chromium then refuses the page when a file does not match; Firefox loads such a file again without
+    # the hash, so there only the +esm module itself, loaded by a script element with its hash, is always checked.
+    entry = modules['entry']
+    preloads = {**modules['integrity'], **modules['handover']['integrity']}
+    links = ''.join(f'<link rel="modulepreload" href="{html.escape(url)}" integrity="{digest}">\n'
+                    for url, digest in preloads.items() if url != entry)
+    statement = f"<script type=\"module\">import '{PACKAGE}'</script>"
+    if head.count(statement) != 1:
+        raise ValueError(f'The template must import {PACKAGE} exactly once')
+    # Module scripts run in the order of the page, so the handover runs before the package.
+    script = (modules['handover']['script']
+              + f'<script type="module" src="{html.escape(entry)}" integrity="{modules["integrity"][entry]}"></script>')
+    return head.replace('<!--__IMPORTMAP__-->\n', links).replace(statement, script)
+
+
+def assemble(template, lang, artifact, modules=None):
     """Put the template's parts into the shape of the destination.
 
-    The template holds the head parts (title, import map marker, data marker, the package's module script), the marker
+    The template holds the head parts (title, module marker, data marker, the package's module script), the marker
     <!--__BODY__-->, and the body part (#app). A destination that wraps pages in its own document skeleton gets the
-    parts alone, starting with the title and the viewport-fit meta. A plain HTML file gets a complete document. The
-    package imports its libraries from jsDelivr by itself, so only a page that loads a local build has an import map.
+    parts alone, starting with the title and the viewport-fit meta. A plain HTML file gets a complete document.
     """
     head, body = template.split('<!--__BODY__-->')
     body = body.replace('__LANG__', html.escape(lang, quote=True)).lstrip('\n')
-    map_text = '<script type="importmap">\n' + json.dumps(import_map, indent=2) + '\n</script>\n' if import_map else ''
-    head = head.replace('<!--__IMPORTMAP__-->\n', map_text)
+    head = module_tags(head, modules)
     if artifact:
         title, rest = head.split('</title>\n', 1)
         return title + '</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n' + rest + body

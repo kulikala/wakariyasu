@@ -6,12 +6,12 @@
         <span class="font-mono text-xs text-muted">{{ fill(L.processProgress, { done: f.done, total: f.steps.length }) }}</span>
       </div>
 
-      <!-- The steps scroll sideways, except while a note is open, so that the open note stays under its step. -->
+      <!-- The steps scroll sideways, except while a step is open, so that its panel stays under it. -->
       <div data-steps :class="openIn(fi) ? 'overflow-x-hidden' : 'overflow-x-auto pb-1.5'">
         <ol class="flex w-max">
           <li v-for="(s, si) in f.steps" :key="si" class="chev-item flex">
-            <button :id="'step-' + fi + '-' + si" type="button" class="chev" :class="[TONES[s.tone].chip, lit(fi, si) ? 'is-lit' : '']" :aria-expanded="isOpen(fi, si)" :aria-controls="isOpen(fi, si) ? 'step-note-' + fi : undefined" :aria-label="fill(L.processNoteAdd, { n: si + 1, step: s.task, state: s.stateLabel })" @mousedown.prevent @click="toggle(fi, si)" @mouseenter="hover = key(fi, si)" @mouseleave="hover = null">
-              <span class="flex items-center gap-1.5 text-xs font-medium"><span>{{ s.emoji }}</span><span>{{ s.stateLabel }}</span><span v-if="hasNote(fi, si)" class="-mr-1.5 ml-auto flex text-accent"><Icon :node="messageText" :size="13" /></span></span>
+            <button :id="'step-' + fi + '-' + si" type="button" class="chev" :class="[TONES[s.tone].chip, lit(fi, si) ? 'is-lit' : '']" :aria-expanded="isOpen(fi, si)" :aria-controls="isOpen(fi, si) ? 'step-panel-' + fi : undefined" :aria-label="fill(L.processStepOpen, { n: si + 1, step: s.task, state: s.stateLabel })" @mousedown.prevent @click="toggle(fi, si)" @mouseenter="hover = key(fi, si)" @mouseleave="hover = null">
+              <span class="flex items-center gap-1.5 text-xs font-medium"><span>{{ s.emoji }}</span><span>{{ s.stateLabel }}</span><span class="-mr-1.5 ml-auto flex gap-1 text-accent"><Icon v-if="s.detail" :node="notebookText" :size="13" /><Icon v-if="hasNote(fi, si)" :node="messageText" :size="13" /></span></span>
               <span class="text-[15px] font-bold text-ink">{{ si + 1 }}. {{ s.task }}</span>
               <span v-if="s.notes" class="text-xs text-muted">{{ s.notes }}</span>
             </button>
@@ -19,9 +19,17 @@
         </ol>
       </div>
 
-      <div v-if="openIn(fi)" ref="composeEl" class="relative pt-2.5">
+      <!-- The open step's panel: its description, then the note to the agent. -->
+      <div v-if="openIn(fi)" ref="panelEl" class="relative pt-2.5" @keydown.esc="close">
         <span class="step-notch" :style="{ left: place.notch + 'px' }" aria-hidden="true"></span>
-        <textarea :id="'step-note-' + fi" v-model="notes[open!]" rows="2" class="step-note" :style="{ marginLeft: place.left + 'px', width: place.width + 'px' }" :aria-label="fill(L.processNoteLabel, { n: openStep + 1, step: f.steps[openStep].task })" :placeholder="L.processNotePlaceholder" @keydown.esc="close" @blur="onBlur"></textarea>
+        <section :id="'step-panel-' + fi" class="step-panel" :aria-label="fill(L.processStepPanel, { n: openStep + 1, step: f.steps[openStep].task })">
+          <div class="flex items-start justify-between gap-3">
+            <h3 class="flex flex-wrap items-baseline gap-x-2 text-[15px] font-bold text-ink"><span>{{ openStep + 1 }}. {{ f.steps[openStep].task }}</span><span class="text-xs font-medium text-muted">{{ f.steps[openStep].emoji }} {{ f.steps[openStep].stateLabel }}</span></h3>
+            <button type="button" class="step-close" :aria-label="L.processStepClose" @click="close"><Icon :node="xIcon" :size="16" /></button>
+          </div>
+          <RichText v-if="f.steps[openStep].detail" :text="f.steps[openStep].detail" class="step-detail" />
+          <textarea :id="'step-note-' + fi" v-model="notes[open!]" rows="2" class="step-note" :aria-label="fill(L.processNoteLabel, { n: openStep + 1, step: f.steps[openStep].task })" :placeholder="L.processNotePlaceholder"></textarea>
+        </section>
       </div>
 
       <ul v-if="f.noted.length" class="flex flex-col gap-0.5">
@@ -42,7 +50,10 @@ import { fill } from './blocks.ts'
 import { TONES, mapTask } from './states.ts'
 import Category from './Category.vue'
 import Icon from './Icon.vue'
+import RichText from './RichText.vue'
 import messageText from 'lucide/dist/esm/icons/message-square-text.mjs'
+import notebookText from 'lucide/dist/esm/icons/notebook-text.mjs'
+import xIcon from 'lucide/dist/esm/icons/x.mjs'
 import type { Process, ProcessNotes } from './types.ts'
 
 const props = withDefaults(defineProps<{ processes?: Process[]; L?: Record<string, string>; notes?: ProcessNotes }>(), {
@@ -54,7 +65,7 @@ const props = withDefaults(defineProps<{ processes?: Process[]; L?: Record<strin
 const key = (fi: number, si: number): string => fi + '-' + si
 const hasNote = (fi: number, si: number): boolean => Boolean((props.notes[key(fi, si)] || '').trim())
 
-// One note is open on the page at a time.
+// One step is open on the page at a time.
 const open = ref<string | null>(null)
 const hover = ref<string | null>(null)
 const isOpen = (fi: number, si: number): boolean => open.value === key(fi, si)
@@ -62,9 +73,9 @@ const openIn = (fi: number): boolean => Boolean(open.value && open.value.startsW
 const openStep = computed(() => open.value ? Number(open.value.split('-')[1]) : 0)
 const lit = (fi: number, si: number): boolean => isOpen(fi, si) || hover.value === key(fi, si)
 
-// A written note is listed under its process with the step's name; the open note is in the box instead.
+// A written note is listed under its process with the step's name; the open step's note is in its panel instead.
 const flows = computed(() => props.processes.map((p, fi) => {
-  const steps = p.steps.map(s => mapTask({ task: s.step, state: s.state, notes: s.notes }, props.L))
+  const steps = p.steps.map(s => ({ ...mapTask({ task: s.step, state: s.state, notes: s.notes }, props.L), detail: s.detail }))
   return {
     category: p.category,
     steps,
@@ -73,16 +84,14 @@ const flows = computed(() => props.processes.map((p, fi) => {
   }
 }))
 
-// The box opens under its step: the notch points at the middle of the step, and the box moves as far as it fits.
-const composeEl = ref<HTMLElement[] | HTMLElement | null>(null)
-const place = reactive({ left: 0, width: 0, notch: 0 })
-const BOX_MAX = 640
-const BOX_LEAD = 96
+// The panel spans the process under the row of steps, and its notch points at the middle of the open step.
+const panelEl = ref<HTMLElement[] | HTMLElement | null>(null)
+const place = reactive({ notch: 0 })
 function measure (): void {
   if (!open.value) return
   const step = document.getElementById('step-' + open.value)
-  const box = Array.isArray(composeEl.value) ? composeEl.value[0] : composeEl.value
-  if (!step || !box) return
+  const panel = Array.isArray(panelEl.value) ? panelEl.value[0] : panelEl.value
+  if (!step || !panel) return
   // Bring the step into view inside its row first, also after the window narrows.
   const row = step.closest('[data-steps]') as HTMLElement | null
   if (row) {
@@ -92,32 +101,31 @@ function measure (): void {
     if (s0.left < r.left) row.scrollLeft -= r.left - s0.left
   }
   const s = step.getBoundingClientRect()
-  const b = box.getBoundingClientRect()
-  const middle = s.left + s.width / 2 - b.left
-  const width = Math.min(BOX_MAX, b.width)
-  const left = Math.min(Math.max(0, middle - BOX_LEAD), b.width - width)
-  place.width = width
-  place.left = left
-  place.notch = Math.min(Math.max(middle, left + 16), left + width - 16)
+  const b = panel.getBoundingClientRect()
+  place.notch = Math.min(Math.max(s.left + s.width / 2 - b.left, 24), b.width - 24)
 }
 
+// A step without a description opens straight into its note; with one, the reader reads first, so focus stays on the step.
 async function toggle (fi: number, si: number): Promise<void> {
   const k = key(fi, si)
   if (open.value === k) { close(); return }
   open.value = k
   await nextTick()
   measure()
-  document.getElementById('step-note-' + fi)?.focus()
+  if (!props.processes[fi].steps[si].detail) document.getElementById('step-note-' + fi)?.focus()
 }
 
-// Esc closes the note and returns to its step; an empty note closes when focus leaves it.
+// The panel stays open while the reader selects text or follows a link in it; the step, the close button and Esc close it.
+// Focus returns to the step without its focus ring, which would otherwise stay on the step as if it were still selected;
+// the ring comes back once focus leaves the step.
 function close (): void {
   const k = open.value
   open.value = null
-  if (k) document.getElementById('step-' + k)?.focus()
-}
-function onBlur (): void {
-  if (open.value && !(props.notes[open.value] || '').trim()) open.value = null
+  const step = k ? document.getElementById('step-' + k) : null
+  if (!step) return
+  step.dataset.quiet = ''
+  step.addEventListener('blur', () => { delete step.dataset.quiet }, { once: true })
+  step.focus()
 }
 
 onMounted(() => window.addEventListener('resize', measure))

@@ -97,6 +97,40 @@ rejects('an unknown key', lambda r: r.update(summary='x'))
 rejects('a labels key in the report', lambda r: r.update(labels={'copy': 'x'}))
 rejects('a duplicate decision number', lambda r: r['decisions'][1].update(number=1))
 rejects('a duplicate option letter', lambda r: r['decisions'][0]['options'][1].update(letter='A'))
+import loose  # noqa: E402
+
+LOOSE = """// a report written loosely
+{'title': 'Loose', language: 'ja', "goals": "Ship", "status": {"終わったこと": ["Fixed A"], "next": "B"},
+ "tasks": [{"name": "Fix", "status": "完了", "note": ["x", "y"], "owner": "me"}, {"task": "Ask", "state": "判断待ち", "decision": "1"},],
+ "steps": [{"title": "Plan", "status": "done", "description": "Long"}, {"step": "Build", "state": "Review"}],
+ "questions": [{"question": "Which?", "choices": {"a": "One", "b": {"text": "Two", "recommended": "yes"}}}],
+ "risks": ["Time"], }"""
+loose_warnings = []
+loosely = loose.normalize(loose.parse(LOOSE, loose_warnings), loose_warnings)
+try:
+    build.validate(loosely)
+    check('reads a loosely written report', True)
+except build.ReportError as error:
+    check('reads a loosely written report: ' + str(error), False)
+check('maps other names of keys and states', loosely['goal'] == 'Ship' and loosely['tasks'][0]['state'] == 'done' and loosely['tasks'][1]['decision'] == 1)
+check('reads an object of status kinds, in a pack\'s words', loosely['status'][0] == {'kind': 'done', 'text': 'Fixed A'})
+check('reads a list of steps as one process, and an unknown state as a state of its own', loosely['processes'][0]['steps'][1]['state'] == {'emoji': '🔹', 'label': 'Review'})
+check('puts the recommended option first and numbers the decision', loosely['decisions'][0]['number'] == 1 and loosely['decisions'][0]['options'][0]['letter'] == 'B')
+check('shows unknown keys as extra sections', {('decisions', 'risks'), ('tasks', 'owner')} <= {(x['after'], x['heading']) for x in loosely['sections']})
+check('warns about each loose reading', any('"goals" as "goal"' in w for w in loose_warnings) and any('not strict JSON' in w for w in loose_warnings))
+strict_warnings = []
+loose.normalize(report, strict_warnings)
+check('gives no warning for a report in the expected shape', strict_warnings == [])
+for name, change in (('a task without a state', lambda r: r['tasks'][0].pop('state')),
+                     ('a decision number used twice', lambda r: r['decisions'].append({**r['decisions'][0]}))):
+    broken = json.loads(json.dumps(report))
+    change(broken)
+    try:
+        build.make_html(broken, template)
+        check('still stops on ' + name, False)
+    except build.ReportError:
+        check('still stops on ' + name, True)
+
 rejects('two recommended options', lambda r: r['decisions'][0]['options'][1].update(recommended=True))
 rejects('a recommended option that is not first', lambda r: (r['decisions'][0]['options'][0].pop('recommended'), r['decisions'][0]['options'][1].update(recommended=True)))
 rejects('a task that points to a missing decision', lambda r: r['tasks'][3].update(decision=9))
@@ -118,7 +152,7 @@ rejects('an empty status list', lambda r: r.update(status=[]))
 rejects('a status list item without text', lambda r: r.update(status=[{'kind': 'done'}]))
 rejects('an empty category on a task', lambda r: r['tasks'][0].update(category=''))
 rejects('a category that is not a string on a decision', lambda r: r['decisions'][0].update(category=3))
-PROCESSES = [{'category': 'Docs', 'steps': [{'step': 'Draft', 'state': 'done', 'notes': 'Two reviews'}, {'step': 'Publish', 'state': {'emoji': '🔒', 'label': 'Locked'}}]},
+PROCESSES = [{'category': 'Docs', 'steps': [{'step': 'Draft', 'state': 'done', 'notes': 'Two reviews', 'detail': 'Reviewed twice.\n\n1. **First** pass\n2. Second pass'}, {'step': 'Publish', 'state': {'emoji': '🔒', 'label': 'Locked'}}]},
              {'steps': [{'step': 'Deploy', 'state': 'not_started'}]}]
 with_processes = {**json.loads(json.dumps(report)), 'processes': PROCESSES}
 try:
@@ -129,6 +163,7 @@ except build.ReportError:
 rejects('a process without steps', lambda r: r.update(processes=[{'category': 'Docs', 'steps': []}]))
 rejects('a process step without a name', lambda r: r.update(processes=[{'steps': [{'state': 'done'}]}]))
 rejects('a process step of an unknown state', lambda r: r.update(processes=[{'steps': [{'step': 'x', 'state': 'later'}]}]))
+rejects('a process step detail that is not text', lambda r: r.update(processes=[{'steps': [{'step': 'x', 'state': 'done', 'detail': ['a']}]}]))
 rejects('an unknown key in a process step', lambda r: r.update(processes=[{'steps': [{'step': 'x', 'state': 'done', 'decision': 1}]}]))
 rejects('an unknown key in a process', lambda r: r.update(processes=[{'name': 'x', 'steps': [{'step': 'x', 'state': 'done'}]}]))
 try:

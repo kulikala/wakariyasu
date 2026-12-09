@@ -60,6 +60,8 @@ Use the `session-status` skill in the cases below. In every case except the firs
 - You stop work to ask the user to decide.
 - You report progress in the middle of long work.
 
+The skill puts each report in one place: a page drawn in the conversation, a page at a link, or the reply. When the report is on a page, the reply carries no part of it, because the user would otherwise read the same report twice.
+
 Write a report that only announces the completion of a single task, and a short note you give while you continue working without stopping, in the normal way, without the skill.
 
 ## Polish long replies before sending

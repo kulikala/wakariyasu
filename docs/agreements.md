@@ -54,16 +54,24 @@ Some of wakariyasu's skills and rules contain constraints whose wording or forma
 
 ### Tags by effort on tasks
 
-- Subject: the paragraph on efforts in the "Structure of the reply" section of `skills/session-status/SKILL.md`
+- Subject: the paragraph on efforts in the "Structure of the report" section of `skills/session-status/SKILL.md`
 - Constraint: whenever the task section lists several tasks that fall into more than one group, every task carries a tag that names its effort. A tag never names a state or a kind of step, such as checking or waiting for a push.
 - Agreement: on 2026-12-04, the author specified tags by effort and gave checking and waiting for a push as tags not to use.
 
 ### The page as the default for a report the user reads
 
-- Subject: the "Showing the report as a page" section of `skills/session-status/SKILL.md`
-- Constraint: a report the user reads is shown as a page when a page can be published; a report another agent or an automated mechanism asked for is written as text. The reply that gives the page's link does not repeat what the page shows and is not limited to a fixed length.
+- Subject: the "Where the report goes" section of `skills/session-status/SKILL.md`
+- Constraint: a report the user reads is shown as a page when a page can be published; a report another agent or an automated mechanism asked for is written as text. Each report goes to exactly one place: a page drawn in the conversation, a page at a link, or text in the reply. The reply beside a page carries no part of the report. A page at a link is updated whenever what the report shows changes, without waiting for a request.
 - Agreement: on 2026-12-04, the author specified that the page is the default only when the user reads the report, and that the reply gives the link plus anything the user must not miss.
 - Agreement: on 2026-12-05, the author specified that the page is drawn inside the conversation when the environment allows it (see "The order of places to show a page" under compose-page); such a page has no link, so the reply does not give one.
+- Agreement: on 2026-12-08, the author pointed out that reports were often shown both on a page and as text in the reply, and specified that a report goes to exactly one place: a page drawn in the conversation, an artifact, or text in the reply. The reply beside a page carries no part of the report, which replaces the earlier "anything the user must not miss".
+- Agreement: on 2026-12-08, the author specified that once a page is published at a link, the agent updates it each time the session's status changes.
+
+### Processes and the names of their steps
+
+- Subject: the "Processes" section of `skills/session-status/references/status-page.md`, and the session-status section of `skills/writing-rules/lang/ja/skills.md`
+- Constraint: the agent gives a process whenever several tasks follow one another or a sequence of stages has become visible, and leaves it out for a one-off request. A step's name is a short label, not a descriptive sentence, and carries no number, because the page numbers the steps; more about the step goes in its short line under the name or in its description. The grammatical form of a step's name in a given language is set in the session-status section of that language's pack.
+- Agreement: on 2026-12-08, the author specified that processes be built and shown proactively once tasks chain or a sequence becomes visible, that step names be concise rather than descriptive, with supplements in the description, that names in Japanese take the form the Japanese pack sets, and that names not include numbers.
 
 ## writing-rules
 

@@ -112,16 +112,13 @@ $(cat "$body")"
                 exit 0
                 ;;
         esac
-        # A Bash command that writes (a redirect, sed -i, a script) counts for every Markdown path it names.
+        # A Bash command counts only the Markdown files it writes (hooks/written-md.awk); one that only reads counts none.
         files="$(printf '%s' "$input" | sed -n 's/.*"file_path" *: *"\([^"]*\)".*/\1/p')"
         if [ -z "$files" ]; then
             cmd="$(printf '%s' "$input" | sed -nE 's/.*"command" *: *"(([^"\\]|\\.)*)".*/\1/p')"
-            case "$cmd" in
-                *'>'* | *'sed -i'* | *tee* | *python* | *perl* | *ruby* | *node* | *awk* | *patch* | *'git apply'* | *'cp '* | *'mv '*) ;;
-                *) exit 0 ;;
-            esac
+            [ -n "$cmd" ] || exit 0
             cwd="$(printf '%s' "$input" | sed -n 's/.*"cwd" *: *"\([^"]*\)".*/\1/p')"
-            files="$(printf '%s' "$cmd" | grep -oE '[A-Za-z0-9_./~-]+\.md' | sort -u)"
+            files="$(printf '%s\n' "$cmd" | awk -f "${CLAUDE_PLUGIN_ROOT}/hooks/written-md.awk")"
         fi
         printf '%s\n' "$files" | while IFS= read -r file; do
             case "$file" in '') continue ;; /*) ;; *) file="${cwd:-.}/$file" ;; esac

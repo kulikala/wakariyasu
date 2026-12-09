@@ -1,11 +1,12 @@
 export interface TextPart {
   text: string
   code?: boolean
+  bold?: boolean
   url?: string
 }
 
 export interface Block {
-  kind: 'ul' | 'p'
+  kind: 'ul' | 'ol' | 'p'
   lines: TextPart[][]
 }
 
@@ -28,12 +29,20 @@ export function links (text: string): TextPart[] {
   return out
 }
 
+// Text between ** is bold; an unpaired ** stays as written. Links inside bold text stay links.
+export function inline (text: string): TextPart[] {
+  return text.split(/\*\*(?=\S)(.+?)(?<=\S)\*\*/).flatMap((piece, i) => i % 2 === 1 ? links(piece).map(p => ({ ...p, bold: true })) : links(piece))
+}
+
+// A paragraph whose lines all start with "- " or "* " is a list, and one whose lines all start with "1. " (any number) a numbered list.
 export function toBlocks (text?: string | null): Block[] {
   const parts = (line: string): TextPart[] =>
-    line.split('`').flatMap((piece, i) => i % 2 === 1 ? [{ code: true, text: piece }] : links(piece)).filter(p => p.text)
+    line.split('`').flatMap((piece, i) => i % 2 === 1 ? [{ code: true, text: piece }] : inline(piece)).filter(p => p.text)
+  const BULLET = /^\s*[-*] /
+  const NUMBER = /^\s*\d+[.)] /
   return String(text || '').replace(/\r\n?/g, '\n').split(/\n\s*\n/).map(chunk => chunk.split('\n').filter(l => l.trim())).filter(lines => lines.length).map(lines => {
-    const list = lines.every(l => /^\s*[-*] /.test(l))
-    const kind = list ? 'ul' as const : 'p' as const
-    return { kind, lines: lines.map(l => parts(list ? l.replace(/^\s*[-*] /, '') : l)) }
+    const mark = lines.every(l => BULLET.test(l)) ? BULLET : lines.every(l => NUMBER.test(l)) ? NUMBER : null
+    const kind = mark === BULLET ? 'ul' as const : mark === NUMBER ? 'ol' as const : 'p' as const
+    return { kind, lines: lines.map(l => parts(mark ? l.replace(mark, '') : l)) }
   })
 }

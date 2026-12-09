@@ -9,6 +9,7 @@ import sys
 
 sys.dont_write_bytecode = True
 import labels as labels_module  # noqa: E402
+import loose  # noqa: E402
 
 HERE = Path(__file__).resolve().parent
 # The places an agent's own section can go: after the start of the page, or after a fixed section, in page order.
@@ -164,11 +165,12 @@ def validate(report):
             sw = f'{where}.steps[{j}]'
             if not isinstance(step, dict):
                 raise ReportError(f'{sw} must be an object')
-            unknown = set(step) - {'step', 'state', 'notes'}
+            unknown = set(step) - {'step', 'state', 'notes', 'detail'}
             if unknown:
                 raise ReportError(f'{sw}: unknown keys: {", ".join(sorted(unknown))}')
             text(step.get('step'), f'{sw}.step', required=True)
             text(step.get('notes'), f'{sw}.notes')
+            text(step.get('detail'), f'{sw}.detail')
             check_state(step.get('state'), sw)
 
     sections = report.get('sections', [])
@@ -215,14 +217,15 @@ def safe_json(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
 
 
-def make_html(report, template, labels=None, artifact=False, dev_package=None):
+def make_html(report, template, labels=None, artifact=False, dev_package=None, warnings=None):
     """Build the page. labels is the complete set of words for the report's language (default: English).
 
     dev_package is a URL prefix that serves the repository's packages/ folder; the page then loads the local builds of
     the package and of @wakariyasu/copy-selection and @wakariyasu/link-card instead of the published version.
+    The report is first read loosely (see loose.py); warnings, a list, gets a message for each change of the reading.
     """
     labels = labels or labels_module.english()
-    validate(report)
+    report = validate(loose.normalize(report, [] if warnings is None else warnings))
     for marker in ('<!--__BODY__-->', '<!--__IMPORTMAP__-->', '<!--__PACKED__-->', '__LANG__', '__TITLE__'):
         if template.count(marker) != 1:
             raise ReportError(f'the template must contain {marker} exactly once')
@@ -342,18 +345,23 @@ def main(argv=None):
         parser.error('give -o/--output, or --check')
     try:
         raw = sys.stdin.read() if args.report == '-' else Path(args.report).read_text(encoding='utf-8')
-        report = json.loads(raw)
+        warnings = []
+        report = loose.normalize(loose.parse(raw, warnings), warnings)
         template = args.template.read_text(encoding='utf-8')
         lang = report.get('lang') if isinstance(report, dict) and isinstance(report.get('lang'), str) else None
         labels = labels_module.resolve(lang, labels_module.read(args.labels) if args.labels else None, 'build.py')
         if args.check:
             validate(report)
-            print('ok')
-            return 0
-        page = make_html(report, template, labels, args.artifact, args.dev_package)
+        else:
+            page = make_html(report, template, labels, args.artifact, args.dev_package)
     except (OSError, json.JSONDecodeError, ReportError, labels_module.LabelsError) as error:
         print(f'build.py: {error}', file=sys.stderr)
         return 2
+    for warning in warnings:
+        print(f'build.py: warning: {warning}', file=sys.stderr)
+    if args.check:
+        print('ok')
+        return 0
     if args.output == '-':
         sys.stdout.write(page)
     else:

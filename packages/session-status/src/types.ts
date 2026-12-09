@@ -34,6 +34,7 @@ export interface ProcessStep {
   step: string
   state?: TaskState
   notes?: string
+  detail?: string
 }
 
 export interface Process {

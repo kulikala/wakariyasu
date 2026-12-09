@@ -95,6 +95,23 @@ o="$(printf '%s' '{"session_id":"test-ref4","tool_name":"Bash","tool_input":{"co
 printf '%s' "$o" | grep -q 'writing-instructions.md' || ng "the PreToolUse hook does not add writing-instructions.md for sed -i on a SKILL.md"
 [ -z "$(printf '%s' '{"session_id":"test-ref5","tool_name":"Bash","tool_input":{"command":"grep -n Unreleased CHANGELOG.md"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)" ] ||
     ng "the PreToolUse hook prints something for a Bash command that only reads a CHANGELOG"
+# 5a'''. The Stop hook's record of skill files counts the files a Bash command writes, not the files it only reads.
+track() { printf '%s' "{\"session_id\":\"test-fin\",\"tool_name\":\"Bash\",\"cwd\":\"$ROOT\",\"tool_input\":{\"command\":\"$1\"}}" | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh finish-track; }
+fin="$TMPDIR/wakariyasu-terms/test-fin.finish"
+for c in 'cat skills/check-terms/SKILL.md 2>/dev/null | head' 'sed -n 1,60p skills/writing-rules/rules/polishing.md 2>&1; ls references' \
+    'python3 - <<EOF\nprint(open(\"skills/session-status/references/status-page.md\").read())\nEOF\nsed -n 1p skills/writing-rules/lang/ja/reply.md'; do
+    track "$c"
+    [ -s "$fin" ] && ng "the Stop hook records skill files for a command that only reads them: $c ($(cat "$fin"))"
+    rm -f "$fin"
+done
+for pair in "sed -i '' s/a/b/ skills/check-terms/SKILL.md|skills/check-terms/SKILL.md" \
+    'printf x >> skills/writing-rules/rules/polishing.md 2>/dev/null|skills/writing-rules/rules/polishing.md' \
+    'cp /tmp/a.md skills/writing-rules/lang/ja/reply.md|skills/writing-rules/lang/ja/reply.md' \
+    'python3 - <<EOF\np=\"skills/session-status/references/status-page.md\"\nopen(p,\"w\").write(\"x\")\nEOF|skills/session-status/references/status-page.md'; do
+    track "${pair%|*}"
+    grep -qxF "$ROOT/${pair##*|}" "$fin" 2>/dev/null || ng "the Stop hook does not record ${pair##*|} for a command that writes it: ${pair%|*}"
+    rm -f "$fin"
+done
 rm -r "$TMPDIR"; unset TMPDIR
 for d in skills/writing-rules/lang/*/; do
     code="$(basename "$d")"

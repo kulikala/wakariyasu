@@ -5,6 +5,27 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [1.11.0] - 2026-12-08
+
+### Added
+
+- On the `session-status` page, clicking a step of a process opens its description, which can be long and formatted, with the note box under it. The agent shows a process whenever tasks follow one another.
+- The `@wakariyasu/session-status` package also exports each section of the page as a component of its own, for building other pages ([Using the parts](packages/session-status/README.md#using-the-parts)).
+
+### Changed
+
+- A status report goes to one place only: a page in the chat, a page at a link, or text in the reply. Beside a page, the reply no longer repeats the report.
+- Once the status page is published at a link, the agent updates it whenever the status changes, without being asked.
+- On the status page, the latest status lists each kind (done, running, blocked, next) under one heading instead of labelling every item.
+- Answers and notes the user has entered but not copied stay on the status page when the agent updates it.
+- The status page is built even when the agent's report does not follow the expected form exactly, as long as its meaning is clear; the agent is told what to correct for the next report.
+- In Japanese, the steps of a process are named with nouns, so that they can be compared at a glance.
+
+### Fixed
+
+- The agent was stopped at the end of its turn and asked to finish skill files that it had only read (since 1.7.0).
+- On wide screens, the bottom of the status page was hidden behind the reply box.
+
 ## [1.10.0] - 2026-12-07
 
 ### Added
@@ -302,6 +323,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - A hook that loads the rules at the start of a session, and `AGENTS.snippet.md` for other agents.
 
+[1.11.0]: https://github.com/kulikala/wakariyasu/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/kulikala/wakariyasu/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/kulikala/wakariyasu/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/kulikala/wakariyasu/compare/v1.7.0...v1.8.0

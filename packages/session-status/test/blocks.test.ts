@@ -31,3 +31,16 @@ test('toBlocks code spans', () => {
   assert.equal(blocks[0].lines[0][1].code, true)
   assert.equal(blocks[0].lines[0][1].text, 'code')
 })
+
+test('toBlocks numbered lists', () => {
+  const blocks = toBlocks('1. one\n2. two\n\n1. alone\nnot a number')
+  assert.equal(blocks[0].kind, 'ol')
+  assert.deepEqual(blocks[0].lines.map(l => l[0].text), ['one', 'two'])
+  assert.equal(blocks[1].kind, 'p')
+})
+
+test('toBlocks bold text, with links inside and unpaired marks as written', () => {
+  const line = toBlocks('a **bold [T](https://example.com)** b ** c')[0].lines[0]
+  assert.deepEqual(line, [{ text: 'a ' }, { text: 'bold ', bold: true }, { text: 'T', url: 'https://example.com', bold: true }, { text: ' b ** c' }])
+  assert.deepEqual(toBlocks('`**x**`')[0].lines[0], [{ code: true, text: '**x**' }])
+})

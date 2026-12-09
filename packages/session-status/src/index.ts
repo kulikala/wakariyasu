@@ -1,13 +1,10 @@
 import { createApp } from 'vue'
-import css from './style.css?inline'
-import App from './App.vue'
+import { StatusPage, installStyles } from './components.ts'
 import installCopySelection from '@wakariyasu/copy-selection'
 import installLinkCard from '@wakariyasu/link-card'
 import type { Report, WakariyasuPage } from './types.ts'
 
-const style = document.createElement('style')
-style.textContent = css
-document.head.append(style)
+installStyles()
 
 const page: WakariyasuPage = globalThis.wakariyasuPage || ({} as WakariyasuPage)
 // The page's import map resolves this name to the file of a fixed version and carries its hash. The name is built at
@@ -21,7 +18,7 @@ const packWords = page.pack ? (await importWords(page.pack)).default : {}
 const labels: Record<string, string> = { ...packWords, ...(page.labels || {}), ...(data.labels || {}) }
 const lang = page.lang || data.lang || 'en'
 
-const app = createApp(App, { data, L: labels })
+const app = createApp(StatusPage, { data, L: labels })
 app.mount('#app')
 
 const appEl = document.getElementById('app')

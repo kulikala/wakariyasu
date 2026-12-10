@@ -38,6 +38,7 @@ def rejects(name, change):
         check('rejects ' + name, False)
 
 
+STATUS_PAGE = (ROOT / 'skills/session-status/references/status-page.md').read_text(encoding='utf-8')
 page = build.make_html(report, template)
 check('full page keeps the document skeleton', page.startswith('<!DOCTYPE html>') and page.rstrip().endswith('</html>'))
 check('title is filled in', '<title>Docs site migration</title>' in page)
@@ -49,6 +50,24 @@ import_map = re.search(r'<script type="importmap">(.*?)</script>', page, re.S)
 check('the page resolves the package to the pinned version and checks every file against import-map.json',
       bool(import_map) and json.loads(import_map.group(1)) == {k: recorded[k] for k in ('imports', 'integrity')} and recorded['imports']['@wakariyasu/session-status'] == entry and entry in recorded['integrity']
       and all(url in recorded['integrity'] for url in recorded['imports'].values() if not url.endswith('/')))
+
+from datetime import datetime, timezone
+stamped_warnings = []
+stamped = build.make_html({**json.loads(json.dumps(report)), 'asOf': '2099-01-01 09:00'}, template, warnings=stamped_warnings,
+                          now=datetime(2026, 12, 9, 18, 40, tzinfo=timezone.utc))
+check('the page shows the time of the build, not the asOf of the report', '"2026-12-09 18:40"' in stamped and '2099' not in stamped)
+check('an asOf in the report is replaced with a warning that it is deprecated', any('asOf is deprecated: "2099-01-01 09:00"' in w for w in stamped_warnings))
+check('a report without asOf still gets the time of the build', '"asOf"' in page)
+
+check('status-page.md names the schemaVersion of build.py',
+      f'"schemaVersion": {build.SCHEMA_VERSION},' in STATUS_PAGE and f'The version of this format: `{build.SCHEMA_VERSION}`' in STATUS_PAGE)
+check('the page data carries the current schemaVersion', f'"schemaVersion":{build.SCHEMA_VERSION}' in page.replace(' ', ''))
+old_warnings = []
+build.make_html({k: v for k, v in json.loads(json.dumps(report)).items() if k != 'schemaVersion'}, template, warnings=old_warnings)
+check('a report without schemaVersion builds as version 1, with a warning', any('schemaVersion 1' in w for w in old_warnings))
+check('a report in the current format gives no schemaVersion warning', not any('schemaVersion' in w for w in stamped_warnings))
+rejects('a schemaVersion newer than build.py', lambda r: r.update(schemaVersion=build.SCHEMA_VERSION + 1))
+rejects('a schemaVersion that is not a positive integer', lambda r: r.update(schemaVersion='two'))
 
 artifact = build.make_html(report, template, artifact=True)
 check('artifact starts with the title', artifact.startswith('<title>Docs site migration</title>'))

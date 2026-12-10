@@ -19,7 +19,7 @@ The block shows the key names; the table says what each holds and which are requ
 
 ```json
 {
-  "title": "…", "lang": "…", "asOf": "…",
+  "schemaVersion": 2, "title": "…", "lang": "…",
   "goal": "…", "instruction": "…",
   "status": "…",
   "tasks": [ { "task": "…", "category": "…", "state": "…", "decision": …, "notes": "…" } ],
@@ -34,9 +34,10 @@ The block shows the key names; the table says what each holds and which are requ
 
 | Key | Content |
 |---|---|
+| `schemaVersion` | The version of this format: `2`. It tells a stored report's format. A report without it is read as version 1. |
 | `title` | Required. The page title. Name what the session works on. |
 | `lang` | The language code of the page being produced (see "Words on the page"). |
-| `asOf` | When the report was written, in the form the user reads dates. |
+| `asOf` | Deprecated: leave it out. `build.py` replaces it with the time of the build and warns. |
 | `goal`, `instruction`, `status` | The text of those sections. Leave out the key of a section that the report leaves out. |
 | `status` as a list | When the report has categories, give the latest status as a list of items instead, each with `kind` (`done`, `running`, `blocked` or `next`), `text` and `category`; status that belongs to no effort goes in items without `category`. The page groups the items by effort under one heading per kind, so write one point in each `text`, without a label that names its kind. |
 | `category` | The effort a task, decision, status item or process belongs to: the tag of `SKILL.md`, given here instead of brackets in `task` and `question`. The page groups by the exact name. Leave it out when the report has no tags. |
@@ -84,7 +85,7 @@ python3 -B scripts/build.py <report>.json -o <page>.html              # to hand 
 - The page loads the code that draws it (the package `@wakariyasu/session-status`, with Vue and Lucide icons) from jsDelivr when it opens, so the user needs a network connection, and a host must allow jsDelivr. Each file it loads is an exact version. The page carries the hash of every such file, and the browser does not run a file that differs from its hash.
 - Where the host refuses the clipboard, the page asks the user to select the text in the box under the decisions and copy it by hand.
 
-The page keeps the user's unsent answers and notes in the browser under the page's `title`, and after an update restores each one where a question, task or step has exactly the same text. Once the user has copied, a page with a different `asOf` starts empty. So keep the same `title` through the session, and give each update the time it was written as `asOf`. Nothing the user enters reaches you until they paste it into the session.
+The page keeps the user's unsent answers and notes in the browser under the page's `title`, and after an update restores each one where a question, task or step has exactly the same text. `build.py` writes the time of the build on the page and replaces any time given in the report. Once the user has copied their answers, the page of a later build starts without them. So keep the same `title` through the session. Nothing the user enters reaches you until they paste it into the session.
 
 ## When the answers arrive
 

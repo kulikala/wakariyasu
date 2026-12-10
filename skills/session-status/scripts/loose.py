@@ -42,7 +42,8 @@ FALSE = {'false', 'no', 'n', '0', 'off', ''}
 EFFORT = ['category', 'effort', 'group', 'project', 'area', 'workstream']
 # For each kind of object: each key the page reads, and the names an agent may write for it, compared by canon().
 KEYS = {
-    'report': {'title': ['title', 'name', 'heading', 'subject'], 'lang': ['lang', 'language', 'locale'],
+    'report': {'schemaVersion': ['schemaversion', 'formatversion'],
+               'title': ['title', 'name', 'heading', 'subject'], 'lang': ['lang', 'language', 'locale'],
                'asOf': ['asof', 'asat', 'date', 'time', 'datetime', 'updated', 'updatedat', 'timestamp', 'when'],
                'goal': ['goal', 'goals', 'currentgoal', 'objective', 'aim', 'purpose'],
                'instruction': ['instruction', 'instructions', 'latestinstruction', 'currentinstruction', 'request', 'latestrequest'],
@@ -468,6 +469,7 @@ class Reader:
         if not isinstance(report, dict):
             return report
         report = self.keys(copy.deepcopy(report), 'report', 'report', 'decisions')
+        self.number(report, 'schemaVersion', 'report')
         for key in ('title', 'lang', 'asOf', 'goal', 'instruction'):
             if key in report:
                 self.text(report, key, 'report')

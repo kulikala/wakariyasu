@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Build the session-status page from a JSON report. Uses only the Python standard library."""
 import argparse
+from datetime import datetime
 import html
 import json
 from pathlib import Path
@@ -30,7 +31,12 @@ CDN = 'https://cdn.jsdelivr.net/npm/'
 IMPORT_MAP = HERE / 'import-map.json'
 LOCAL_PACKAGES = HERE.parents[2] / 'packages'
 TEXT_FIELDS = ('goal', 'instruction')
-TOP_KEYS = {'title', 'lang', 'asOf', *TEXT_FIELDS, 'status', 'tasks', 'processes', 'sections', 'decisions'}
+# The version of the report format. Raise it, and the number in references/status-page.md, whenever a key of the report
+# is added, removed or changes meaning, so that a stored report tells which format it was written in. A report without
+# schemaVersion is read as version 1, the format in which the agent wrote the time as asOf.
+SCHEMA_VERSION = 2
+# asOf is deprecated: make_html replaces it with the time of the build. It stays accepted so older reports still build.
+TOP_KEYS = {'schemaVersion', 'title', 'lang', 'asOf', *TEXT_FIELDS, 'status', 'tasks', 'processes', 'sections', 'decisions'}
 STATUS_KINDS = ('done', 'running', 'blocked', 'next')
 LETTER = re.compile(r'^[A-Za-z0-9]{1,3}$')
 
@@ -77,6 +83,11 @@ def validate(report):
     unknown = set(report) - TOP_KEYS
     if unknown:
         raise ReportError(f'unknown keys: {", ".join(sorted(unknown))}')
+    version = report.get('schemaVersion', 1)
+    if not isinstance(version, int) or isinstance(version, bool) or version < 1:
+        raise ReportError(f'schemaVersion must be a positive integer, {SCHEMA_VERSION} for this build.py')
+    if version > SCHEMA_VERSION:
+        raise ReportError(f'schemaVersion {version} is newer than this build.py reads ({SCHEMA_VERSION}); update the plugin')
     text(report.get('title'), 'title', required=True)
     for key in ('lang', 'asOf', *TEXT_FIELDS):
         text(report.get(key), key)
@@ -217,15 +228,31 @@ def safe_json(value):
     return json.dumps(value, ensure_ascii=False, separators=(',', ':')).replace('&', '\\u0026').replace('<', '\\u003c').replace('>', '\\u003e')
 
 
-def make_html(report, template, labels=None, artifact=False, dev_package=None, warnings=None):
+def build_time(now=None):
+    """The time of the build in the machine's local time, as the page shows it after "as of"."""
+    return (now or datetime.now().astimezone()).strftime('%Y-%m-%d %H:%M')
+
+
+def make_html(report, template, labels=None, artifact=False, dev_package=None, warnings=None, now=None):
     """Build the page. labels is the complete set of words for the report's language (default: English).
 
     dev_package is a URL prefix that serves the repository's packages/ folder; the page then loads the local builds of
     the package and of @wakariyasu/copy-selection and @wakariyasu/link-card instead of the published version.
     The report is first read loosely (see loose.py); warnings, a list, gets a message for each change of the reading.
+    asOf is always the time of the build (now, a datetime, for tests), because the time an agent writes is often not
+    the current time; an asOf in the report is replaced with a warning.
     """
     labels = labels or labels_module.english()
-    report = validate(loose.normalize(report, [] if warnings is None else warnings))
+    warnings = [] if warnings is None else warnings
+    report = validate(loose.normalize(report, warnings))
+    if report.get('schemaVersion') != SCHEMA_VERSION:
+        warnings.append(f'read a report of schemaVersion {report.get("schemaVersion", 1)} as version {SCHEMA_VERSION}; '
+                        f'write "schemaVersion": {SCHEMA_VERSION}')
+    # The page's data is in the current format, whatever the version of the report.
+    report['schemaVersion'] = SCHEMA_VERSION
+    given, report['asOf'] = report.get('asOf'), build_time(now)
+    if given is not None and given != report['asOf']:
+        warnings.append(f'asOf is deprecated: "{given}" was replaced with the time of the build, {report["asOf"]}; leave asOf out')
     for marker in ('<!--__BODY__-->', '<!--__IMPORTMAP__-->', '<!--__PACKED__-->', '__LANG__', '__TITLE__'):
         if template.count(marker) != 1:
             raise ReportError(f'the template must contain {marker} exactly once')
@@ -353,7 +380,10 @@ def main(argv=None):
         if args.check:
             validate(report)
         else:
-            page = make_html(report, template, labels, args.artifact, args.dev_package)
+            # make_html reads the report loosely again; keep only the warnings that reading adds (asOf).
+            more = []
+            page = make_html(report, template, labels, args.artifact, args.dev_package, more)
+            warnings += [w for w in more if w not in warnings]
     except (OSError, json.JSONDecodeError, ReportError, labels_module.LabelsError) as error:
         print(f'build.py: {error}', file=sys.stderr)
         return 2

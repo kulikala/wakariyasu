@@ -5,6 +5,16 @@
 バージョンの番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
 規則やスキルの書き方が変わり、エージェントの振る舞いが変わる変更は、マイナーバージョンを上げます。
 
+## [1.12.0] - 2026-12-10
+
+### 追加
+
+- `session-status` のページの元になる JSON に、形式のバージョンを書くようになった。保存しておいた JSON が、どの形式で書かれたかが分かる（[ステータスページ](skills/session-status/references/status-page.md)）。
+
+### 修正
+
+- `session-status` のページの冒頭の時刻が、ページを作った時刻になる。これまでは未来の時刻が出ることがあった。
+
 ## [1.11.0] - 2026-12-08
 
 ### 追加
@@ -323,6 +333,7 @@
 - スキル `session-status`・`explain-clearly`・`remove-meta-narrative`・`review-for-readers`。
 - セッションの始めに規則を読み込むフックと、ほかのエージェントに貼る `AGENTS.snippet.md`。
 
+[1.12.0]: https://github.com/kulikala/wakariyasu/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/kulikala/wakariyasu/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/kulikala/wakariyasu/compare/v1.9.0...v1.10.0
 [1.9.0]: https://github.com/kulikala/wakariyasu/compare/v1.8.0...v1.9.0

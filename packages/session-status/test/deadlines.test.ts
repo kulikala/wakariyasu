@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { addDays, bucketOf, collectDeadlines, groupDeadlines, hasSeveralEfforts, initialScroll, isWeekend, layoutRow, pickHeadingDeadline, sortDeadlines, timelineRange, timelineRows } from '../src/deadlines.ts'
-import type { Deadline, Effort } from '../src/types.ts'
+import { addDays, bucketOf, collectDeadlines, groupDeadlines, hasSeveralEfforts, initialScroll, isWeekend, layoutRow, pickHeadingDeadline, sortDeadlines, timelineRange, timelineRows } from '../src/lib/deadlines.ts'
+import type { Deadline, Effort } from '../src/lib/types.ts'
 
 const today = '2026-12-11'
 const d = (date: string, text = date, effort?: string): Deadline => ({ date, text, effort })
@@ -97,7 +97,7 @@ test('timelineRows makes one row per effort, or one row without the effort colum
 })
 
 test('effortDeadlines joins the effort own sections with the page items that name it', async () => {
-  const { effortDeadlines, effortDeadlinesTarget } = await import('../src/deadlines.ts')
+  const { effortDeadlines, effortDeadlinesTarget } = await import('../src/lib/deadlines.ts')
   const a = effort('a', [d('2026-12-20', 'own')])
   const b = effort('b', [])
   const page = [d('2026-12-15', 'for a', 'a'), d('2026-12-31', 'for b', 'b'), d('2026-12-01', 'nobody')]
@@ -113,7 +113,7 @@ test('effortDeadlines joins the effort own sections with the page items that nam
 })
 
 test('timelineLanes puts each card beside its day and moves a card down only when it would touch the one before', async () => {
-  const { timelineLanes } = await import('../src/deadlines.ts')
+  const { timelineLanes } = await import('../src/lib/deadlines.ts')
   const items = [d('2026-12-12', 'a', 'y'), d('2026-12-13', 'b', 'y'), d('2026-12-25', 'c', 'y'), d('2026-12-14', 'e', 'x')]
   const range = timelineRange(items, today)
   const lanes = timelineLanes(items, range, 40, () => 120, true, ['x', 'y'])

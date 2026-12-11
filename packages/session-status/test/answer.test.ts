@@ -1,9 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { answerCountText, answerKeys, buildAnswerText, countAnswerItems, dropSentMessages, recordSentMessages, recordSentInstructions } from '../src/answer.ts'
-import { PageStore } from '../src/store.ts'
-import type { StorageAdapter } from '../src/store.ts'
-import type { StatusReport } from '../src/types.ts'
+import { answerCountText, answerKeys, buildAnswerText, countAnswerItems, dropSentMessages, recordSentMessages, recordSentInstructions } from '../src/answers/answer.ts'
+import { PageStore } from '../src/answers/store.ts'
+import type { StorageAdapter } from '../src/answers/store.ts'
+import type { StatusReport } from '../src/lib/types.ts'
 
 class MemoryStorage implements StorageAdapter {
   readonly data = new Map<string, string>()
@@ -199,8 +199,8 @@ test('the answer text built from restored state still holds every answer that wa
 })
 
 test('a section placed alone with a scope is kept under that effort, so that the keys to restore match the keys written', async () => {
-  const { collectReport } = await import('../src/report.ts')
-  const { decisionKey, taskKey } = await import('../src/store.ts')
+  const { collectReport } = await import('../src/page/report.ts')
+  const { decisionKey, taskKey } = await import('../src/answers/store.ts')
   const report = collectReport([
     { section: { type: 'decisions', decisions: [{ id: 'd1', number: 1, question: 'Q?' }] }, scope: 'e1' },
     { section: { type: 'tasks', tasks: [{ id: 't1', task: 'T', state: 'done' }] }, scope: null },

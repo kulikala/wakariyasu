@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { accentStyle, parseWords, pickList } from '../src/options.ts'
+import { accentStyle, parseWords, pickList } from '../src/lib/options.ts'
 
 test('accent: one color colors the accent and the decision marks', () => {
   const style = accentStyle('#2f6b4f')!

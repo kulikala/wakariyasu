@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { copyAndRecord, copyText } from '../src/copy.ts'
+import { copyAndRecord, copyText } from '../src/answers/copy.ts'
 
 test('copyText returns false when the browser offers no clipboard and no document', async () => {
   assert.equal(await copyText('hello'), false)

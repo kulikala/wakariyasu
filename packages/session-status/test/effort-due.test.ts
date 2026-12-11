@@ -1,8 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { collectDeadlines, pickHeadingDeadline } from '../src/deadlines.ts'
-import { effortAnchor, effortDeadlinesId } from '../src/states.ts'
-import type { Effort } from '../src/types.ts'
+import { collectDeadlines, pickHeadingDeadline } from '../src/lib/deadlines.ts'
+import { effortAnchor, effortDeadlinesId } from '../src/lib/states.ts'
+import type { Effort } from '../src/lib/types.ts'
 
 const effort: Effort = {
   id: 'parts',

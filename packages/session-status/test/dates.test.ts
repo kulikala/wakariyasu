@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { dateNearness, daysFromToday, formatMonthDay, parseDate, todayIso } from '../src/dates.ts'
+import { dateNearness, daysFromToday, formatMonthDay, parseDate, todayIso } from '../src/lib/dates.ts'
 
 test('parseDate reads a calendar day and rejects dates that do not exist', () => {
   assert.deepEqual(parseDate('2026-12-11'), { year: 2026, month: 12, day: 11 })

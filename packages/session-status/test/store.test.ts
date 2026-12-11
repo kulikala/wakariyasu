@@ -18,8 +18,8 @@ import {
   showInput,
   stateKey,
   taskKey
-} from '../src/store.ts'
-import type { SavedState, StorageAdapter } from '../src/store.ts'
+} from '../src/answers/store.ts'
+import type { SavedState, StorageAdapter } from '../src/answers/store.ts'
 
 class MemoryStorage implements StorageAdapter {
   readonly data = new Map<string, string>()

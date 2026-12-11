@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { isFoldedText } from '../src/parts.ts'
-import { PageStore, decisionKey } from '../src/store.ts'
+import { isFoldedText } from '../src/lib/parts.ts'
+import { PageStore, decisionKey } from '../src/answers/store.ts'
 
 test('isFoldedText tells a folded note from plain text', () => {
   assert.equal(isFoldedText({ summary: 's', text: 't' }), true)

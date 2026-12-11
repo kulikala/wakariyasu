@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mapTask, summarize, STATES, TONES } from '../src/states.ts'
+import { mapTask, summarize, STATES, TONES } from '../src/lib/states.ts'
 
 const L = {
   stateDone: 'Done', stateInProgress: 'In progress', stateWaitingProcess: 'Waiting',

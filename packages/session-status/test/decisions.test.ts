@@ -2,11 +2,11 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { stripTypeScriptTypes } from 'node:module'
-import { isAnsweredValue } from '../src/store.ts'
+import { isAnsweredValue } from '../src/answers/store.ts'
 
 // The component's plain script block holds the choice and color rules as functions without imports. Reading it back
 // and stripping the types lets node:test check the rules without a browser or a Vue render.
-const source = readFileSync(new URL('../src/Decisions.vue', import.meta.url), 'utf8')
+const source = readFileSync(new URL('../src/sections/Decisions.vue', import.meta.url), 'utf8')
 const block = source.match(/<script lang="ts">([\s\S]*?)<\/script>/)
 if (!block) throw new Error('Decisions.vue has no plain <script lang="ts"> block')
 const code = stripTypeScriptTypes(block[1])

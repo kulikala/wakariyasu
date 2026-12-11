@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { customBody, renderMarkdown } from '../src/markdown.ts'
+import { customBody, renderMarkdown } from '../src/lib/markdown.ts'
 
 function htmlOf (body: ReturnType<typeof customBody>): string {
   return body.kind === 'markdown' || body.kind === 'html' ? body.html : ''

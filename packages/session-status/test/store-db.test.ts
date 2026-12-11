@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { PRUNE_AFTER_MS, PageStore, SAVE_VERSION, artifactDb, decisionKey, instructionKey, mergeSaved, parseSaved, taskKey } from '../src/store.ts'
-import type { DbAdapter, StorageAdapter } from '../src/store.ts'
+import { PRUNE_AFTER_MS, PageStore, SAVE_VERSION, artifactDb, decisionKey, instructionKey, mergeSaved, parseSaved, taskKey } from '../src/answers/store.ts'
+import type { DbAdapter, StorageAdapter } from '../src/answers/store.ts'
 
 class MemoryStorage implements StorageAdapter {
   readonly data = new Map<string, string>()

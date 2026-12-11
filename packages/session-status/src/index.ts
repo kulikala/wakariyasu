@@ -2,8 +2,8 @@ import { createApp } from 'vue'
 import { StatusPage, installStyles } from './components.ts'
 import installCopySelection from '@wakariyasu/copy-selection'
 import installLinkCard from '@wakariyasu/link-card'
-import { getStore } from './store.ts'
-import type { StatusReport, WakariyasuPage } from './types.ts'
+import { getStore } from './answers/store.ts'
+import type { StatusReport, WakariyasuPage } from './lib/types.ts'
 
 installStyles()
 

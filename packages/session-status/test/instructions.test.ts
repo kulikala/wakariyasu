@@ -3,10 +3,10 @@ import assert from 'node:assert/strict'
 import {
   INSTRUCTIONS, cancelInstruction, effortColor, effortHue, instructionText, instructionView, instructionsFor,
   isInstructionId, isInstructionInForce
-} from '../src/states.ts'
-import { PageStore, instructionKey } from '../src/store.ts'
-import { recordSentInstructions } from '../src/answer.ts'
-import type { EffortState } from '../src/types.ts'
+} from '../src/lib/states.ts'
+import { PageStore, instructionKey } from '../src/answers/store.ts'
+import { recordSentInstructions } from '../src/answers/answer.ts'
+import type { EffortState } from '../src/lib/types.ts'
 
 const ids = (state: EffortState): string[][] => instructionsFor(state).map(group => group.map(def => def.id))
 

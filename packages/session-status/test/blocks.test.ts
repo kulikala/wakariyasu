@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { fill, links, toBlocks } from '../src/blocks.ts'
+import { fill, links, toBlocks } from '../src/lib/blocks.ts'
 
 test('fill replaces placeholders', () => {
   assert.equal(fill('Hello {name}', { name: 'world' }), 'Hello world')

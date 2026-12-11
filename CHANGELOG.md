@@ -5,6 +5,25 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [1.13.0] - 2026-12-11
+
+### Added
+
+- The `session-status` page holds several efforts (lines of work), each with its own status, process, tasks, decisions and deadlines, under an index of their states. The user can send the agent an instruction for each effort from the page ([status page](skills/session-status/references/status-page.md)).
+- The status page shows deadlines as a board, a timeline or a list, lists deliverables, folds sections, and carries sections the agent writes itself.
+- A decision can take several options at once, or several choices together.
+- The parts of the status page work in any page as `wk-` elements, and `compose-page` uses them where readers choose, answer or follow a status. A page sets the parts' colors, headings, layouts and columns, so it keeps a look of its own ([parts](skills/compose-page/references/page-parts.md), [package](packages/session-status/README.md)).
+- The new skill `clarify-page` makes an existing page easier to tell apart by its tags, frames, headings, icons and colors.
+- On an artifact host that gives each user a database, answers not yet copied follow the user to their other devices.
+
+### Changed
+
+- Once the user has asked for the status, the agent updates the same page at each break in the work, and the user's unsent answers stay on the page.
+- The fields where the user writes are called messages throughout the page, and a decision answered with a message alone counts as answered.
+- The `session-status` report is schema version 3. Write new reports in version 3; reports of versions 1 and 2 still build, with a warning.
+- The Japanese list of phrases to avoid also covers names made of a verb modifying a noun.
+- The copy button beside selected text works by tap on touch screens and copies selections of several lines.
+
 ## [1.12.0] - 2026-12-10
 
 ### Added
@@ -333,6 +352,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - A hook that loads the rules at the start of a session, and `AGENTS.snippet.md` for other agents.
 
+[1.13.0]: https://github.com/kulikala/wakariyasu/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/kulikala/wakariyasu/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/kulikala/wakariyasu/compare/v1.10.0...v1.11.0
 [1.10.0]: https://github.com/kulikala/wakariyasu/compare/v1.9.0...v1.10.0

@@ -6,7 +6,8 @@
     "@wakariyasu/copy-selection": "https://cdn.jsdelivr.net/npm/@wakariyasu/copy-selection@0.1.1/dist/index.js",
     "@wakariyasu/link-card": "https://cdn.jsdelivr.net/npm/@wakariyasu/link-card@0.1.0/dist/index.js",
     "vue": "https://cdn.jsdelivr.net/npm/vue@3.5.46/dist/vue.runtime.esm-browser.prod.js",
-    "lucide/dist/esm/icons/": "https://cdn.jsdelivr.net/npm/lucide@1.85.0/dist/esm/icons/"
+    "lucide/dist/esm/icons/": "https://cdn.jsdelivr.net/npm/lucide@1.85.0/dist/esm/icons/",
+    "marked": "https://cdn.jsdelivr.net/npm/marked@18.3.0/lib/marked.esm.js"
   },
   "integrity": {
     "https://cdn.jsdelivr.net/npm/@wakariyasu/copy-selection@0.1.1/dist/index.js": "sha384-hjJ8kFO4Tnmzi2iYOiml9Coom7wlsM0dV9RYR+ZIzuj5JnszeBodWyCCBUrcTvix",

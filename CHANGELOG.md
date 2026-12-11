@@ -5,6 +5,13 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [1.13.1] - 2026-12-12
+
+### Changed
+
+- When the agent updates the status page at a break in the work, it replaces only the page it has already shown you. It does not change who can see the page, and it does not send the link to anyone.
+- The code that the status page and the diff page (skill `show-changes`) load from the CDN is published to npm from the wakariyasu repository by GitHub Actions, and npm shows for each version the commit it was built from. Nothing changes in how you use the pages.
+
 ## [1.13.0] - 2026-12-12
 
 ### Added

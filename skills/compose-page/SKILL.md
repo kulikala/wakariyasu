@@ -1,6 +1,6 @@
 ---
 name: compose-page
-description: Use when creating or revising content shown to people as a page, meaning an HTML page or file, an artifact, or HTML or a figure drawn in the chat, including one where readers choose or answer. Decide its content, structure, wording, visuals and figures so that readers who do not know its history can read the conclusion, the state of things and the differences between items from the screen, and decide where to show it. Use when asked to make something into a page, an artifact or a visual, to show something visually or plainly, or to change what a page says or its order. To make an existing page easier to tell apart by its tags, frames, headings, icons and colors without changing what it says, use clarify-page. Also use, unasked, before you present a page you made for people. For the diff of a change, use show-changes. For a page another skill builds from its bundled template, that skill sets the content and this one where to show it. Not for a page only its author views. Also applies in another language.
+description: Use when creating or revising content shown to people as a page, (an HTML file, an artifact, or HTML or a figure in the chat), including one where readers choose or answer. Decide its content, structure, wording, visuals and figures so that readers who do not know its history can read the conclusion, the state of things and the differences between items from the screen, and decide where to show it. Use when asked to make something into a page, an artifact or a visual, to show something visually or plainly, or to change what a page says or its order. For the agent's own status report, use session-status. To make an existing page easier to tell apart without changing what it says, use clarify-page. Also use, unasked, before you present a page you made for people. For the diff of a change, use show-changes. For a page another skill builds from its own template, that skill sets the content and this one where to show it. Not for a page only its author views. Also applies in another language.
 ---
 
 # Purpose of the skill
@@ -12,13 +12,15 @@ A page here is any HTML that readers look at: a file, a page published at a link
 This skill does not cover the following.
 
 - How to write and polish the text on the page. Text on a page is a document too, and follows rules `writing-documents.md` and `polishing.md` of the `writing-rules` skill.
+- The agent's report on its own work to the user who directs it: the goal, the tasks and their states, and the decisions the agent waits on. `session-status` draws that report in a fixed form that the user learns once and reads on every update. A page this skill makes is about its subject, for whoever the page is for, and takes its structure and look from that subject; a page on the state of a project for a team, for example, belongs to this skill.
 - The look itself, such as an attractive palette or typeface. The skill uses color, placement and layering only as far as they help readers tell things apart and read the page.
 
 If the environment, the user, the team or the project has rules for building pages, those rules come first, and this skill fills the places they leave open. When nothing sets the page's code, start from the single HTML file that `references/single-file-page.md` describes, which runs without a build step.
 
-When a section of the page asks readers to choose or answer and send the answer back, or shows a status, open decisions, deadlines, deliverables or tasks, use the `wk-` part for that section, as `references/page-parts.md` describes; the page template in `references/single-file-page.md` already loads them. The parts are pieces of the page, not its design: the title area, the section headings, the palette and the order of the sections still come from the subject and the readers, and the parts take the page's colors, headings and layout through their options. `references/page-parts.md` also says where a part does not fit and the section is better written by hand.
+When a section of the page asks readers to choose or answer and send the answer back, or shows a status, open decisions, deadlines, deliverables or tasks, use the `wk-` part that `references/page-parts.md` gives for that kind of section. The page template in `references/single-file-page.md` loads the parts. On an existing page, replacing a hand-written block with a part changes how the section is built, so it belongs to this skill and not to `clarify-page`; when a request to make a page clearer also needs such a change, this skill does the whole revision and follows the `clarify-page` policy for the cues. The parts are pieces of the page, not its design: the title area, the section headings, the palette and the order of the sections still come from the subject and the readers, and the parts take the page's colors, headings and layout through their options. Where no part fits the section, write it by hand.
 
 When you use a timeline, a flow diagram, collapsible sections, badges (short words or phrases shown apart from headings and body text) or view switches, read in `references/page-techniques.md` the failures each technique tends to produce.
+
 Put an element on the page (a summary, a description of the page, badges, a legend, controls) when readers would lose information without it. An element that carries no information buries the content readers use to decide.
 
 ## Where to show the page
@@ -56,7 +58,7 @@ Before making the page, settle who the readers are, what they do not know, and w
 
 ## Cues for telling things apart
 
-Follow the policy of the `clarify-page` skill for the cues that let readers tell things apart (headings, frames, tags, colors and icons), so that a page made new and a page made clearer later use the same cues. Two rules belong here.
+Follow the policy of the `clarify-page` skill for the cues that let readers tell things apart (headings, frames, tags, colors and icons), so that a page made new and a page made clearer later use the same cues. In addition:
 
 - People, categories and states are easier for readers to pick out and compare as badges than embedded in sentences.
 - Give a figure that conveys meaning only through color or line style a legend that explains the meaning.

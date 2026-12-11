@@ -75,7 +75,7 @@ wakariyasu is a set of instructions for the agent. **Rules** apply to every repl
 | A document talks about itself | "Remove the meta-narrative" | `remove-meta-narrative` | Removes sentences about the document or how it was made |
 | Before you share a document, or to make one clearer | "Review it as a reader", "Make this doc easier to follow" | `review-for-readers` | Has a fresh agent read only the document, and fixes where it got stuck |
 | You want to see changes | "Show me the diff" | `show-changes` | Turns a diff, across repositories if needed, into one page |
-| You want a page to read | "Make it a page" | `compose-page` | Builds an HTML page around what the reader wants to know, using ready-made parts (decisions, tasks, deadlines and so on) when readers choose or answer |
+| You want a page to read | "Make it a page" | `compose-page` | Turns a subject (a proposal, a comparison, an explanation, a request to decide) into an HTML page whose structure and look come from that subject and its readers. Sections where readers choose or answer can use the same parts as the status page; the agent's report on its own work is `session-status` |
 | A page is hard to tell apart | "Make this page clearer" | `clarify-page` | Reviews an existing page for tags, frames, headings, icons and colors, and fixes them |
 | A skill needs checking | "Check this skill" | `clarify-skill` | Checks a skill as instructions for an agent, and rewrites it on request |
 | You want the session written up | "Summarize this session" | `summarize-session` | Writes what the session found, decided or was told, for people who weren't there |

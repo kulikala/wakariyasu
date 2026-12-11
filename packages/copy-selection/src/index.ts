@@ -1,4 +1,10 @@
-import { computePosition } from './position.ts'
+import {
+  computePosition,
+  selectionRects,
+  DEFAULT_BUTTON_SIZE,
+  type SelectionRect,
+} from './position.ts'
+import { isSelectionBlocked, rememberSelectionText } from './selection.ts'
 
 const STYLE_ID = 'wakariyasu-copy-selection-style'
 
@@ -92,6 +98,25 @@ async function copyText(value: string): Promise<boolean> {
   return ok
 }
 
+function isTouchPointer(): boolean {
+  if (typeof navigator !== 'undefined' && navigator.maxTouchPoints > 0) return true
+  return typeof window.matchMedia === 'function' && window.matchMedia('(pointer: coarse)').matches
+}
+
+function rangeRects(range: Range): SelectionRect[] {
+  const rects: SelectionRect[] = []
+  const list = range.getClientRects()
+  for (let i = 0; i < list.length; i++) {
+    const rect = list[i]
+    if (rect.width > 0 || rect.height > 0) rects.push(rect)
+  }
+  if (rects.length === 0) {
+    const rect = range.getBoundingClientRect()
+    if (rect.width > 0 || rect.height > 0) rects.push(rect)
+  }
+  return rects
+}
+
 export function installCopySelection(options: CopySelectionOptions = {}): () => void {
   const root = options.root || document.body
   const words = {
@@ -123,46 +148,48 @@ export function installCopySelection(options: CopySelectionOptions = {}): () => 
 
   document.body.append(button, notice)
 
-  let text = ''
+  let selectionText = ''
   let copied = false
   let failed = false
   let x = 0
   let y = 0
   let timer: ReturnType<typeof setTimeout> | undefined
   let resetTimer: ReturnType<typeof setTimeout> | undefined
+  let lastPressAt = 0
   let disposed = false
 
-  function place(): void {
-    if (disposed) return
+  function hide(): void {
+    notice.hidden = true
+    failed = false
+    if (!copied) button.hidden = true
+  }
+
+  function currentSelection(): { selection: Selection; selected: string; blocked: boolean } | null {
     const selection = typeof window.getSelection === 'function' ? window.getSelection() : null
-    const selected = selection && !selection.isCollapsed ? selection.toString() : ''
-    const anchorNode = selection ? selection.anchorNode : null
+    if (!selection) return null
+    const selected = selection.isCollapsed ? '' : selection.toString()
+    const anchorNode = selection.anchorNode
     const anchor: Element | null = anchorNode
       ? anchorNode.nodeType === 1
         ? (anchorNode as Element)
         : anchorNode.parentElement
       : null
-    const blocked = !selected.trim() ||
-      !anchor ||
-      !root.contains(anchor) ||
-      anchor.closest('input, textarea') ||
-      (document.activeElement && document.activeElement.matches('input, textarea')) ||
-      !selection ||
-      !selection.rangeCount
+    const active = document.activeElement
+    const blocked = isSelectionBlocked({
+      selected,
+      hasAnchor: anchor !== null,
+      anchorInsideRoot: anchor !== null && root.contains(anchor),
+      anchorInField: anchor !== null && anchor.closest('input, textarea') !== null,
+      focusInField: active !== null && active.matches('input, textarea'),
+      rangeCount: selection.rangeCount,
+    })
+    return { selection, selected, blocked }
+  }
 
-    if (blocked || !selection) {
-      notice.hidden = true
-      failed = false
-      if (!copied) button.hidden = true
-      return
-    }
-
-    const range = selection.getRangeAt(selection.rangeCount - 1)
-    const rects = range.getClientRects()
-    const box = rects[rects.length - 1] || range.getBoundingClientRect()
-    const position = computePosition(box, window.innerWidth)
-
-    if (selected !== text) {
+  function capture(): void {
+    const current = currentSelection()
+    if (!current || current.blocked) return
+    if (current.selected !== selectionText) {
       failed = false
       // A new selection starts with the copy icon, as the copied mark belongs to the text that was copied
       if (copied) {
@@ -170,11 +197,45 @@ export function installCopySelection(options: CopySelectionOptions = {}): () => 
         clearTimeout(resetTimer)
       }
     }
-    text = selected
+    selectionText = rememberSelectionText(selectionText, current.selected)
+  }
+
+  function place(): void {
+    if (disposed) return
+    const current = currentSelection()
+    if (!current || current.blocked) {
+      hide()
+      return
+    }
+    const { selection, selected } = current
+
+    const rects = [
+      ...rangeRects(selection.getRangeAt(0)),
+      ...rangeRects(selection.getRangeAt(selection.rangeCount - 1)),
+    ]
+    const ends = selectionRects(rects)
+    if (!ends) {
+      hide()
+      return
+    }
+
+    selectionText = rememberSelectionText(selectionText, selected)
+
+    button.hidden = false
+    const size = {
+      width: button.offsetWidth || DEFAULT_BUTTON_SIZE.width,
+      height: button.offsetHeight || DEFAULT_BUTTON_SIZE.height,
+    }
+    const position = computePosition({
+      first: ends.first,
+      last: ends.last,
+      viewport: { width: window.innerWidth, height: window.innerHeight },
+      pointer: isTouchPointer() ? 'touch' : 'pointer',
+      button: size,
+    })
     x = position.x
     y = position.y
 
-    button.hidden = false
     button.style.left = `${x}px`
     button.style.top = `${y}px`
     button.innerHTML = copied ? CHECK_ICON : COPY_ICON
@@ -194,10 +255,17 @@ export function installCopySelection(options: CopySelectionOptions = {}): () => 
     timer = setTimeout(place, 120)
   }
 
+  function onSelectionChange(): void {
+    capture()
+    schedule()
+  }
+
   async function copySelection(): Promise<void> {
+    if (!selectionText.trim()) return
+    const value = selectionText
     failed = false
     notice.hidden = true
-    const ok = await copyText(text)
+    const ok = await copyText(value)
     if (disposed) return
     if (!ok) {
       failed = true
@@ -219,23 +287,46 @@ export function installCopySelection(options: CopySelectionOptions = {}): () => 
     }, 1200)
   }
 
-  function onMouseDown(event: MouseEvent): void {
-    event.preventDefault()
+  function press(): void {
+    lastPressAt = Date.now()
+    capture()
+    void copySelection()
   }
 
-  button.addEventListener('mousedown', onMouseDown)
-  button.addEventListener('click', copySelection)
-  document.addEventListener('selectionchange', schedule)
+  function onPointerDown(event: PointerEvent): void {
+    if (event.pointerType === 'mouse' && event.button !== 0) return
+    // Keep the selection while the press is handled; this is a support for browsers that allow it.
+    event.preventDefault()
+    press()
+  }
+
+  function onClick(): void {
+    if (Date.now() - lastPressAt < 500) return
+    press()
+  }
+
+  function onTouchEnd(): void {
+    if (Date.now() - lastPressAt < 500) return
+    press()
+  }
+
+  button.addEventListener('pointerdown', onPointerDown)
+  button.addEventListener('click', onClick)
+  button.addEventListener('touchend', onTouchEnd)
+  document.addEventListener('selectionchange', onSelectionChange)
   document.addEventListener('scroll', schedule, true)
+  window.addEventListener('resize', schedule)
 
   return function uninstall(): void {
     disposed = true
     clearTimeout(timer)
     clearTimeout(resetTimer)
-    document.removeEventListener('selectionchange', schedule)
+    document.removeEventListener('selectionchange', onSelectionChange)
     document.removeEventListener('scroll', schedule, true)
-    button.removeEventListener('mousedown', onMouseDown)
-    button.removeEventListener('click', copySelection)
+    window.removeEventListener('resize', schedule)
+    button.removeEventListener('pointerdown', onPointerDown)
+    button.removeEventListener('click', onClick)
+    button.removeEventListener('touchend', onTouchEnd)
     button.remove()
     notice.remove()
   }

@@ -2,7 +2,11 @@
 
 A small copy button that appears next to the text a reader selects on a page. It has no framework and no dependencies, and works with plain HTML.
 
-When the reader selects non-blank text, a button appears just after the end of the selection. Pressing it copies the selected text to the clipboard. While the selection stays, the button follows the selection on scroll. It does not appear when the selection is inside an `input` or a `textarea`.
+When the reader selects text that is not only whitespace, a button appears next to the end of the selection: beside the last line on a device with a mouse, and under the selection on a touch screen. Pressing or tapping the button copies the selected text to the clipboard, including a selection of several lines.
+
+The button remembers the text of the last selection, so a touch that clears the selection just before the tap still copies it. While the selection stays, the button follows it on scroll and on resize. The button keeps out of the area just above the top center of the selection, where some pages (an artifact viewer, for example) show their own "comment" button.
+
+The button is an icon. After a copy, the icon changes to a check mark for the time set by `copied`. When copying fails (the clipboard needs a secure context such as HTTPS or localhost), a short notice with the `failed` text appears next to the button. The button does not appear when the selection is inside an `input` or a `textarea`.
 
 ## Install
 

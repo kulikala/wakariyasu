@@ -1,6 +1,6 @@
 {
   "name": "@wakariyasu/copy-selection",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "description": "A small copy button that appears next to text a reader selects on any page.",
   "license": "MIT",
   "author": "Kaz Namba",

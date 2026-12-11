@@ -1,8 +1,8 @@
 {
-  "version": "0.2.1",
+  "version": "0.2.2",
   "imports": {
-    "@wakariyasu/show-changes": "https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.2.1/dist/index.js",
-    "@wakariyasu/show-changes/lang/": "https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.2.1/dist/lang/",
+    "@wakariyasu/show-changes": "https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.2.2/dist/index.js",
+    "@wakariyasu/show-changes/lang/": "https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.2.2/dist/lang/",
     "@wakariyasu/copy-selection": "https://cdn.jsdelivr.net/npm/@wakariyasu/copy-selection@0.1.1/dist/index.js",
     "vue": "https://cdn.jsdelivr.net/npm/vue@3.5.46/dist/vue.runtime.esm-browser.prod.js",
     "lucide/dist/esm/icons/": "https://cdn.jsdelivr.net/npm/lucide@1.85.0/dist/esm/icons/",
@@ -20,9 +20,9 @@
   },
   "integrity": {
     "https://cdn.jsdelivr.net/npm/@wakariyasu/copy-selection@0.1.1/dist/index.js": "sha384-hjJ8kFO4Tnmzi2iYOiml9Coom7wlsM0dV9RYR+ZIzuj5JnszeBodWyCCBUrcTvix",
-    "https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.2.1/dist/index.js": "sha384-fHrRNC7bQzvwFh1N01iPAqaNNV8cvQnm0vLrVsjdrxG63POx4G062ho0U1ZQbSKb",
-    "https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.2.1/dist/lang/en.js": "sha384-MWqo+J2nYvvJkoDx72P7rJFq+y3mQeBAoWXjGmhdraxseivn5OoTeoFpPBHlWMgE",
-    "https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.2.1/dist/lang/ja.js": "sha384-fBHUwiDK5tIUY5NuDkF5dBbJBliOFCikOlU8GSwrAjhRsVTX1BgBEl1kg9N3XOll",
+    "https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.2.2/dist/index.js": "sha384-fHrRNC7bQzvwFh1N01iPAqaNNV8cvQnm0vLrVsjdrxG63POx4G062ho0U1ZQbSKb",
+    "https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.2.2/dist/lang/en.js": "sha384-MWqo+J2nYvvJkoDx72P7rJFq+y3mQeBAoWXjGmhdraxseivn5OoTeoFpPBHlWMgE",
+    "https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.2.2/dist/lang/ja.js": "sha384-fBHUwiDK5tIUY5NuDkF5dBbJBliOFCikOlU8GSwrAjhRsVTX1BgBEl1kg9N3XOll",
     "https://cdn.jsdelivr.net/npm/highlight.js@11.12.0/es/languages/bash.js": "sha384-wXLebZWmzlzLKIpjFILv0efclA5NScHcrVtEtjd1QVu5SAbwo5LIcsGHThZp4sJ+",
     "https://cdn.jsdelivr.net/npm/highlight.js@11.12.0/es/languages/css.js": "sha384-OLZ9tEvGinDOeGql1o2WWb9xYFNcZ+m2eSXhLEgv3CE3b4Set4uNoKUTi41f9khA",
     "https://cdn.jsdelivr.net/npm/highlight.js@11.12.0/es/languages/javascript.js": "sha384-A0bRdgLWqZmWueMnPSflC6mIUiLKfgxIAyT5++cuPkpsNKEzCvRWHsivum3Y7CdL",
@@ -62,14 +62,14 @@
     "https://cdn.jsdelivr.net/npm/vue@3.5.46/dist/vue.runtime.esm-browser.prod.js": "sha384-TJPzUt7w52CcbHfJDlRw7Oh8Xae6FYtWc9uut3v0KjQxTYrs1ezoYjb6TRSZX9iM"
   },
   "artifact": {
-    "entry": "https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.2.1/+esm",
+    "entry": "https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.2.2/+esm",
     "integrity": {
       "https://cdn.jsdelivr.net/npm/@vue/reactivity@3.5.46/+esm": "sha384-YPSuE4DFhWGwPZ5zkIgMX+TwH3/ylg6tA7NdCsCXCBBuZcHAWjEpyuec4agQy3au",
       "https://cdn.jsdelivr.net/npm/@vue/runtime-core@3.5.46/+esm": "sha384-IuR8l34srEakE9HB0p6F443BcmDPzX/IZU5N1fX0jYc8p1fQ5WBGi6gMZDUIA+dE",
       "https://cdn.jsdelivr.net/npm/@vue/runtime-dom@3.5.46/+esm": "sha384-0MbkIMu7uoZAkj3cgflaAcYpGgjQIHaUklfEv07278x4GJol+zdbFzBELoH+dfwy",
       "https://cdn.jsdelivr.net/npm/@vue/shared@3.5.46/+esm": "sha384-rofyy2b9Pv1onOzskCbmEI/si9ja8p/gU5TElOCbYRzaRS6lmzgn1+GjkIqPDLKi",
       "https://cdn.jsdelivr.net/npm/@wakariyasu/copy-selection@0.1.1/+esm": "sha384-z7qqbkeJvdWObW6oskTAzvUrafKcI29KA7Yl3fPxyf2JxNb3QSrgDfiwHQzAQyOx",
-      "https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.2.1/+esm": "sha384-SiOsWfohXFBbEgUVkm4hf61ypzZPUWemUEyWWlCq5K9IXLWKPLIigHYvDYjzGo6N",
+      "https://cdn.jsdelivr.net/npm/@wakariyasu/show-changes@0.2.2/+esm": "sha384-XmfIeY53PPpIfGOP+xJiqSRfUmPDFCh8SozlKxHgZi+nOeSoPVBB+4vfRtyisTYz",
       "https://cdn.jsdelivr.net/npm/highlight.js@11.12.0/lib/core/+esm": "sha384-sFvz6v5wqKEvub+Jjjd+ano7cbGpPEyzZnM11Ljzoe5gPKc2kHKQQt/5E7KIHxqM",
       "https://cdn.jsdelivr.net/npm/highlight.js@11.12.0/lib/languages/bash/+esm": "sha384-q/CYpqBpIVTGwKvdNJesmHgXQf6ZoPMFfVi5K3zQaaqjwQr+Ic/ITi0OPKWR7eD/",
       "https://cdn.jsdelivr.net/npm/highlight.js@11.12.0/lib/languages/css/+esm": "sha384-c8tpC2c1LWWhIINM6C8mjUsMM+sgRLV+G/TdHntALsbjfNzD2bs3a+u4yUBCwZZ/",

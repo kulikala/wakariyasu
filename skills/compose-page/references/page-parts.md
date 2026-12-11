@@ -1,6 +1,6 @@
 # The `wk-` parts
 
-HTML elements from `@wakariyasu/session-status` (the version in this skill's `package.json`) for the sections that recur in pages for decisions and progress: what waits for the reader, what is due, what was handed over, what was decided. A part draws its section in a form that works the same on every page, and the parts collect the readers' answers for the agent without extra code. The same package draws the status page of the `session-status` skill (a page that reports an agent's work: a header with counts of tasks, then goal, status, tasks and decisions, each under a small grey heading, on a beige and blue palette). Without options the parts keep the status page's look. A page built only from parts, in that look and in the status page's order, reads as a status page, and readers then take it for a report of an agent's work. Set the page's title area, section headings, palette and order of sections from its subject and its readers, give the parts the page's colors and headings as "Fitting the parts to the page" describes, and use a part only for a section that needs it. The template `assets/single-file-page.html` loads them: `installStyles` from `components.js` runs first, so that the parts match the rest of the page and the copy button reads their text, and then `defineElements` from `elements.js` registers the elements.
+HTML elements from `@wakariyasu/session-status` (the version in this skill's `package.json`) for the sections that recur in pages for decisions and progress: what waits for the reader, what is due, what was handed over, what was decided. The same package draws the status page of the `session-status` skill, and without options the parts keep that page's look (small grey headings on a beige and blue palette). A page built only from parts, in that look and order, reads as a report of an agent's work, so fit the parts to the page as "Fitting the parts to the page" describes, and use a part only for a section that needs it. The template `assets/single-file-page.html` loads them: `installStyles` from `components.js` first, so that the parts match the page and the copy button reads their text, then `defineElements` from `elements.js`.
 
 ## When a part fits and when it does not
 
@@ -31,25 +31,9 @@ Write the page by hand, without a part, when:
 - the page needs a form the parts do not draw (a chart, a map, a table with its own columns). Draw it by hand and keep its colors and the `read` class consistent with the parts around it.
 - the page is for a reader who will not answer or track anything, and one paragraph says it.
 
-When the page asks readers to decide, a part for the decisions and the tray give the agent the answer in one copy; building the same by hand loses that.
-
 ## Replacing a hand-made block on a page you revise
 
-On a page that loads the parts (its module script imports the elements module of `@wakariyasu/session-status`, or it already contains `wk-` elements), a hand-made block that the reader uses for what a part is for takes that part, so that readers meet the same form they know from other pages. Judge by what the reader does with the block, not by how it looks:
-
-| What the reader does with the block | Part |
-|---|---|
-| learns what the page is about, the point in time it describes and the counts of its items | `wk-header` |
-| reads the goal or the latest instruction | `wk-goal`, `wk-instruction` |
-| sees where things stand, sorted as done, running, next or blocked | `wk-status` |
-| sees which step of a way of working has been reached, with each step's state | `wk-processes` |
-| opens what was produced | `wk-deliverables` |
-| answers a question by choosing among options | `wk-decisions` with `answer`, and one `wk-reply-tray` |
-| checks the state of each work item in a list whose columns are the item, its state and notes | `wk-tasks` |
-| watches how near a date is | `wk-deadlines`, `wk-date-chip` |
-| tells which line of work an item belongs to | `wk-effort` and `wk-efforts-index` for a page laid out by line of work; `wk-tag` with `kind="effort"` for one item in hand-written content |
-| does not miss a note, a warning or a settled point | `wk-callout` |
-| opens a region only when needed | `wk-fold` |
+On a page that loads the parts (its module script imports the elements module of `@wakariyasu/session-status`, or it already contains `wk-` elements), a hand-made block that the reader uses for what a part is for takes that part, so that readers meet the same form they know from other pages. Judge by what the reader does with the block, not by how it looks, and match it with the table in "When a part fits and when it does not". A question answered by choosing among options takes `wk-decisions` with `answer` and one `wk-reply-tray`; a list takes `wk-tasks` only when its columns are the item, its state and notes; the line of work of one item inside hand-written content takes `wk-tag` with `kind="effort"`.
 
 On a page that loads no parts, keep the hand-written markup, unless readers are to answer and send the answers back: then move the page onto the template of `references/single-file-page.md`, because the parts carry the answers back and hand-written markup does not.
 
@@ -58,14 +42,14 @@ On a page that loads no parts, keep the hand-written markup, unless readers are 
 A part takes its colors, its heading and its form from the page, so that it reads as a section of that page.
 
 - Headings: a section part draws a heading only when it has the attribute `heading`. Write the page's section headings yourself, in the page's style, and give the part none. With `fold` the fold's summary names the section instead.
-- Colors: the parts draw with CSS custom properties, one per color role: `--color-page` (the page background), `--color-panel` (cards and tables), `--color-sunk` (table headers and recessed areas), `--color-ink` (text), `--color-muted` (secondary text), `--color-line` (borders), `--color-accent` (selected options, buttons, links), `--color-accent-soft` (the background of a selected option), `--color-accent-ink` (text on the accent), and `--color-decision` and `--color-decision-soft` (decision numbers and the notice of open decisions). Set each one the page uses in the page's own `<style>`, outside any `@layer` (the parts put their default colors in a layer, and a value outside a layer wins over one inside): the light value on `:root`, and the dark value in the page's dark blocks (`prefers-color-scheme: dark` and `[data-theme="dark"]`, as `references/single-file-page.md` shows for an artifact). The page's values then replace the parts' default colors in both appearances. A property set on `:root` only, with no dark value, keeps that light value in the dark appearance too. To color one part apart from the rest, give it `accent`.
+- Colors: the parts draw with CSS custom properties, one per color role: `--color-page` (the page background), `--color-panel` (cards and tables), `--color-sunk` (table headers and recessed areas), `--color-ink` (text), `--color-muted` (secondary text), `--color-line` (borders), `--color-accent` (selected options, buttons, links), `--color-accent-soft` (the background of a selected option), `--color-accent-ink` (text on the accent), and `--color-decision` and `--color-decision-soft` (decision numbers and the notice of open decisions). Set each one the page uses in the page's own `<style>`, outside any `@layer` (the parts' defaults sit in a layer, and an unlayered value wins): the light value on `:root`, and the dark value in the page's dark blocks (`prefers-color-scheme: dark` and `[data-theme="dark"]`, as `references/single-file-page.md` shows). A property with no dark value keeps its light value in the dark appearance. To color one part apart from the rest, give it `accent`.
 - Words: `words` replaces words of one part, such as the names of its table columns or the words of a legend. An empty word hides the header row of the decision options.
 - Layout and fields: the attributes in the table below change a part's colors, words and form, and which inputs it shows. Choose them by what the readers of the section do: compare items, scan states, or answer.
 
 | Element | Attribute | Values and effect |
 |---|---|---|
 | every part except `wk-page`, `wk-tag`, `wk-fold`, `wk-reply-tray` and `wk-answer-sheet` | `accent` | one CSS color, or two separated by a space for the light and the dark appearance; sets `--color-accent`, `--color-decision` and their soft variants for this part only |
-| every part except `wk-page`, `wk-tag`, `wk-fold`, `wk-reply-tray` and `wk-answer-sheet` | `words` | a JSON object whose keys are words of the language pack (`colTask`, `colState`, `colNotes`, `colNumber`, `colOption`, `colOptionDetail`, `deadlineColDate`, `deadlineColText`, `deadlineColEffort` and the others in the pack) |
+| the same parts as `accent` | `words` | a JSON object whose keys are words of the language pack (`colTask`, `colState`, `colNotes`, `colNumber`, `colOption`, `colOptionDetail`, `deadlineColDate`, `deadlineColText`, `deadlineColEffort` and the others in the pack) |
 | `wk-header` | `kind` | the words above the title that name the kind of page; none when absent |
 | `wk-header` | `no-counts`, `no-notice` | hide the counts of tasks, or the notice of open decisions |
 | `wk-decisions` | `layout` | `card` (default): each decision in a bordered card whose color shows whether it is answered. `plain`: decisions separated by rules, for a page whose sections have no frames |
@@ -92,7 +76,7 @@ A part takes its colors, its heading and its form from the page, so that it read
 
 ## Attributes and data
 
-Attributes common to `wk-goal`, `wk-instruction`, `wk-status`, `wk-deliverables`, `wk-processes`, `wk-tasks`, `wk-decisions`, `wk-deadlines`, `wk-efforts-index` and `wk-custom`: `heading` (the heading text; without it the part draws no heading), `heading-id` (the id of the heading, which readers can jump to), `fold` (the summary text the fold shows next to its toggle; setting it wraps the section in a fold) and `fold-open` (the fold starts open).
+Attributes common to `wk-goal`, `wk-instruction`, `wk-status`, `wk-deliverables`, `wk-processes`, `wk-tasks`, `wk-decisions`, `wk-deadlines`, `wk-efforts-index` and `wk-custom`: `heading` (see "Fitting the parts to the page"), `heading-id` (the id of the heading, which readers can jump to), `fold` (the summary text the fold shows next to its toggle; setting it wraps the section in a fold) and `fold-open` (the fold starts open).
 
 | Element | Attributes | JSON child |
 |---|---|---|

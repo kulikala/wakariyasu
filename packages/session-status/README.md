@@ -38,7 +38,7 @@ A page that cannot use an import map provides every word in `labels` without `pa
 
 ## Using the parts
 
-The parts of the status page can be used one at a time in any page, as HTML elements (`wk-…`) or as Vue components. Both read and write the same saved answers (see "What the page saves"), and both take the words of the page from a language module such as `@wakariyasu/session-status/lang/en.js`. A page that loads the package resolves `vue`, `lucide/dist/esm/icons/`, `marked` and `@wakariyasu/session-status/lang/` with the import map above, or lets its bundler resolve them from the package's `dependencies`.
+The parts of the status page can be used one at a time in any page, as HTML elements (`wk-…`) or as Vue components. Both read and write the same saved answers (see "What the page saves"), and both take the words of the page from a language module such as `@wakariyasu/session-status/lang/en.js`. Resolve the package's imports with the import map above, or let a bundler resolve them from the package's `dependencies`.
 
 `@wakariyasu/session-status/components` exports `installStyles()`, which puts the parts' stylesheet into the document once, and `styles`, the same CSS as a string. Call `installStyles()` before the parts draw, whichever way you use them.
 

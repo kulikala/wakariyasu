@@ -29,7 +29,8 @@
     <div
       v-if="open"
       ref="menu"
-      class="fixed z-60 flex w-[min(19rem,calc(100vw-2rem))] flex-col whitespace-normal text-left gap-0.5 overflow-y-auto overscroll-contain rounded-xl border border-line bg-panel p-2 shadow-[0_10px_30px_rgb(0_0_0/0.14)] [scrollbar-gutter:stable]"
+      popover="manual"
+      class="fixed inset-auto z-60 m-0 flex w-[min(19rem,calc(100vw-2rem))] flex-col whitespace-normal text-left gap-0.5 overflow-y-auto overscroll-contain rounded-xl border border-line bg-panel p-2 shadow-[0_10px_30px_rgb(0_0_0/0.14)] [scrollbar-gutter:stable]"
       role="dialog"
       :aria-label="buttonLabel"
       :style="{ top: place.top + 'px', left: place.left + 'px', maxHeight: place.maxHeight + 'px' }"
@@ -97,8 +98,9 @@
       v-if="open && tip.id"
       :id="tipId(tip.id)"
       ref="tipBox"
+      popover="manual"
       role="tooltip"
-      class="pointer-events-none fixed z-70 w-[min(260px,calc(100vw-2rem))] whitespace-normal break-words text-left rounded-lg bg-ink px-2.5 py-2 text-xs leading-relaxed text-panel shadow-[0_6px_18px_rgb(0_0_0/0.18)]"
+      class="pointer-events-none fixed inset-auto z-70 m-0 border-0 w-[min(260px,calc(100vw-2rem))] whitespace-normal break-words text-left rounded-lg bg-ink px-2.5 py-2 text-xs leading-relaxed text-panel shadow-[0_6px_18px_rgb(0_0_0/0.18)]"
       :style="{ top: tip.top + 'px', left: tip.left + 'px' }"
       data-instruction-tip
     >{{ tipText }}</div>
@@ -336,6 +338,20 @@ function onKeydown (event: KeyboardEvent): void {
   }
 }
 
+// Focus that moves outside the menu, by Tab or by a click elsewhere, closes it, so the menu never stays open behind
+// the control the user is now on.
+function onFocusIn (event: FocusEvent): void {
+  if (open.value && root.value && !event.composedPath().includes(root.value)) closeMenu()
+}
+
+// The menu and its help text go into the top layer where the browser has the Popover API, so that no stacking context
+// of the page can cover them; elsewhere they stay fixed with a z-index.
+function toTopLayer (el: HTMLElement | null): void {
+  if (el && typeof el.showPopover === 'function' && !el.matches(':popover-open')) el.showPopover()
+}
+watch(menu, el => toTopLayer(el))
+watch(tipBox, el => toTopLayer(el))
+
 function onViewportChange (): void {
   if (open.value) layout()
 }
@@ -343,6 +359,7 @@ function onViewportChange (): void {
 onMounted(() => {
   document.addEventListener('click', onDocumentClick, true)
   document.addEventListener('keydown', onKeydown)
+  document.addEventListener('focusin', onFocusIn)
   window.addEventListener('scroll', onViewportChange, { passive: true })
   window.addEventListener('resize', onViewportChange)
 })
@@ -350,6 +367,7 @@ onMounted(() => {
 onBeforeUnmount(() => {
   document.removeEventListener('click', onDocumentClick, true)
   document.removeEventListener('keydown', onKeydown)
+  document.removeEventListener('focusin', onFocusIn)
   window.removeEventListener('scroll', onViewportChange)
   window.removeEventListener('resize', onViewportChange)
   stopStore()

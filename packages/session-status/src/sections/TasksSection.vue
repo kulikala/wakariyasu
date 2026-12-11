@@ -1,7 +1,7 @@
 <template>
   <section v-if="tasks.length" class="flex flex-col gap-3" :aria-labelledby="hideHeading ? undefined : headingId" :aria-label="hideHeading ? label : undefined">
     <SectionHeading :id="headingId" :icon="listChecks" :label="label" :hidden="hideHeading" />
-    <TaskTable :tasks="mapped" :L="L" :notes="notes" :scope="scope" :messages="messages" :columns="columns" :layout="layout" @jump="n => emit('jump', n)" />
+    <TaskTable :tasks="mapped" :L="L" :notes="notes" :scope="scope" :messages="messages" :columns="columns" :layout="layout" :label="label" @jump="n => emit('jump', n)" />
   </section>
 </template>
 

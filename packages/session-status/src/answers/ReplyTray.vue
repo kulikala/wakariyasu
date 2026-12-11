@@ -13,6 +13,7 @@
           <span class="flex"><Icon v-if="copied" :node="check" :size="16" /><Icon v-else :node="copy" :size="16" /></span>
           <span class="hidden md:inline">{{ copied ? L.copied : copyLabel }}</span>
         </button>
+        <span class="sr-only" role="status">{{ copied ? L.copied : '' }}</span>
       </div>
     </div>
   </div>

@@ -52,6 +52,14 @@ const STYLE = `
   font-size: 12px;
   line-height: 1.4;
 }
+.wakariyasu-copy-selection-live {
+  position: fixed;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
 .wakariyasu-copy-selection-notice[hidden] {
   display: none;
 }
@@ -142,11 +150,16 @@ export function installCopySelection(options: CopySelectionOptions = {}): () => 
 
   const notice = document.createElement('p')
   notice.className = 'wakariyasu-copy-selection-notice'
-  notice.setAttribute('role', 'status')
   notice.textContent = words.failed
   notice.hidden = true
 
-  document.body.append(button, notice)
+  // Screen readers hear the result from a status region that stays in the page and is only visually hidden: a label
+  // change on the button and a region that is shown only on failure are not announced reliably.
+  const live = document.createElement('span')
+  live.className = 'wakariyasu-copy-selection-live'
+  live.setAttribute('role', 'status')
+
+  document.body.append(button, notice, live)
 
   let selectionText = ''
   let copied = false
@@ -269,6 +282,7 @@ export function installCopySelection(options: CopySelectionOptions = {}): () => 
     if (disposed) return
     if (!ok) {
       failed = true
+      live.textContent = words.failed
       notice.hidden = false
       notice.style.left = `${x}px`
       notice.style.top = `${y + 32}px`
@@ -276,6 +290,7 @@ export function installCopySelection(options: CopySelectionOptions = {}): () => 
     }
     copied = true
     failed = false
+    live.textContent = words.copied
     notice.hidden = true
     button.innerHTML = CHECK_ICON
     button.setAttribute('aria-label', words.copied)
@@ -283,6 +298,7 @@ export function installCopySelection(options: CopySelectionOptions = {}): () => 
     clearTimeout(resetTimer)
     resetTimer = setTimeout(() => {
       copied = false
+      live.textContent = ''
       place()
     }, 1200)
   }
@@ -329,6 +345,7 @@ export function installCopySelection(options: CopySelectionOptions = {}): () => 
     button.removeEventListener('touchend', onTouchEnd)
     button.remove()
     notice.remove()
+    live.remove()
   }
 }
 

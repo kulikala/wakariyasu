@@ -39,7 +39,7 @@
       </div>
     </div>
 
-    <div v-else-if="current === 'list'" class="overflow-x-auto rounded-xl border border-line bg-panel" data-view-body="list">
+    <div v-else-if="current === 'list'" class="overflow-x-auto rounded-xl border border-line bg-panel focus-visible:outline-2 focus-visible:outline-accent" tabindex="0" role="region" :aria-label="label || undefined" data-view-body="list">
       <table class="w-full border-collapse text-left text-[0.9rem]" :class="severalEfforts ? 'min-w-[36rem]' : 'min-w-[22rem]'">
         <thead>
           <tr class="bg-sunk text-[0.72rem] text-muted">

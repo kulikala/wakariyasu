@@ -1,7 +1,7 @@
 <template>
   <section v-if="rows.length" class="flex flex-col gap-3" :aria-labelledby="hideHeading ? undefined : headingId" :aria-label="hideHeading ? label : undefined">
     <SectionHeading :id="headingId" :icon="layers" :label="label" :hidden="hideHeading" />
-    <div class="overflow-x-auto rounded-xl border border-line bg-panel">
+    <div class="overflow-x-auto rounded-xl border border-line bg-panel focus-visible:outline-2 focus-visible:outline-accent" tabindex="0" role="region" :aria-label="label || undefined">
       <table class="w-full border-separate border-spacing-0 text-left text-[0.9rem] max-sm:block" data-efforts-index>
         <thead class="max-sm:hidden">
           <tr>

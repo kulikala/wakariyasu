@@ -1,5 +1,5 @@
 <template>
-  <div class="overflow-x-auto rounded-xl border border-line bg-panel" :class="layout === 'cards' ? 'hidden' : layout === 'table' ? 'block' : 'hidden md:block'">
+  <div class="overflow-x-auto rounded-xl border border-line bg-panel focus-visible:outline-2 focus-visible:outline-accent" tabindex="0" role="region" :aria-label="label || undefined" :class="layout === 'cards' ? 'hidden' : layout === 'table' ? 'block' : 'hidden md:block'">
     <table class="w-full border-collapse text-left text-sm">
       <thead class="bg-sunk text-xs text-muted">
         <tr><th v-if="shows('number')" class="w-px whitespace-nowrap px-4 py-2.5 font-medium">{{ L.colNumber }}</th><th class="px-4 py-2.5 font-medium">{{ L.colTask }}</th><th v-if="shows('state')" class="w-px whitespace-nowrap px-4 py-2.5 font-medium">{{ L.colState }}</th><th v-if="shows('notes')" class="px-4 py-2.5 font-medium">{{ L.colNotes }}</th></tr>
@@ -100,6 +100,8 @@ const props = withDefaults(defineProps<{
   columns?: string
   // auto: a table on wide screens and cards on narrow ones. table or cards: the same form at every width.
   layout?: 'auto' | 'table' | 'cards'
+  // The name of the table's scroll region, which keyboard users reach with Tab; the section's heading.
+  label?: string
 }>(), {
   tasks: () => [],
   L: () => ({}),
@@ -107,7 +109,8 @@ const props = withDefaults(defineProps<{
   scope: null,
   messages: undefined,
   columns: '',
-  layout: 'auto'
+  layout: 'auto',
+  label: ''
 })
 
 const COLUMNS = ['number', 'task', 'state', 'notes'] as const

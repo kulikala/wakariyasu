@@ -23,12 +23,12 @@ The page is a list of sections drawn in order, with the efforts placed among the
 | `title` | Required. The page title. Name what the session works on. |
 | `lang` | The language code of the page being produced (see "Words on the page"). |
 | `pageId` | The name under which the page keeps the user's unsent answers (see "What the page keeps"). Give it once and keep it. |
-| `efforts` | The efforts, in order. Give an empty list when the work is not divided. |
-| `sections` | The page's own sections, in the order they are drawn. |
+| `efforts` | Required. The efforts, in order. Give an empty list when the work is not divided. |
+| `sections` | Required. The page's own sections, in the order they are drawn. Give an empty list when the page has none besides the efforts. |
 | `asOf` | Leave it out. `build.py` writes the time of the build. |
 | `labels` | Single words of the page that replace the pack's (see "Words on the page"). |
 
-An effort is a piece of work the user would name on its own. It holds `id` (required; unique in the page; the same through every update), `name` and `sections` (required), and these optional keys: `emoji`, `sub` (one line of description), `state` (`run`: being worked on; `done`: finished; `wait`: stopped until the other efforts finish or a condition is met; `hold`: stopped until the user gives an instruction; `archive`: no longer tracked; you set it from where the effort stands; when the user gives an instruction, the instruction changes it as the table in "What to do for each instruction" says, and the user's instruction holds until you report a different state), `hue` (the color of the effort, a number of degrees; left out, it follows the order of the efforts) and `fold`. A page with one effort may give it as the single entry of `efforts`, or give no effort and put its sections on the page itself; the second is simpler when the work is one thing.
+An effort is a piece of work the user would name on its own. It holds `id` (required; unique in the page; the same through every update), `name`, `state` and `sections` (all required), and these optional keys: `emoji`, `sub` (one line of description), `hue` (the color of the effort, a number of degrees; left out, it follows the order of the efforts) and `fold`. `state` is one of `run` (being worked on), `done` (finished), `wait` (stopped until the other efforts finish or a condition is met), `hold` (stopped until the user gives an instruction) and `archive` (no longer tracked). You set it from where the effort stands. When the user gives an instruction, the instruction changes it as the table in "What to do for each instruction" says, and holds until you report a different state.
 
 ### Sections
 
@@ -39,18 +39,18 @@ A section is an object with `type` and the keys of that type. Every section may 
 | `goal` | What the work as a whole is doing, and why | `text` |
 | `instruction` | What the latest request asked for, and why | `text` |
 | `status` | Where things stand now: what finished, what is running or stopped, what comes next | `text`, or `items` (each with `kind`, the status of the point: `done`, `running`, `blocked` or `next`; `text`; and `tag`). Write one point in each item, without a label that names its kind. |
-| `deliverables` | What the work produced, for the user to open | `items`, each with `kind` (the sort of thing it is, such as an artifact, a file or a pull request), `name`, `sub`, `href` and `tag` |
+| `deliverables` | What the work produced, for the user to open | `items`, each with `kind` (the sort of thing it is, such as an artifact, a file or a pull request) and `name` (both required), `sub`, `href` and `tag` |
 | `processes` | The stages of the work from start to end, with their states | `processes`, each with `tag` and `steps` (see "Processes") |
-| `tasks` | The work, with a state for each task | `tasks`, each with `task` and `state` (required), `id`, `tag`, `decision` (the number of the decision it waits for; only with `waiting_decision`) and `notes` |
+| `tasks` | The work, with a state for each task | `tasks`, each with `task` and `state` (required), `id`, `tag`, `decision` (the number of a decision in the page that it waits for; only with `waiting_decision`) and `notes` |
 | `decisions` | What the user must decide | `decisions` (see "Decisions") |
 | `deadlines` | Dates the user or the work is bound to | `items`, each with `date` (a day, year-month-day), `text`, `tag` and, in a page section only, `effort` |
-| `custom` | What the reader needs and no other type has a place for | `heading` (required), `icon`, and one of `markdown`, `html`, `callout` |
+| `custom` | What the reader needs and no other type has a place for | `heading` (required), and one of `markdown`, `html`, `callout` |
 | `effortsIndex` | One row for each effort: state, the tasks by state, the next deadline, and the number of decisions waiting. The page computes the values. | none; page sections only |
 | `efforts` | The place where the efforts are drawn, in the order of `efforts` | none; page sections only |
 
 `state` of a task or a step is one of `done`, `in_progress`, `waiting_process`, `waiting_decision`, `not_started`, `problem` and `cancelled`, which stand for the seven states in the state table of `SKILL.md`, from ✅ to ⛔ in table order. For a state you made up, give `{ "emoji": …, "label": … }`.
 
-A section type that the page needs once is placed once: a page holds at most one `efforts` and one `effortsIndex` section, and a page with efforts holds an `efforts` section, because the efforts are drawn where it stands. Put sections before it for what the reader should meet first, and sections after it for what concerns the page after the efforts.
+A page holds at most one `efforts` section and one `effortsIndex` section. A page with efforts holds an `efforts` section, because the efforts are drawn where it stands. Put sections before it for what the reader should meet first, and sections after it for what concerns the page after the efforts.
 
 Text fields are plain text. A blank line starts a new paragraph, lines that start with `- ` make a list, lines that start with a number and a period make a numbered list, text between `**` is shown in bold, text between backticks is shown as code, and an http or https URL becomes a link. Write the full URL of an artifact or page the user should open to decide. When you know its title, write the link as `[title](URL)`, so that the user can tell the links apart. Any other markup is shown as written.
 
@@ -63,6 +63,7 @@ Put in the page's own sections what concerns the page as a whole: an overview, t
 ### Tags
 
 A `tag` is a short label on an item of a status, task, process, deliverable or deadline, for the reader to see which items belong together. Decide by what the reader would group by: a stream of work inside an effort, a kind of deliverable, a project. Spell a tag the same way everywhere. A tag carries no color; the color belongs to an effort, which an item of a page section names with `effort`. A state or a kind of step (checking, waiting for a push) is not a tag, because the state column carries it.
+
 ### Deadlines
 
 A `deadlines` section may sit in an effort or in the page, and you decide where from what the reader needs. In an effort, the items are that effort's deadlines. In the page, an item with `effort` (the `id` of an effort) is that effort's deadline too, and a page `deadlines` section with no items gathers the deadlines of all efforts. The header of an effort and the index show the deadlines from both places: the oldest overdue one, or else the next one, with a link to the rest. Put a deadline where its reader will look, and do not write the same date in two places.
@@ -75,20 +76,17 @@ Give a process whenever the work goes beyond a single request: several tasks fol
 
 - `step` (required): the stage's name, a short label that the user takes in at a glance. The page numbers the steps, so the name carries no number.
 - `id`: keeps the user's note on the step through updates (see "Items you give an id").
-- `state`, as in `tasks`.
+- `state` (required), as in `tasks`.
 - `notes`: one short line under the name, for what the user should see without opening the step.
 - `detail`: a description of any length, in the text format above, shown when the user opens the step. Write what the user needs to understand the stage or to comment on it.
 
-For a report in a language that has a language pack, also apply the section for session-status in `skills.md` of that pack (in the `lang/` folder of the `writing-rules` skill), if it has one.
-
 ### Decisions
 
-A decision belongs to an effort by being placed in a `decisions` section of that effort; one in a page `decisions` section belongs to none. A decision has `id`, `number`, `question` (required), `context`, `tag`, `multiple` and `options`, or `groups` in place of `multiple` and `options`. Each option has `letter` and `text` (required) and an optional short `label` that names it. Mark at most one option `recommended`, and put it first, with letter A, as `asking.md` orders the options; the build refuses a report that marks two, or marks one that is not first. For a question the user answers in writing, leave out `options`. Write the question in the form `asking.md` gives.
+A decision belongs to an effort by being placed in a `decisions` section of that effort; one in a page `decisions` section belongs to none. A decision has `id` (unique in the page), `number` (unique in the page; the number the user answers with) and `question` (all required), `context`, `tag`, `multiple` and `options`, or `groups` in place of `multiple` and `options`. Each option has `letter` and `text` (required) and an optional short `label` that names it. Mark at most one option `recommended`, and put it first, with letter A, as `asking.md` orders the options; the build refuses a report that marks two, or marks one that is not first. For a question the user answers in writing, leave out `options`. Write the question in the form `asking.md` gives.
 
 - The page prints the "(recommended)" mark from `recommended: true`, and the question number next to a task's state from the task's `decision` key; do not write either into the text.
 - `multiple` lets the user choose more than one option. Set it when the options do not exclude each other.
 - `groups` asks for several choices in one question, such as a kind and a quantity, so that the user answers the combination at once. Each group has `label` (required, the name of what it chooses), `options` and an optional `multiple`, and is answered on its own; its recommended option, if any, comes first in the group. The letters run on across the groups of a question (A to C in the first group, D to F in the next), so that a pasted answer such as `B, E` names one option of each group. Use groups only when the choices belong to one decision; ask separate questions when each can be decided on its own.
-- The numbers run through the whole page, across efforts, so that a pasted answer names one decision.
 - The user's answer is kept under the decision's `id`. Keep the `id` of a decision through every update, so that a half-written answer stays with it. When you change what a question asks, give it a new `id`, because an answer written to the old question does not answer the new one. A decision that is settled is removed from the report; its stored answer is dropped by the page.
 
 ### Items you give an id
@@ -116,6 +114,8 @@ A `fold` on a section draws the section inside a summary that the reader opens. 
 For a language without `lang/<code>/labels.json`, pass the labels file you made for the skeleton ("Structure of the report" in `SKILL.md`) with `--labels <file>`, so that the reply and the page use the same words. Without it `build.py` stops and names the command that makes one.
 
 With a language that has a pack, `--labels <file>` changes single words: the file holds only those keys.
+
+For a report in a language that has a language pack, also apply the section for session-status in `skills.md` of that pack (in the `lang/` folder of the `writing-rules` skill), if it has one.
 
 ## Build and hand over the page
 

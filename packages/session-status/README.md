@@ -4,7 +4,13 @@ Draws the status page of the skill `session-status` of [wakariyasu](https://gith
 
 The skill has the agent write a *report*, a JSON file of what it is doing and what it needs the reader to decide, and `skills/session-status/scripts/build.py` turns the report into the page. A *language pack* is the module `lang/<code>.js` of this package, with the words of one language. *Labels* are words you give directly, and they override those of the pack.
 
-Install it with `npm install @wakariyasu/session-status`, or load it from a CDN such as jsDelivr (`https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.4.0/dist/index.js`). The package is an ES module that imports its dependencies and its language packs by name. The page that loads it resolves those names, for example with an import map that points each name to a file of the version in `dependencies` of this package's `package.json`, served from a CDN or from any other place:
+Install it from npm:
+
+```bash
+npm install @wakariyasu/session-status
+```
+
+Or load it from a CDN such as jsDelivr (`https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.4.0/dist/index.js`). The package is an ES module that imports its dependencies and its language packs by name. The page that loads it resolves those names, for example with an import map that points each name to a file of the version in `dependencies` of this package's `package.json`, served from a CDN or from any other place:
 
 ```html
 <script type="importmap">
@@ -23,7 +29,7 @@ A page that cannot use an import map provides every word in `labels` without `pa
 
 ## What the page provides
 
-- The names this package imports, resolved (see above): `vue`, `lucide/dist/esm/icons/`, `marked`, `@wakariyasu/copy-selection`, `@wakariyasu/link-card` and `@wakariyasu/session-status/lang/`.
+- The names this package imports, resolved by the import map above: `vue`, `lucide/dist/esm/icons/`, `marked`, `@wakariyasu/copy-selection`, `@wakariyasu/link-card` and `@wakariyasu/session-status/lang/`.
 - `globalThis.wakariyasuPage = { lang, labels, pack }`, set by a script before the package.
   - `pack`: the code of the language pack whose words the package imports, as `@wakariyasu/session-status/lang/<pack>.js`. Absent for a language without a pack.
   - `labels`: the words to put over those of the pack (every word for a language without a pack).
@@ -32,13 +38,13 @@ A page that cannot use an import map provides every word in `labels` without `pa
 
 ## Using the parts
 
-The parts of the status page can be used one at a time in any page, as HTML elements (`wk-…`) or as Vue components. Both read and write the same saved answers (see "What the page saves"), and both take the words of the page from a language module such as `@wakariyasu/session-status/lang/en.js`. A page that loads the package resolves `vue`, `lucide/dist/esm/icons/`, `marked` and `@wakariyasu/session-status/lang/` as shown at the top, or lets its bundler resolve them from the package's `dependencies`.
+The parts of the status page can be used one at a time in any page, as HTML elements (`wk-…`) or as Vue components. Both read and write the same saved answers (see "What the page saves"), and both take the words of the page from a language module such as `@wakariyasu/session-status/lang/en.js`. A page that loads the package resolves `vue`, `lucide/dist/esm/icons/`, `marked` and `@wakariyasu/session-status/lang/` with the import map above, or lets its bundler resolve them from the package's `dependencies`.
 
 `@wakariyasu/session-status/components` exports `installStyles()`, which puts the parts' stylesheet into the document once, and `styles`, the same CSS as a string. Call `installStyles()` before the parts draw, whichever way you use them.
 
 The keys of the report and the shape of the data of each part are in [the reference of the skill](https://github.com/kulikala/wakariyasu/blob/main/skills/session-status/references/status-page.md).
 
-An *effort* is one line of work in a report (a project, a request), with its own state, tasks, decisions and deadlines, identified by its `id`; a *task* is one step inside an effort, and a *process* is an ordered row of steps with states. An *artifact host* is a service that publishes a page you write and runs it for its viewers (Claude artifacts is one); it offers the page `window.claude`, through which the page reaches the host's per-user database.
+An *effort* is one line of work in a report (a project, a request), with its own state, tasks, decisions and deadlines, identified by its `id`; a *task* is one step inside an effort, and a *process* is an ordered row of steps with states. An *artifact host* is a service that publishes a page you write and runs it for its viewers (an artifact viewer in a chat application is one); it offers the page `window.claude`, through which the page reaches the host's per-user database.
 
 ### Elements
 
@@ -69,21 +75,21 @@ An *effort* is one line of work in a report (a project, a request), with its own
 
 An element takes simple options as attributes in kebab-case. A list or an object goes in a child `<script type="application/json">`, which the element reads when it connects and then removes; the same data can be set as a property of the element.
 
-Elements for sections take `heading`, `heading-id`, `fold` (wraps the section in a fold with that summary) and `fold-open`.
+Elements for sections take `heading` (without it the element draws no heading), `heading-id`, `fold` (wraps the section in a fold with that summary) and `fold-open`. Every element except `wk-page`, `wk-tag`, `wk-fold`, `wk-reply-tray` and `wk-answer-sheet` also takes `accent` (one CSS color, or two separated by a space for the light and the dark appearance) and `words` (a JSON object whose keys are word keys of the language pack, replacing those words for this element). A page sets the colors of every part by setting custom properties on `:root`, outside any CSS layer, once for the light and once for the dark color scheme: `--color-page`, `--color-panel`, `--color-sunk` (backgrounds), `--color-ink`, `--color-muted`, `--color-line` (text and rules), `--color-accent` with `-soft` and `-ink`, and one color and its `-soft` variant for each state (`done`, `progress`, `process`, `decision`, `todo`, `problem`, `cancel`).
 
 | Element | Attributes | JSON child |
 |---|---|---|
 | `wk-page` | `lang`, `today` | the whole report |
-| `wk-header` | `page-title`, `as-of` | tasks, for the counts |
+| `wk-header` | `page-title`, `as-of`, `kind`, `no-counts`, `no-notice` | tasks, for the counts |
 | `wk-goal`, `wk-instruction` | `text` | text |
-| `wk-status` | | status items |
-| `wk-deliverables` | | items |
-| `wk-processes`, `wk-tasks` | `scope`, `messages` | processes, tasks |
-| `wk-decisions` | `scope`, `answer` | decisions |
-| `wk-deadlines` | `today`, `view` (`board`, `timeline` or `list`), `show-effort` | items |
+| `wk-status` | `layout` (`timeline` or `grid`) | status items |
+| `wk-deliverables` | `layout` (`list` or `grid`), `no-kind` | items |
+| `wk-processes`, `wk-tasks` | `scope`, `messages`; `wk-tasks` also `columns` (a comma-separated list of `number`, `task`, `state`, `notes`; the task column always shows) and `layout` (`auto`, `table` or `cards`) | processes, tasks |
+| `wk-decisions` | `scope`, `answer`, `layout` (`card` or `plain`), `no-note` | decisions |
+| `wk-deadlines` | `today`, `view` (`board`, `timeline` or `list`), `show-effort`, `views` (the views offered, of `board`, `timeline`, `list`), `no-legend` | items |
 | `wk-efforts-index` | `today` | efforts (taken from the `wk-effort` elements when absent) |
 | `wk-effort` | `index`, `total`, `today` | the effort; child HTML after the JSON is drawn below its sections |
-| `wk-custom` | `icon`, `markdown`, `html` | an object of the same keys, and `callout` |
+| `wk-custom` | `markdown`, `html` | an object of the same keys, and `callout` |
 | `wk-callout` | `tone` (`note`, `warn`, `decided`), `text` | text |
 | `wk-date-chip` | `date`, `today` | |
 | `wk-tag` | `name`, `kind` (`plain` or `effort`), `hue` | |
@@ -97,7 +103,7 @@ Keep the elements out of an element that a Vue app mounts: Vue's template compil
 
 ### Components
 
-`@wakariyasu/session-status/components` exports the same parts as Vue components, for a page of your own. Importing it draws nothing and reads no report from the document; mount the parts in your own Vue app. Every component takes `L`, the words of the page: an object from word key to text, such as the default export of `lang/en.js`.
+`@wakariyasu/session-status/components` exports the same parts as Vue components, for a page of your own. Importing it draws nothing and reads no report from the document; mount the parts in your own Vue app. Every component takes `L`, the words of the page: an object from word key to text, such as the default export of `lang/en.js`. The options of the elements are props of the components in camelCase, such as `layout`, `noNote`, `columns`, `views`, `noLegend`, `noKind`, `kind`, `noCounts` and `noNotice`.
 
 | Component | Main props | What it draws |
 |---|---|---|
@@ -126,3 +132,7 @@ Where the host gives the page a database for each user, as an artifact host can,
 ## Language files
 
 `dist/lang/<code>.js` is a module whose default export is the words of `skills/session-status/lang/<code>/labels.json`, written when the package is built.
+
+## License
+
+MIT

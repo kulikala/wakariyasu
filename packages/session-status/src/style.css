@@ -34,7 +34,59 @@
 
 @layer components {
   .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+  /* A section heading. Every section draws its heading through SectionHeading, so they share one look (I-19). */
+  .wk-heading { display: flex; align-items: center; gap: 0.5rem; margin: 0; font-size: 0.75rem; line-height: 1.4; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--color-muted); }
+  .wk-heading-icon { display: flex; flex-shrink: 0; }
   .tray { padding-bottom: env(safe-area-inset-bottom, 0px); }
+  /* Something the reader presses (a button, a link, a switch): its look changes on hover and on focus. */
+  .press { cursor: pointer; border-radius: 0.375rem; transition: background-color 0.15s, color 0.15s; }
+  .press:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 1px; }
+  /* A fold, the same for a folded section, an effort's sections and wk-fold around hand-written HTML. */
+  .wk-fold { border: 1px solid var(--color-line); border-radius: 0.75rem; background: var(--color-panel); }
+  .wk-fold > summary { display: flex; align-items: center; gap: 0.5rem; padding: 0.625rem 0.875rem; cursor: pointer; font-size: 0.9rem; font-weight: 600; border-radius: 0.75rem; list-style: none; }
+  .wk-fold > summary::-webkit-details-marker { display: none; }
+  /* The caret points right while closed and down while open. */
+  .wk-fold > summary::before { content: ""; flex: none; width: 0.5rem; height: 0.5rem; margin-right: 0.25rem; border-right: 2px solid var(--color-muted); border-bottom: 2px solid var(--color-muted); transform: rotate(-45deg); transition: transform 0.15s; }
+  .wk-fold[open] > summary::before { transform: rotate(45deg); }
+  .wk-fold[open] > summary { border-bottom-left-radius: 0; border-bottom-right-radius: 0; }
+  .wk-fold > summary:focus-visible { outline: 2px solid var(--color-accent); outline-offset: -2px; border-radius: 0.75rem; }
+  .wk-fold[open] > summary { border-bottom: 1px solid var(--color-line); }
+  .wk-fold > :not(summary) { margin: 0.875rem; }
+  .wk-fold-count { margin-left: auto; font-size: 0.75rem; font-weight: 400; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+  /* A rule with words in the middle, before and after the efforts. */
+  /* An effort: its kicker in the effort's color, and a rule in that color under its heading. */
+  .wk-effort-kicker { color: oklch(var(--wk-hue-fg-l) 0.13 var(--wk-effort-hue)); }
+  .wk-effort-head { border-bottom: 2px solid oklch(0.6 0.13 var(--wk-effort-hue) / 0.35); }
+  /* The tile behind a deliverable's icon, tinted by the kind. */
+  .wk-kind-icon { background: oklch(var(--wk-hue-bg-l) 0.03 var(--wk-kind-hue)); color: oklch(var(--wk-hue-ic-l) 0.12 var(--wk-kind-hue)); }
+  /* A figure written as SVG in a custom section: without a size of its own it keeps the size of a figure in the text,
+     and its words and bars take the page's colors instead of black. */
+  .md-body svg { color: var(--color-ink); }
+  .md-body svg:not([width]) { width: 100%; max-width: 28rem; height: auto; }
+  .md-body svg text:not([fill]) { fill: currentColor; }
+  .md-body svg :is(rect, circle, path, polygon):not([fill]) { fill: var(--color-accent); }
+  /* The text the copy button copies stands apart from the page's sections: a dashed frame on a sunken ground. */
+  .wk-sheet { border-style: dashed; border-radius: 0.875rem; background: var(--color-sunk); }
+  .wk-sheet > summary { color: var(--color-muted); font-size: 0.88rem; }
+  .wk-sheet[open] > summary { border-bottom-style: dashed; }
+  /* The timeline of deadlines: a column of effort names that stays in place while the days scroll. A section with one
+     effort has no name column. Below 640px the column keeps only the effort's mark. */
+  .wk-tl { --wk-tl-name: 11rem; }
+  .wk-tl-name { width: var(--wk-tl-name); }
+  .wk-tl-single { --wk-tl-name: 0px; }
+  .wk-tl-single .wk-tl-name { display: none !important; }
+  .wk-tl-lane-name { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+  @media (max-width: 640px) { .wk-tl { --wk-tl-name: 9rem; } .wk-tl:not(.wk-tl-single) .wk-tl-name { padding-left: 0.625rem; padding-right: 0.5rem; font-size: 0.75rem; } }
+  .wk-tl-mark { background: oklch(0.55 0.14 var(--wk-lane-hue)); box-shadow: 0 0 0 1px oklch(0.55 0.14 var(--wk-lane-hue)); }
+  .wk-tl-mark.is-over { background: var(--color-problem); box-shadow: 0 0 0 1px var(--color-problem); }
+  .wk-tl-card { background: var(--color-panel); border-color: oklch(0.82 0.06 var(--wk-lane-hue)); border-left-color: oklch(0.55 0.14 var(--wk-lane-hue)); box-shadow: 0 1px 3px rgb(0 0 0 / 0.06); }
+  .wk-tl-card .wk-tl-when { color: oklch(var(--wk-hue-ic-l) 0.12 var(--wk-lane-hue)); }
+  .wk-tl-card.is-over { background: var(--color-problem-soft); border-color: color-mix(in oklab, var(--color-problem) 35%, transparent); border-left-color: var(--color-problem); }
+  .wk-tl-card.is-over .wk-tl-when { color: var(--color-problem); }
+  @media (hover: hover) { .wk-tl-card:hover { z-index: 4; box-shadow: 0 4px 12px rgb(0 0 0 / 0.12); } }
+  .wk-divider { display: flex; align-items: center; gap: 0.875rem; margin: 0; color: var(--color-muted); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em; }
+  .wk-divider::before, .wk-divider::after { content: ""; flex: 1; border-top: 1px solid var(--color-line); }
+  .wk-divider:empty { gap: 0; }
   .read { margin-inline: -0.375rem; padding-inline: 0.375rem; border-radius: 0.375rem; transition: background-color 0.15s; }
   .read-row, .read-card { transition: background-color 0.15s; }
   .read-row.is-open, .read-row.is-open + .note-row, .read-card.is-open { background-color: color-mix(in oklab, var(--color-accent) 6%, var(--color-panel)); }
@@ -60,22 +112,55 @@
   .step-noted.is-lit { background-color: color-mix(in oklab, var(--color-accent) 8%, transparent); }
   .step-noted:focus-visible { outline: 2px solid var(--color-accent); }
   @media (min-width: 48rem) { .step-note { font-size: 0.875rem; } }
-  .tray-input { height: 2.5rem; transition: height 0.18s ease; }
-  .tray:not(.is-open) .tray-input { white-space: nowrap; overflow: hidden; }
-  .tray.is-open .tray-input { height: min(9.5rem, 35dvh); resize: vertical; }
+  .tray-input { min-height: 2.5rem; overflow-y: auto; overflow-wrap: anywhere; transition: height 0.18s ease; }
   @media (prefers-reduced-motion: reduce) { .tray-input { transition: none; } }
   @media (hover: hover) {
     .read:hover, .read-row:hover { background-color: color-mix(in oklab, var(--color-accent) 8%, transparent); }
     .read-card:hover { background-color: color-mix(in oklab, var(--color-accent) 5%, var(--color-panel)); }
     .read-row:hover .note-toggle, .read-card:hover .note-toggle { opacity: 1; }
+    .md-body a:hover { color: var(--color-ink); text-decoration-thickness: 2px; }
     .note-toggle:hover { background-color: color-mix(in oklab, var(--color-accent) 10%, transparent); }
+    .press:hover, .wk-fold > summary:hover { background-color: color-mix(in oklab, var(--color-accent) 10%, transparent); }
   }
 }
 
-:root { color-scheme: light; --cat-fg-l: 46%; --cat-bg-l: 95.5%; --cat-bd-l: 87%; }
+/* The colors of the dark appearance sit in the theme layer, like the light ones Tailwind writes from @theme, so that a
+   page's own unlayered values for the same --color-* tokens win in both appearances. The color-scheme stays outside a
+   layer, so that form controls and scrollbars follow the appearance even where the host sets color-scheme itself. */
+@layer theme {
+  :root { --wk-text-cursor: auto; --cat-fg-l: 46%; --cat-bg-l: 95.5%; --cat-bd-l: 87%; --wk-hue-fg-l: 0.5; --wk-hue-bg-l: 0.95; --wk-hue-ic-l: 0.45; }
 
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --color-page: #161513;
+      --color-panel: #1f1d1a;
+      --color-sunk: #2a2723;
+      --color-ink: #ece8e1;
+      --color-muted: #a59e93;
+      --color-line: #38342e;
+      --color-accent: #8fb0d9;
+      --color-accent-soft: #24303f;
+      --color-accent-ink: #10161e;
+      --color-done: #6cc28e;
+      --color-progress: #7ea8e6;
+      --color-process: #e0a84f;
+      --color-decision: #c79be3;
+      --color-todo: #aaa39a;
+      --color-problem: #ec8576;
+      --color-cancel: #8f897f;
+      --color-done-soft: #1d3125;
+      --color-progress-soft: #1d2a3d;
+      --color-process-soft: #352a17;
+      --color-decision-soft: #2f2238;
+      --color-todo-soft: #2b2824;
+      --color-problem-soft: #3a211d;
+      --color-cancel-soft: #282522;
+      --cat-fg-l: 82%; --cat-bg-l: 27%; --cat-bd-l: 38%; --wk-hue-fg-l: 0.78; --wk-hue-bg-l: 0.3; --wk-hue-ic-l: 0.82;
+      --wk-text-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='24' viewBox='0 0 16 24'%3E%3Cpath d='M4 1.5h3l1 1 1-1h3v2.5H9.75v16H12v2.5H9l-1-1-1 1H4V20h2.25V4H4z' fill='%23f4f2ee' stroke='%23161513' stroke-width='1'/%3E%3C/svg%3E") 8 12, text;
+    }
+  }
+
+  :root[data-theme="dark"] {
     --color-page: #161513;
     --color-panel: #1f1d1a;
     --color-sunk: #2a2723;
@@ -99,37 +184,20 @@
     --color-todo-soft: #2b2824;
     --color-problem-soft: #3a211d;
     --color-cancel-soft: #282522;
-    --cat-fg-l: 82%; --cat-bg-l: 27%; --cat-bd-l: 38%;
-    color-scheme: dark;
+    --cat-fg-l: 82%; --cat-bg-l: 27%; --cat-bd-l: 38%; --wk-hue-fg-l: 0.78; --wk-hue-bg-l: 0.3; --wk-hue-ic-l: 0.82;
+    --wk-text-cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='24' viewBox='0 0 16 24'%3E%3Cpath d='M4 1.5h3l1 1 1-1h3v2.5H9.75v16H12v2.5H9l-1-1-1 1H4V20h2.25V4H4z' fill='%23f4f2ee' stroke='%23161513' stroke-width='1'/%3E%3C/svg%3E") 8 12, text;
   }
 }
 
-:root[data-theme="dark"] {
-  --color-page: #161513;
-  --color-panel: #1f1d1a;
-  --color-sunk: #2a2723;
-  --color-ink: #ece8e1;
-  --color-muted: #a59e93;
-  --color-line: #38342e;
-  --color-accent: #8fb0d9;
-  --color-accent-soft: #24303f;
-  --color-accent-ink: #10161e;
-  --color-done: #6cc28e;
-  --color-progress: #7ea8e6;
-  --color-process: #e0a84f;
-  --color-decision: #c79be3;
-  --color-todo: #aaa39a;
-  --color-problem: #ec8576;
-  --color-cancel: #8f897f;
-  --color-done-soft: #1d3125;
-  --color-progress-soft: #1d2a3d;
-  --color-process-soft: #352a17;
-  --color-decision-soft: #2f2238;
-  --color-todo-soft: #2b2824;
-  --color-problem-soft: #3a211d;
-  --color-cancel-soft: #282522;
-  --cat-fg-l: 82%; --cat-bg-l: 27%; --cat-bd-l: 38%;
-  color-scheme: dark;
+:root { color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { color-scheme: dark; } }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+/* The system's text cursor is black, which a dark page hides; the dark theme draws a light one, and the caret of a
+   field takes the accent so that it shows on either theme. */
+@layer base {
+  :where(textarea, input:not([type="checkbox"], [type="radio"], [type="button"], [type="submit"])) { caret-color: var(--color-accent); cursor: var(--wk-text-cursor); }
+  :where(p, li, td, th, h1, h2, h3, h4, dd, dt, blockquote, pre, figcaption) { cursor: var(--wk-text-cursor); }
 }
 
 .wakariyasu-copy-selection {

@@ -1,6 +1,10 @@
 # @wakariyasu/session-status
 
-Draws the status page that the skill `session-status` of [wakariyasu](https://github.com/kulikala/wakariyasu) builds with `skills/session-status/scripts/build.py`. The package is an ES module that imports its dependencies and its words modules by name. The page resolves those names, for example with an import map that points each name to a file of the version in this package's `dependencies`, served from a CDN or from any other place:
+Draws the status page of the skill `session-status` of [wakariyasu](https://github.com/kulikala/wakariyasu), and offers the page's parts (decisions, tasks, deadlines and others) for use in any page. wakariyasu is a set of rules and skills that make an AI agent report in terms a reader can follow.
+
+The skill has the agent write a *report*, a JSON file of what it is doing and what it needs the reader to decide, and `skills/session-status/scripts/build.py` turns the report into the page. A *language pack* is the module `lang/<code>.js` of this package, with the words of one language. *Labels* are words you give directly, and they override those of the pack.
+
+Install it with `npm install @wakariyasu/session-status`, or load it from a CDN such as jsDelivr (`https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.4.0/dist/index.js`). The package is an ES module that imports its dependencies and its language packs by name. The page that loads it resolves those names, for example with an import map that points each name to a file of the version in `dependencies` of this package's `package.json`, served from a CDN or from any other place:
 
 ```html
 <script type="importmap">
@@ -15,11 +19,11 @@ Draws the status page that the skill `session-status` of [wakariyasu](https://gi
 <script type="module">import '@wakariyasu/session-status'</script>
 ```
 
-A page that cannot use an import map provides every word in `labels` without `pack`; the package then imports no words module by name. Its other imports must then come as URLs, as in an ES module build of the package in which a CDN has replaced each name with a URL.
+A page that cannot use an import map provides every word in `labels` without `pack`; the package then imports no language pack by name. Its other imports must then come as URLs, as in an ES module build of the package in which a CDN has replaced each name with a URL.
 
 ## What the page provides
 
-- The names this package imports, resolved (see above): `vue`, `lucide/dist/esm/icons/`, `@wakariyasu/copy-selection`, `@wakariyasu/link-card` and `@wakariyasu/session-status/lang/`.
+- The names this package imports, resolved (see above): `vue`, `lucide/dist/esm/icons/`, `marked`, `@wakariyasu/copy-selection`, `@wakariyasu/link-card` and `@wakariyasu/session-status/lang/`.
 - `globalThis.wakariyasuPage = { lang, labels, pack }`, set by a script before the package.
   - `pack`: the code of the language pack whose words the package imports, as `@wakariyasu/session-status/lang/<pack>.js`. Absent for a language without a pack.
   - `labels`: the words to put over those of the pack (every word for a language without a pack).
@@ -28,27 +32,96 @@ A page that cannot use an import map provides every word in `labels` without `pa
 
 ## Using the parts
 
-`@wakariyasu/session-status/components` exports the parts of the page as Vue components, for a page of your own. Importing it draws nothing and reads no report from the document; mount the parts in your own Vue app. It imports `vue` and `lucide/dist/esm/icons/` by name: resolve them with the import map shown above, or let your bundler resolve them from the package's `dependencies`.
+The parts of the status page can be used one at a time in any page, as HTML elements (`wk-…`) or as Vue components. Both read and write the same saved answers (see "What the page saves"), and both take the words of the page from a language module such as `@wakariyasu/session-status/lang/en.js`. A page that loads the package resolves `vue`, `lucide/dist/esm/icons/`, `marked` and `@wakariyasu/session-status/lang/` as shown at the top, or lets its bundler resolve them from the package's `dependencies`.
 
-The report is the JSON that the skill's `build.py` checks; its keys are described in [the reference of the skill](https://github.com/kulikala/wakariyasu/blob/main/skills/session-status/references/status-page.md). Every component takes `L`, the words of the page: an object from word key to text, such as the default export of `@wakariyasu/session-status/lang/en.js` or `lang/ja.js`. A section whose part of the report is empty draws nothing.
+`@wakariyasu/session-status/components` exports `installStyles()`, which puts the parts' stylesheet into the document once, and `styles`, the same CSS as a string. Call `installStyles()` before the parts draw, whichever way you use them.
 
-| Component | Props | What it draws |
+The keys of the report and the shape of the data of each part are in [the reference of the skill](https://github.com/kulikala/wakariyasu/blob/main/skills/session-status/references/status-page.md).
+
+An *effort* is one line of work in a report (a project, a request), with its own state, tasks, decisions and deadlines, identified by its `id`; a *task* is one step inside an effort, and a *process* is an ordered row of steps with states. An *artifact host* is a service that publishes a page you write and runs it for its viewers (Claude artifacts is one); it offers the page `window.claude`, through which the page reaches the host's per-user database.
+
+### Elements
+
+`@wakariyasu/session-status/elements` exports `defineElements(options)`. Importing the module registers nothing; call `defineElements` after `installStyles()`. It registers the elements that are not registered yet and returns a promise that settles when they are.
+
+```html
+<script type="module">
+  import { installStyles } from '@wakariyasu/session-status/components'
+  import { defineElements } from '@wakariyasu/session-status/elements'
+
+  installStyles()
+  await defineElements({ lang: 'en' })
+</script>
+
+<wk-decisions heading="Agenda" answer>
+  <script type="application/json">
+    [{ "id": "order", "number": 1, "question": "Which item first?", "options": [{ "letter": "A", "text": "Budget" }, { "letter": "B", "text": "Schedule" }] }]
+  </script>
+</wk-decisions>
+<wk-reply-tray></wk-reply-tray>
+```
+
+| Option of `defineElements` | Meaning |
+|---|---|
+| `lang` | The code of a language pack to load, such as `"ja"`. Needs the import map entry for `@wakariyasu/session-status/lang/`. |
+| `labels` | Words that go over those of the pack. On a page that cannot use an import map, give every word here. |
+| `standalone` | `true` by default: a part placed alone shows no input field unless it is given the attribute `messages` (`wk-tasks`, `wk-processes`) or `answer` (`wk-decisions`). `false` shows every input field. |
+
+An element takes simple options as attributes in kebab-case. A list or an object goes in a child `<script type="application/json">`, which the element reads when it connects and then removes; the same data can be set as a property of the element.
+
+Elements for sections take `heading`, `heading-id`, `fold` (wraps the section in a fold with that summary) and `fold-open`.
+
+| Element | Attributes | JSON child |
 |---|---|---|
-| `StatusPage` | `data` (the report), `L` | The whole page, with the user's input kept in the browser |
-| `PageHeader` | `title`, `asOf`, `tasks`, `L` | The title, and a bar that counts the tasks by state |
-| `GoalSection` | `text` (the report's `goal`), `L` | The current goal |
-| `InstructionSection` | `text` (the report's `instruction`), `L` | The latest instruction |
+| `wk-page` | `lang`, `today` | the whole report |
+| `wk-header` | `page-title`, `as-of` | tasks, for the counts |
+| `wk-goal`, `wk-instruction` | `text` | text |
+| `wk-status` | | status items |
+| `wk-deliverables` | | items |
+| `wk-processes`, `wk-tasks` | `scope`, `messages` | processes, tasks |
+| `wk-decisions` | `scope`, `answer` | decisions |
+| `wk-deadlines` | `today`, `view` (`board`, `timeline` or `list`), `show-effort` | items |
+| `wk-efforts-index` | `today` | efforts (taken from the `wk-effort` elements when absent) |
+| `wk-effort` | `index`, `total`, `today` | the effort; child HTML after the JSON is drawn below its sections |
+| `wk-custom` | `icon`, `markdown`, `html` | an object of the same keys, and `callout` |
+| `wk-callout` | `tone` (`note`, `warn`, `decided`), `text` | text |
+| `wk-date-chip` | `date`, `today` | |
+| `wk-tag` | `name`, `kind` (`plain` or `effort`), `hue` | |
+| `wk-fold` | `summary`, `open` | none; the child HTML goes inside |
+| `wk-reply-tray` | | |
+| `wk-answer-sheet` | | |
+
+`wk-page` draws a whole report and is placed before the other `wk-` elements. `wk-reply-tray` is the box for an overall message with the button that copies the answers; place it once when a part on the page takes an answer. `wk-answer-sheet` shows the text the button copies, folded. `scope` takes the `id` of an effort, so that the answers of a part belong to that effort. The data of each kind has the shape of the same data in the report ([the reference of the skill](https://github.com/kulikala/wakariyasu/blob/main/skills/session-status/references/status-page.md)); the choice of parts is described in [the parts of `compose-page`](https://github.com/kulikala/wakariyasu/blob/main/skills/compose-page/references/page-parts.md).
+
+Keep the elements out of an element that a Vue app mounts: Vue's template compiler drops their JSON children.
+
+### Components
+
+`@wakariyasu/session-status/components` exports the same parts as Vue components, for a page of your own. Importing it draws nothing and reads no report from the document; mount the parts in your own Vue app. Every component takes `L`, the words of the page: an object from word key to text, such as the default export of `lang/en.js`.
+
+| Component | Main props | What it draws |
+|---|---|---|
+| `StatusPage` | `data` (the report), `L`, `today` | The whole page |
+| `PageHeader` | `title`, `asOf`, `tasks`, `decisions`, `L` | The title and a bar that counts the tasks by state |
+| `GoalSection`, `InstructionSection` | `text`, `L` | The goal, the latest instruction |
 | `StatusSection` | `status`, `L` | The latest status |
-| `ProcessesSection` | `processes`, `L`, `notes` | The process of each effort, with a note box on each step |
-| `TasksSection` | `tasks`, `L`, `notes`; emits `jump` with a decision's number | The task table, with a note box on each task |
-| `DecisionsSection` | `decisions` (each with an `options` array, empty for a question without options), `L`, `answers` | The decision questions |
-| `ExtraSections` | `sections`, `place` | The report's own sections (the key `sections`) placed at `place` |
-| `AnswerSheet` | `text`, `failed` (true after the copy button failed), `L`; exposes `select()`, which selects the text | The text the copy button copies, for copying by hand |
-| `ReplyTray` | `v-model` (the message to the agent), `decisions`, `answered` (a function that tells whether a decision is answered), `noteCount`, `progressText`, `copyLabel`, `copied`, `L`; emits `jump` with a decision's number, and `copy` when the copy button is pressed | The bar at the bottom of the page with the progress, the message box and the copy button. It shows what you pass and copies nothing itself; `StatusPage` shows how the page computes these values |
+| `Deliverables` | `items`, `L` | What the work produced, with an icon for each kind |
+| `ProcessesSection` | `processes`, `scope`, `messages`, `L` | The process of each effort, with a message box on each step |
+| `TasksSection` | `tasks`, `scope`, `messages`, `L`; emits `jump` with a decision's number | The task table |
+| `DecisionsSection` | `decisions`, `scope`, `answer`, `L` | The decision questions, with one or several options chosen, in one list or in several lists answered together |
+| `Deadlines` | `items`, `efforts`, `view`, `today`, `showEffort`, `L` | Deadlines as a board, a timeline or a list |
+| `EffortsIndex`, `Effort` | `efforts`, or `effort`, `index`, `total`, `today`, `L` | The index of efforts, and one effort with its sections |
+| `Custom`, `Callout` | `heading`, `icon`, `markdown`, `html`, `callout`; `tone`, `text` | A section of your own; a highlighted box |
+| `DateChip`, `Tag`, `Fold` | `date`, `today`; `name`, `kind`, `hue`; `summary`, `open` | A date with its nearness, a label, a fold |
+| `AnswerSheet`, `ReplyTray` | `text`, `open`, `countText`, `L`; `v-model`, `copyLabel`, `copied`, `countText`, `L` | The answer text, and the bar at the bottom with the message box and the copy button |
 
-The components that take the user's input write it into an object made with Vue's `reactive()` that you create and pass in: `notes` keyed by the task's index (`TasksSection`) or by `<process index>-<step index>` (`ProcessesSection`), counting from 0, and `answers` keyed by each decision's `number`, with `{ choice, note }` filled in for every decision. `buildAnswerText({ data, decisions, answers, overall, taskNotes, processNotes, L })` returns the text the copy button copies, where `overall` is the message to the agent and `taskNotes` and `processNotes` are the two `notes` objects.
+Section components also take `heading`, `id` and `hideHeading`. The package also exports helpers: `renderMarkdown`, `buildAnswerText`, `copyAndRecord`, the deadline functions (`collectDeadlines`, `groupDeadlines`, `timelineRows` and others), and the store (`getStore`, `PageStore`). Their types come with the package.
 
-The parts are styled by the package's stylesheet. `@wakariyasu/session-status/components` exports it as `styles`, a string of CSS, together with `installStyles()`, which puts it into the document once.
+## What the page saves
+
+The answers a reader has entered and not yet sent (chosen options, messages, instructions to an effort and the message at the bottom) are kept in one store shared by the page, the elements and the components. The store saves them in the browser's `localStorage` under the report's `pageId` (a default name when there is none), reads them back when the page opens and keeps the answers of items that still exist; the drafts of an item that is gone are dropped, and the tray says so. Messages that were in a copied answer text are cleared when the page opens with an updated report, because the agent has received them; a message changed after the copy stays. A browser that cannot store tells the reader that an update clears the drafts.
+
+Where the host gives the page a database for each user, as an artifact host can, the store also saves the state there, in the document `wakariyasu-<pageId>` under `data/users/<the user's id>/`, so that the answers follow the user to another device; the newer value of each item wins. The page looks for the database through `window.claude`, and without one it works from `localStorage` alone. The host must allow each user to read and write only their own folder. `getStore({ pageId, db, storage, labels, lang, standalone })` creates the store before the first part draws; `db: null` turns the database off.
 
 ## Language files
 

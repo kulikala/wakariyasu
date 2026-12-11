@@ -10,8 +10,8 @@ export interface Block {
   lines: TextPart[][]
 }
 
-export const fill = (text: string, values: Record<string, string | number>): string =>
-  text.replace(/\{(\w+)\}/g, (all, key) => key in values ? String(values[key]) : all)
+export const fill = (text: string | undefined, values: Record<string, string | number>): string =>
+  (text ?? '').replace(/\{(\w+)\}/g, (all, key) => key in values ? String(values[key]) : all)
 
 // A link is a bare URL, or [text](URL) when the report names the page (such as an artifact's title).
 export function links (text: string): TextPart[] {

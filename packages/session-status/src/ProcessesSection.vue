@@ -1,20 +1,30 @@
 <template>
-  <section v-if="processes.length" class="flex flex-col gap-3" aria-labelledby="h-processes">
-    <SectionHeading id="h-processes" :icon="workflow" :label="L.processes" />
-    <Processes :processes="processes" :L="L" :notes="notes" />
+  <section v-if="processes.length" class="flex flex-col gap-3" :aria-labelledby="hideHeading ? undefined : headingId" :aria-label="hideHeading ? label : undefined">
+    <SectionHeading :id="headingId" :icon="workflow" :label="label" :hidden="hideHeading" />
+    <Processes :processes="processes" :L="L" :notes="notes" :scope="scope" :messages="messages" />
   </section>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import Processes from './Processes.vue'
 import SectionHeading from './SectionHeading.vue'
 import workflow from 'lucide/dist/esm/icons/workflow.mjs'
-import type { Process, ProcessNotes } from './types.ts'
+import type { ProcessNotes } from './types.ts'
+import type { ProcessLike } from './Processes.vue'
 
 // The user's notes are written into notes, a reactive object keyed by "<process index>-<step index>".
-withDefaults(defineProps<{ processes?: Process[]; L?: Record<string, string>; notes?: ProcessNotes }>(), {
+const props = withDefaults(defineProps<{ processes?: ProcessLike[]; L?: Record<string, string>; notes?: ProcessNotes; scope?: string | null; messages?: boolean; hideHeading?: boolean; id?: string; heading?: string }>(), {
   processes: () => [],
   L: () => ({}),
-  notes: () => ({})
+  notes: () => ({}),
+  scope: null,
+  messages: undefined,
+  hideHeading: false,
+  id: '',
+  heading: ''
 })
+
+const headingId = computed(() => props.id || 'h-processes')
+const label = computed(() => props.heading || props.L.processes || '')
 </script>

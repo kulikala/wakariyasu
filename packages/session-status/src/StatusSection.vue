@@ -1,15 +1,22 @@
 <template>
-  <section v-if="status && status.length" class="flex flex-col gap-3" aria-labelledby="h-status">
-    <SectionHeading id="h-status" :icon="activity" :label="L.status" />
-    <Status :status="status" :L="L" />
+  <section v-if="status && status.length" class="flex flex-col gap-3" :aria-labelledby="hideHeading ? undefined : headingId" :aria-label="hideHeading ? label : undefined">
+    <SectionHeading :id="headingId" :icon="activity" :label="label" :hidden="hideHeading" />
+    <Status :status="status" :L="L" :layout="layout" />
   </section>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue'
 import Status from './Status.vue'
 import SectionHeading from './SectionHeading.vue'
 import activity from 'lucide/dist/esm/icons/activity.mjs'
 import type { StatusItem } from './types.ts'
+import type { StatusEntry } from './types.ts'
 
-withDefaults(defineProps<{ status?: string | StatusItem[]; L?: Record<string, string> }>(), { status: '', L: () => ({}) })
+const props = withDefaults(defineProps<{ status?: string | (StatusItem | StatusEntry)[]; L?: Record<string, string>; hideHeading?: boolean; id?: string; heading?: string; layout?: 'timeline' | 'grid' }>(), {
+  status: '', L: () => ({}), hideHeading: false, id: '', heading: '', layout: 'timeline'
+})
+
+const headingId = computed(() => props.id || 'h-status')
+const label = computed(() => props.heading || props.L.status || '')
 </script>

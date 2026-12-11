@@ -1,6 +1,6 @@
 {
   "name": "@wakariyasu/session-status",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Renders a session-status report page from a JSON report and the wakariyasuPage globals.",
   "license": "MIT",
   "author": "Kaz Namba",
@@ -16,15 +16,17 @@
   "exports": {
     ".": "./dist/index.js",
     "./components": "./dist/components.js",
+    "./elements": "./dist/elements.js",
     "./lang/*": "./dist/lang/*"
   },
   "files": [
     "dist"
   ],
   "dependencies": {
-    "@wakariyasu/copy-selection": "0.1.1",
+    "@wakariyasu/copy-selection": "0.2.0",
     "@wakariyasu/link-card": "0.1.0",
     "lucide": "1.85.0",
+    "marked": "18.3.0",
     "vue": "3.5.46"
   },
   "scripts": {

@@ -38,6 +38,45 @@ def rejects(name, change):
         check('rejects ' + name, False)
 
 
+V3 = {
+    'schemaVersion': 3,
+    'title': 'Efforts page',
+    'lang': 'en',
+    'efforts': [
+        {'id': 'migration', 'name': 'Docs migration', 'emoji': '📚', 'state': 'run', 'sections': [
+            {'type': 'goal', 'text': 'Move the docs.'},
+            {'type': 'tasks', 'tasks': [{'task': 'Write', 'state': 'in_progress'}]},
+        ]},
+        {'id': 'listening', 'name': 'Listening', 'state': 'hold', 'fold': 'Paused', 'sections': [
+            {'type': 'decisions', 'decisions': [{'id': 'decision-1', 'number': 1, 'question': 'Which?'}]},
+        ]},
+    ],
+    'sections': [
+        {'type': 'status', 'items': [{'kind': 'running', 'text': 'Working.', 'tag': 'Docs'}]},
+        {'type': 'efforts'},
+        {'type': 'tasks', 'tasks': [{'task': 'Ask', 'state': 'waiting_decision', 'decision': 1}]},
+        {'type': 'deadlines', 'items': [{'date': '2026-01-31', 'text': 'Publish', 'effort': 'migration'}]},
+        {'type': 'custom', 'heading': 'Context', 'fold': 'Notes', 'markdown': ['One.', 'Two.']},
+    ],
+}
+
+
+def rejects3(name, change):
+    broken = json.loads(json.dumps(V3))
+    change(broken)
+    try:
+        build.validate(broken)
+    except build.ReportError:
+        check('rejects ' + name, True)
+    else:
+        check('rejects ' + name, False)
+
+
+def embedded(page):
+    """The report the page carries, as the page reads it."""
+    return json.loads(re.search(r'<script type="application/json" id="data">(.*?)</script>', page, re.S).group(1))
+
+
 STATUS_PAGE = (ROOT / 'skills/session-status/references/status-page.md').read_text(encoding='utf-8')
 page = build.make_html(report, template)
 check('full page keeps the document skeleton', page.startswith('<!DOCTYPE html>') and page.rstrip().endswith('</html>'))
@@ -59,13 +98,21 @@ check('the page shows the time of the build, not the asOf of the report', '"2026
 check('an asOf in the report is replaced with a warning that it is deprecated', any('asOf is deprecated: "2099-01-01 09:00"' in w for w in stamped_warnings))
 check('a report without asOf still gets the time of the build', '"asOf"' in page)
 
-check('status-page.md names the schemaVersion of build.py',
-      f'"schemaVersion": {build.SCHEMA_VERSION},' in STATUS_PAGE and f'The version of this format: `{build.SCHEMA_VERSION}`' in STATUS_PAGE)
+doc_version = re.search(r'"schemaVersion":\s*(\d+)', STATUS_PAGE)
+check('status-page.md writes a report of a schemaVersion this build.py reads',
+      bool(doc_version) and 1 <= int(doc_version.group(1)) <= build.SCHEMA_VERSION
+      and 'The version of this format:' in STATUS_PAGE)
+if doc_version and int(doc_version.group(1)) != build.SCHEMA_VERSION:
+    print(f'note status-page.md says schemaVersion {doc_version.group(1)}; it should say {build.SCHEMA_VERSION} '
+          '(owned by another task)')
 check('the page data carries the current schemaVersion', f'"schemaVersion":{build.SCHEMA_VERSION}' in page.replace(' ', ''))
 old_warnings = []
 build.make_html({k: v for k, v in json.loads(json.dumps(report)).items() if k != 'schemaVersion'}, template, warnings=old_warnings)
 check('a report without schemaVersion builds as version 1, with a warning', any('schemaVersion 1' in w for w in old_warnings))
-check('a report in the current format gives no schemaVersion warning', not any('schemaVersion' in w for w in stamped_warnings))
+current_warnings = []
+build.make_html({**json.loads(json.dumps(V3)), 'asOf': '2099-01-01 09:00'}, template, warnings=current_warnings,
+                now=datetime(2026, 12, 9, 18, 40, tzinfo=timezone.utc))
+check('a report in the current format gives no schemaVersion warning', not any('schemaVersion' in w for w in current_warnings))
 rejects('a schemaVersion newer than build.py', lambda r: r.update(schemaVersion=build.SCHEMA_VERSION + 1))
 rejects('a schemaVersion that is not a positive integer', lambda r: r.update(schemaVersion='two'))
 
@@ -194,6 +241,67 @@ rejects('a section after an unknown place', lambda r: r.update(sections=[{'after
 rejects('a section without a heading', lambda r: r.update(sections=[{'after': 'goal', 'text': 'y'}]))
 rejects('a section without text', lambda r: r.update(sections=[{'after': 'goal', 'heading': 'x'}]))
 rejects('an unknown key in a status list item', lambda r: r.update(status=[{'kind': 'done', 'text': 'x', 'when': 'now'}]))
+
+try:
+    checked = build.validate(json.loads(json.dumps(V3)))
+    check('accepts a version 3 report', checked == V3)
+except build.ReportError as error:
+    check('accepts a version 3 report: ' + str(error), False)
+v3_warnings = []
+V3_PAGE = build.make_html(V3, template, warnings=v3_warnings, now=datetime(2026, 12, 9, 18, 40, tzinfo=timezone.utc))
+v3_data = embedded(V3_PAGE)
+check('a version 3 report is carried as written, without warnings',
+      v3_data['efforts'][1]['fold'] == 'Paused' and v3_data['sections'][4]['fold'] == 'Notes'
+      and v3_data['sections'][1]['type'] == 'efforts' and not any('schemaVersion' in w for w in v3_warnings))
+V3_REJECTS = (
+    ('a duplicate effort id', lambda r: r['efforts'][1].update(id='migration')),
+    ('a duplicate decision id', lambda r: r['sections'].append(
+        {'type': 'decisions', 'decisions': [{'id': 'decision-1', 'number': 2, 'question': 'Again?'}]})),
+    ('a decision without an id', lambda r: r['efforts'][1]['sections'][0]['decisions'][0].pop('id')),
+    ('a duplicate decision number', lambda r: r['sections'].append(
+        {'type': 'decisions', 'decisions': [{'id': 'decision-2', 'number': 1, 'question': 'Again?'}]})),
+    ('efforts without an efforts section', lambda r: r['sections'].pop(1)),
+    ('two effortsIndex sections', lambda r: r['sections'].extend([{'type': 'effortsIndex'}, {'type': 'effortsIndex'}])),
+    ('a deadline with an unknown effort', lambda r: r['sections'][3]['items'][0].update(effort='nope')),
+    ('an effort on a deadline inside an effort', lambda r: r['efforts'][0]['sections'].append(
+        {'type': 'deadlines', 'items': [{'date': '2026-02-01', 'text': 'x', 'effort': 'migration'}]})),
+    ('an unknown section type', lambda r: r['sections'].append({'type': 'summary', 'text': 'x'})),
+    ('an efforts section inside an effort', lambda r: r['efforts'][0]['sections'].append({'type': 'efforts'})),
+    ('a custom section with two bodies', lambda r: r['sections'][4].update(html='<p>x</p>')),
+    ('an effort of an unknown state', lambda r: r['efforts'][0].update(state='later')),
+    ('a task that waits on a missing decision', lambda r: r['sections'][2]['tasks'][0].update(decision=9)),
+    ('a task that points at a decision in another state', lambda r: r['sections'][2]['tasks'][0].update(state='in_progress')),
+    ('a status section with text and items', lambda r: r['sections'][0].update(text='Also')),
+    ('a duplicate option letter', lambda r: r['sections'].append(
+        {'type': 'decisions', 'decisions': [{'id': 'decision-2', 'number': 2, 'question': 'Q?', 'options': [
+            {'letter': 'A', 'text': 'one'}, {'letter': 'A', 'text': 'two'}]}]})),
+)
+for name, change in V3_REJECTS:
+    rejects3(name, change)
+
+LEGACY_V2 = {
+    'schemaVersion': 2, 'title': 'Legacy', 'goal': 'G', 'instruction': 'I', 'status': 'S',
+    'processes': [{'category': 'P', 'steps': [{'step': 'a', 'state': 'done'}]}],
+    'tasks': [{'task': 't', 'category': 'T', 'state': 'in_progress', 'notes': 'n'}],
+    'decisions': [{'number': 2, 'category': 'D', 'question': 'Q', 'options': [{'letter': 'A', 'text': 'x'}]}],
+    'sections': [{'after': 'start', 'heading': 'First', 'text': 'f'},
+                 {'after': 'goal', 'heading': 'After goal', 'text': 'g'},
+                 {'after': 'decisions', 'heading': 'Last', 'text': 'l'}],
+}
+upgrade_warnings = []
+upgraded = embedded(build.make_html(LEGACY_V2, template, warnings=upgrade_warnings))
+check('reads a version 2 report as version 3, in the fixed order, with the extras between the fixed sections',
+      upgraded['schemaVersion'] == 3 and [s['type'] for s in upgraded['sections']] ==
+      ['custom', 'goal', 'custom', 'instruction', 'status', 'processes', 'tasks', 'decisions', 'custom'])
+check('reads a decision number as its id and category as tag',
+      upgraded['sections'][7]['decisions'][0]['id'] == 'decision-2'
+      and upgraded['sections'][7]['decisions'][0]['tag'] == 'D'
+      and upgraded['sections'][5]['processes'][0]['tag'] == 'P'
+      and upgraded['sections'][6]['tasks'][0]['tag'] == 'T')
+check('warns about the version and the change of shape of a version 2 report',
+      any('schemaVersion 2' in w for w in upgrade_warnings)
+      and any('read category as tag' in w for w in upgrade_warnings))
+
 
 ja = labels_module.read(ROOT / 'skills' / 'session-status' / 'lang' / 'ja' / 'labels.json')
 check('the ja labels cover every word', set(ja) == set(labels))

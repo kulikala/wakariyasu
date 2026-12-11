@@ -118,6 +118,8 @@ const jumpToDecision = (number: number): void => jumpToId('decision-' + number)
 const jumpToEffort = (effortId: string): void => jumpToId(effortAnchor(effortId))
 
 async function copyAnswers (): Promise<void> {
+  // Clearing the state first lets a repeated copy show and announce its result again.
+  copyState.value = ''
   const ok = await copyAndRecord(answerText.value, () => { recordSentInstructions(data, store); recordSentMessages(data, store) })
   copyState.value = ok ? 'copied' : 'failed'
   if (!ok) { sheetOpen.value = true; await nextTick(); sheet.value?.select() }

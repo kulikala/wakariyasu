@@ -30,7 +30,7 @@
       v-if="open"
       ref="menu"
       popover="manual"
-      class="fixed inset-auto z-60 m-0 flex w-[min(19rem,calc(100vw-2rem))] flex-col whitespace-normal text-left gap-0.5 overflow-y-auto overscroll-contain rounded-xl border border-line bg-panel p-2 shadow-[0_10px_30px_rgb(0_0_0/0.14)] [scrollbar-gutter:stable]"
+      class="fixed inset-auto z-60 m-0 flex text-ink w-[min(19rem,calc(100vw-2rem))] flex-col whitespace-normal text-left gap-0.5 overflow-y-auto overscroll-contain rounded-xl border border-line bg-panel p-2 shadow-[0_10px_30px_rgb(0_0_0/0.14)] [scrollbar-gutter:stable]"
       role="dialog"
       :aria-label="buttonLabel"
       :style="{ top: place.top + 'px', left: place.left + 'px', maxHeight: place.maxHeight + 'px' }"

@@ -200,6 +200,8 @@ const ReplyTrayElement = defineComponent({
   setup () {
     followStore()
     async function copy (): Promise<void> {
+      // Clearing the state first lets a repeated copy show and announce its result again.
+      ui.copyState = ''
       const state = answerState()
       const ok = await copyAndRecord(state.text, () => { recordSentInstructions(state.report, state.store); recordSentMessages(state.report, state.store) })
       ui.copyState = ok ? 'copied' : 'failed'

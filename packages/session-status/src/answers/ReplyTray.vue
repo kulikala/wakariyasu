@@ -49,7 +49,7 @@ let repeat = false
 watch(() => props.copied, now => {
   if (!now) { announcement.value = ''; return }
   repeat = !repeat
-  announcement.value = props.L.copied + (repeat ? '' : '\u00A0')
+  announcement.value = (props.L.copied ?? '') + (repeat ? '' : '\u00A0')
 })
 const emit = defineEmits<{ jump: [decision: number]; copy: [] }>()
 const model = defineModel<string>({ default: '' })

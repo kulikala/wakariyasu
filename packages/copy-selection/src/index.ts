@@ -181,6 +181,7 @@ export function installCopySelection(options: CopySelectionOptions = {}): () => 
 
   function hide(): void {
     notice.hidden = true
+    if (failed) live.textContent = ''
     failed = false
     if (!copied) button.hidden = true
   }

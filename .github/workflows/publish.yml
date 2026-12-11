@@ -1,5 +1,7 @@
-# Publishes one page package to npm through trusted publishing (OIDC), so that
+# Stages one page package on npm through trusted publishing (OIDC), so that
 # npm records which commit of this repository built the package (provenance).
+# A maintainer then approves the staged version with two-factor
+# authentication, and only then is it published.
 # Run it by hand from the Actions tab, one package at a time, in dependency
 # order: copy-selection and link-card before show-changes and session-status.
 name: publish
@@ -17,7 +19,7 @@ on:
           - show-changes
           - session-status
       dry-run:
-        description: Build and pack only, without publishing
+        description: Build and pack only, without staging
         required: true
         type: boolean
         default: true
@@ -58,7 +60,7 @@ jobs:
       - name: Pack
         working-directory: packages/${{ inputs.package }}
         run: npm pack --dry-run
-      - name: Publish
+      - name: Stage
         if: ${{ !inputs.dry-run }}
         working-directory: packages/${{ inputs.package }}
-        run: npm publish
+        run: npm stage publish

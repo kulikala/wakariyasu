@@ -5,7 +5,7 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
-## [1.13.0] - 2026-12-11
+## [1.13.0] - 2026-12-12
 
 ### Added
 

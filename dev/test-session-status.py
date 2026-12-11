@@ -98,13 +98,11 @@ check('the page shows the time of the build, not the asOf of the report', '"2026
 check('an asOf in the report is replaced with a warning that it is deprecated', any('asOf is deprecated: "2099-01-01 09:00"' in w for w in stamped_warnings))
 check('a report without asOf still gets the time of the build', '"asOf"' in page)
 
-doc_version = re.search(r'"schemaVersion":\s*(\d+)', STATUS_PAGE)
+doc_version = re.search(r'^\| `schemaVersion` \| Required: `(\d+)`', STATUS_PAGE, re.M)
 check('status-page.md writes a report of a schemaVersion this build.py reads',
-      bool(doc_version) and 1 <= int(doc_version.group(1)) <= build.SCHEMA_VERSION
-      and 'The version of this format:' in STATUS_PAGE)
+      bool(doc_version) and 1 <= int(doc_version.group(1)) <= build.SCHEMA_VERSION)
 if doc_version and int(doc_version.group(1)) != build.SCHEMA_VERSION:
-    print(f'note status-page.md says schemaVersion {doc_version.group(1)}; it should say {build.SCHEMA_VERSION} '
-          '(owned by another task)')
+    print(f'note status-page.md says schemaVersion {doc_version.group(1)}; it should say {build.SCHEMA_VERSION}')
 check('the page data carries the current schemaVersion', f'"schemaVersion":{build.SCHEMA_VERSION}' in page.replace(' ', ''))
 old_warnings = []
 build.make_html({k: v for k, v in json.loads(json.dumps(report)).items() if k != 'schemaVersion'}, template, warnings=old_warnings)

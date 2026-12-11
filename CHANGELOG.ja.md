@@ -5,6 +5,12 @@
 バージョンの番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
 規則やスキルの書き方が変わり、エージェントの振る舞いが変わる変更は、マイナーバージョンを上げます。
 
+## [1.13.2] - 2026-12-12
+
+### 変更
+
+- 差分のページ（スキル `show-changes`）のデータに、文字の正規化で変わる文字や、Claude の artifact のサーバーなど一部のホストが受け付けない文字が入らなくなった。そうした処理を通して公開やコピーをしても、ページを開ける。前のバージョンで作ったページは、そのまま使える。
+
 ## [1.13.1] - 2026-12-12
 
 ### 変更
@@ -359,6 +365,8 @@
 - スキル `session-status`・`explain-clearly`・`remove-meta-narrative`・`review-for-readers`。
 - セッションの始めに規則を読み込むフックと、ほかのエージェントに貼る `AGENTS.snippet.md`。
 
+[1.13.2]: https://github.com/kulikala/wakariyasu/compare/v1.13.1...v1.13.2
+[1.13.1]: https://github.com/kulikala/wakariyasu/compare/v1.13.0...v1.13.1
 [1.13.0]: https://github.com/kulikala/wakariyasu/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/kulikala/wakariyasu/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/kulikala/wakariyasu/compare/v1.10.0...v1.11.0

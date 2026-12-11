@@ -5,6 +5,12 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [1.13.2] - 2026-12-12
+
+### Changed
+
+- The data in a diff page (skill `show-changes`) no longer contains characters that text normalization changes or that some hosts, such as the Claude artifact server, reject, so a page still opens after it is published or copied through such a step. Pages built with earlier versions keep working as they are.
+
 ## [1.13.1] - 2026-12-12
 
 ### Changed
@@ -359,6 +365,8 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - A hook that loads the rules at the start of a session, and `AGENTS.snippet.md` for other agents.
 
+[1.13.2]: https://github.com/kulikala/wakariyasu/compare/v1.13.1...v1.13.2
+[1.13.1]: https://github.com/kulikala/wakariyasu/compare/v1.13.0...v1.13.1
 [1.13.0]: https://github.com/kulikala/wakariyasu/compare/v1.12.0...v1.13.0
 [1.12.0]: https://github.com/kulikala/wakariyasu/compare/v1.11.0...v1.12.0
 [1.11.0]: https://github.com/kulikala/wakariyasu/compare/v1.10.0...v1.11.0

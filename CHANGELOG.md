@@ -9,20 +9,20 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Added
 
-- The `session-status` page holds several efforts (lines of work), each with its own status, process, tasks, decisions and deadlines, under an index of their states. The user can send the agent an instruction for each effort from the page ([status page](skills/session-status/references/status-page.md)).
-- The status page shows deadlines as a board, a timeline or a list, lists deliverables, folds sections, and carries sections the agent writes itself.
-- A decision can take several options at once, or several choices together.
-- The parts of the status page work in any page as `wk-` elements, and `compose-page` uses them where readers choose, answer or follow a status. A page sets the parts' colors, headings, layouts and columns, so it keeps a look of its own ([parts](skills/compose-page/references/page-parts.md), [package](packages/session-status/README.md)).
-- The new skill `clarify-page` makes an existing page easier to tell apart by its tags, frames, headings, icons and colors.
-- On an artifact host that gives each user a database, answers not yet copied follow the user to their other devices.
+- When the work spans several requests or projects, the status page shows each one in its own block, with its own progress, tasks, questions for you and due dates. From the page you can tell the agent to put one first, put it off, stop or resume it ([status page](skills/session-status/references/status-page.md)).
+- You can switch the due dates on the status page between a board, a timeline and a list; the page also links to what the agent produced, and folds what you do not need to read at once.
+- A question can let you choose several options.
+- When you ask the agent for a page for other readers, such as a proposal or a choice to make (skill `compose-page`), readers can choose or answer on the page and copy the answers back to the agent. The page still has its own look, not the status page's.
+- The new skill `clarify-page`: ask the agent to make an existing page easier to read, and it fixes the headings, labels, frames, colors and icons without changing what the page says.
+- For developers: the parts of the status page are available as the npm package [`@wakariyasu/session-status`](packages/session-status/README.md) for use in your own pages.
 
 ### Changed
 
-- Once the user has asked for the status, the agent updates the same page at each break in the work, and the user's unsent answers stay on the page.
-- The fields where the user writes are called messages throughout the page, and a decision answered with a message alone counts as answered.
-- The `session-status` report is schema version 3. Write new reports in version 3; reports of versions 1 and 2 still build, with a warning.
-- The Japanese list of phrases to avoid also covers names made of a verb modifying a noun.
-- The copy button beside selected text works by tap on touch screens and copies selections of several lines.
+- Once you have asked for the status, the agent updates the same page at each break in the work, and answers you have written but not yet copied stay on the page. When the page is an artifact that keeps data for each viewer, the unsent answers also appear when you open the page on another device.
+- A question you answer only with a message, without choosing an option, now counts as answered.
+- The copy button beside selected text works by tap on touch screens, copies text across several lines, and tells screen readers whether the copy succeeded.
+- Wide tables on the status page can be scrolled with the keyboard.
+- In Japanese, the agent uses fewer awkward names made by putting a verb before a noun.
 
 ## [1.12.0] - 2026-12-10
 

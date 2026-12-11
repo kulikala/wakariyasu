@@ -137,6 +137,11 @@ claude plugin eval . --model sonnet --allow-tools Write Edit --no-publish --max-
 | `status-ja` | 「現状は？」 ("Where do things stand?") | `session-status` is called |
 | `status-en` | "What's the status? What's done and what's left?" | `session-status` is called, and no Japanese is mixed into the reply |
 | `document-ja` | Has the agent write a procedure `setup.md` | `setup.md` is created, `remove-meta-narrative` is called, and no sentence about the document itself remains |
+| `parts-ja` | Asks for a page where the reader chooses an agenda item, without naming a part | `compose-page` is called, `agenda.html` is created, and it uses `wk-decisions` |
+| `clarify-ja` | Gives a plain hand-made HTML page and asks to make it easier to understand | `clarify-page` is called |
+| `efforts-ja` | Gives two separate lines of work and asks for the status as a page | the report JSON has two entries in `efforts` (judged by a model) |
+| `continue-ja` | Has asked for the status earlier and now gives a small task | the status is updated at a break of the work without being asked again (judged by a model) |
+| `answers-ja` | Pastes the answers copied from the status page | the agent goes on with the chosen option and the message, without asking again (judged by a model) |
 
 That no Japanese is mixed in is checked with a regular expression of kana and kanji.
 

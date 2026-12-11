@@ -1,6 +1,6 @@
 ---
 name: compose-page
-description: Use when creating or revising content shown to people as a page, whether an HTML page, an artifact, or HTML or a figure drawn inside the chat (a report, a summary of materials, open issues, research results, a list of statuses and so on). Decide its content, structure, wording, visual distinctions and figures so that readers who do not know how it was made can read the conclusion, the state of things and the differences between items from the screen, and decide where to show it. Use when asked to make something into a page, an artifact or a visual, to make a page easier to read, or to show something visually or plainly, and when told that a page you presented is hard to follow. Also use, without being asked, before you present a page you made for people. For the diff of a change, use show-changes. For a page another skill builds from its bundled template, follow that skill for the content and this skill for where to show it. Not for a page only its author will look at. Also applies in another language.
+description: Use when creating or revising content shown to people as a page, meaning an HTML page or file, an artifact, or HTML or a figure drawn in the chat, including one where readers choose or answer. Decide its content, structure, wording, visuals and figures so that readers who do not know its history can read the conclusion, the state of things and the differences between items from the screen, and decide where to show it. Use when asked to make something into a page, an artifact or a visual, to show something visually or plainly, or to change what a page says or its order. To make an existing page easier to tell apart by its tags, frames, headings, icons and colors without changing what it says, use clarify-page. Also use, unasked, before you present a page you made for people. For the diff of a change, use show-changes. For a page another skill builds from its bundled template, that skill sets the content and this one where to show it. Not for a page only its author views. Also applies in another language.
 ---
 
 # Purpose of the skill
@@ -16,8 +16,9 @@ This skill does not cover the following.
 
 If the environment, the user, the team or the project has rules for building pages, those rules come first, and this skill fills the places they leave open. When nothing sets the page's code, start from the single HTML file that `references/single-file-page.md` describes, which runs without a build step.
 
-When you use a timeline, a flow diagram, collapsible sections, badges (short words or phrases shown apart from headings and body text) or view switches, read in `references/page-techniques.md` the failures each technique tends to produce.
+When a section of the page asks readers to choose or answer and send the answer back, or shows a status, open decisions, deadlines, deliverables or tasks, use the `wk-` part for that section, as `references/page-parts.md` describes; the page template in `references/single-file-page.md` already loads them. The parts are pieces of the page, not its design: the title area, the section headings, the palette and the order of the sections still come from the subject and the readers, and the parts take the page's colors, headings and layout through their options. `references/page-parts.md` also says where a part does not fit and the section is better written by hand.
 
+When you use a timeline, a flow diagram, collapsible sections, badges (short words or phrases shown apart from headings and body text) or view switches, read in `references/page-techniques.md` the failures each technique tends to produce.
 Put an element on the page (a summary, a description of the page, badges, a legend, controls) when readers would lose information without it. An element that carries no information buries the content readers use to decide.
 
 ## Where to show the page
@@ -55,11 +56,9 @@ Before making the page, settle who the readers are, what they do not know, and w
 
 ## Cues for telling things apart
 
-Color, shape and badges are for letting readers tell differences apart at a glance. Added as decoration, every extra cue buries the differences further.
+Follow the policy of the `clarify-page` skill for the cues that let readers tell things apart (headings, frames, tags, colors and icons), so that a page made new and a page made clearer later use the same cues. Two rules belong here.
 
-- People, categories and states are easier for readers to pick out and compare as badges than embedded in sentences. Assign status colors by a property readers use to decide, such as good or bad, whether attention or a decision is needed, or how far along something is, not one color per status name.
-- Show the same person, the same state and the same item in the same color and shape everywhere on the page, so that readers can connect them across places.
-- A badge that reads the same on every item tells nothing apart.
+- People, categories and states are easier for readers to pick out and compare as badges than embedded in sentences.
 - Give a figure that conveys meaning only through color or line style a legend that explains the meaning.
 
 ## Settled and unsettled, options, and controls

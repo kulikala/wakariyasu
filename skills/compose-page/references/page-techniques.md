@@ -7,8 +7,7 @@ Collapsible sections suit details that only some readers look at. When content e
 ## Badges
 
 - Even with badges, keep the start of the body text aligned across items, so that readers can compare items down the page.
-- When badges differ only by color, the difference disappears for readers who have trouble telling colors apart and in black-and-white printouts. Make the difference readable in words too.
-- When information of different kinds, such as people, states and items, shares a color, readers take information of one kind for the same thing as information of another.
+- What a badge carries, and how color is used, follow the `clarify-page` skill.
 
 ## View switches
 

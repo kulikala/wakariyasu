@@ -70,12 +70,13 @@ wakariyasu is a set of instructions for the agent. **Rules** apply to every repl
 | Every reply | (always) | Rule [`writing-to-user.md`](skills/writing-rules/rules/writing-to-user.md) | Writes replies someone who hasn't followed the work can understand |
 | Every document | (always) | Rule [`writing-documents.md`](skills/writing-rules/rules/writing-documents.md) | Writes documents that make sense on their own |
 | Before handing over text | (always) | Rule [`polishing.md`](skills/writing-rules/rules/polishing.md) | Polishes what it wrote |
-| You want the status | "Where do things stand?", "How's it going?" | `session-status` | Reports the goal, the tasks and their state, and asks what it needs you to decide, on a page where it can publish one |
+| You want the status | "Where do things stand?", "How's it going?" | `session-status` | Reports the goal, the tasks and their state, and asks what it needs you to decide, on a page where it can publish one. Several lines of work sit on one page, each with its state and deadlines, and your answers stay on the page while the agent updates it |
 | A reply is unclear | "So what does that mean?" | `explain-clearly` | Says it again in plainer words, shorter or with more background |
 | A document talks about itself | "Remove the meta-narrative" | `remove-meta-narrative` | Removes sentences about the document or how it was made |
 | Before you share a document, or to make one clearer | "Review it as a reader", "Make this doc easier to follow" | `review-for-readers` | Has a fresh agent read only the document, and fixes where it got stuck |
 | You want to see changes | "Show me the diff" | `show-changes` | Turns a diff, across repositories if needed, into one page |
-| You want a page to read | "Make it a page" | `compose-page` | Builds an HTML page around what the reader wants to know |
+| You want a page to read | "Make it a page" | `compose-page` | Builds an HTML page around what the reader wants to know, using ready-made parts (decisions, tasks, deadlines and so on) when readers choose or answer |
+| A page is hard to tell apart | "Make this page clearer" | `clarify-page` | Reviews an existing page for tags, frames, headings, icons and colors, and fixes them |
 | A skill needs checking | "Check this skill" | `clarify-skill` | Checks a skill as instructions for an agent, and rewrites it on request |
 | You want the session written up | "Summarize this session" | `summarize-session` | Writes what the session found, decided or was told, for people who weren't there |
 | You have a transcript | "Pull out the insights" | `extract-insights` | Turns meeting records and documents into insights others can use |

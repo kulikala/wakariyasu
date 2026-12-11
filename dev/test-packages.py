@@ -19,7 +19,7 @@ TEMPLATE = '''<title>__TITLE__</title>
 <div id="app" lang="__LANG__"></div>
 '''
 # Word lookups in the sources: L.key, L['key'], T('key'), labels.key
-KEY = re.compile(r"""(?<![\w./])(?:L|labels)\.([A-Za-z]\w*)\b(?!\.js)|\b(?:L|labels)\[['"](\w+)['"]\]|\bT\(\s*['"](\w+)['"]\s*[,)]""")
+KEY = re.compile(r"""(?<![\w./])(?:L|labels)\.(?!json\b)([A-Za-z]\w*)\b(?!\.js)|\b(?:L|labels)\[['"](\w+)['"]\]|\bT\(\s*['"](\w+)['"]\s*[,)]""")
 failures = []
 
 

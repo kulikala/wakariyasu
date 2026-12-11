@@ -10,7 +10,12 @@
         "vue": "https://cdn.jsdelivr.net/npm/vue@{{vue version}}/dist/vue.esm-bundler.js/+esm",
         "@lucide/vue": "https://cdn.jsdelivr.net/npm/@lucide/vue@{{@lucide/vue version}}/+esm",
         "@wakariyasu/copy-selection": "https://cdn.jsdelivr.net/npm/@wakariyasu/copy-selection@{{@wakariyasu/copy-selection version}}/+esm",
-        "@wakariyasu/link-card": "https://cdn.jsdelivr.net/npm/@wakariyasu/link-card@{{@wakariyasu/link-card version}}/+esm"
+        "@wakariyasu/link-card": "https://cdn.jsdelivr.net/npm/@wakariyasu/link-card@{{@wakariyasu/link-card version}}/+esm",
+        "lucide/": "https://cdn.jsdelivr.net/npm/lucide@{{lucide version}}/",
+        "marked": "https://cdn.jsdelivr.net/npm/marked@{{marked version}}/lib/marked.esm.js",
+        "@wakariyasu/session-status/components": "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@{{@wakariyasu/session-status version}}/dist/components.js",
+        "@wakariyasu/session-status/elements": "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@{{@wakariyasu/session-status version}}/dist/elements.js",
+        "@wakariyasu/session-status/lang/": "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@{{@wakariyasu/session-status version}}/dist/lang/"
       }
     }
   </script>
@@ -41,8 +46,46 @@
 </head>
 <body>
   <div id="app">
-    <!-- Page content -->
+    <!-- Page content that Vue draws -->
   </div>
+
+  <!-- wk- parts stay outside the element Vue mounts, because Vue's template compiler drops their JSON children -->
+  <main id="parts">
+    <wk-callout tone="{{note, warn or decided}}" text="{{one sentence}}"></wk-callout>
+
+    <!-- The page writes its own section headings, so that they look like the rest of the page -->
+    <section aria-labelledby="{{section id}}">
+    <h2 id="{{section id}}">{{section heading}}</h2>
+    <wk-decisions answer>
+      <script type="application/json">
+        [
+          {
+            "id": "{{decision id}}",
+            "number": 1,
+            "question": "{{what the reader decides}}",
+            "options": [
+              { "letter": "A", "label": "{{short name}}", "recommended": true, "text": "{{what choosing it means}}" },
+              { "letter": "B", "label": "{{short name}}", "text": "{{what choosing it means}}" }
+            ]
+          }
+        ]
+      </script>
+    </wk-decisions>
+    </section>
+
+    <section aria-labelledby="{{section id}}">
+    <h2 id="{{section id}}">{{section heading}}</h2>
+    <wk-deadlines>
+      <script type="application/json">
+        [
+          { "date": "{{YYYY-MM-DD}}", "text": "{{what is due}}" }
+        ]
+      </script>
+    </wk-deadlines>
+    </section>
+
+    <wk-reply-tray></wk-reply-tray>
+  </main>
 
   <script type="module">
     import { createApp, ref, computed, reactive } from 'vue'
@@ -50,6 +93,8 @@
     import { {{IconName}} } from '@lucide/vue'
     import installCopySelection from '@wakariyasu/copy-selection'
     import installLinkCard from '@wakariyasu/link-card'
+    import { installStyles } from '@wakariyasu/session-status/components'
+    import { defineElements } from '@wakariyasu/session-status/elements'
 
     const app = createApp({
       components: { {{IconName}} },
@@ -60,9 +105,13 @@
     })
     app.mount('#app')
     // A small copy button appears next to any text the reader selects in the page
-    installCopySelection({ root: document.getElementById('app'), copy: '{{copy word}}', copied: '{{copied word}}', failed: '{{copy failed sentence}}' })
+    installCopySelection({ root: document.body, copy: '{{copy word}}', copied: '{{copied word}}', failed: '{{copy failed sentence}}' })
     // A card appears when the reader rests on a link: what it opens, and a button to open it in a new tab
-    installLinkCard({ root: document.getElementById('app'), artifact: '{{artifact word}}', webPage: '{{web page word}}', open: '{{open in new tab words}}' })
+    installLinkCard({ root: document.body, artifact: '{{artifact word}}', webPage: '{{web page word}}', open: '{{open in new tab words}}' })
+
+    // The wk- parts: styles first, then the registration. Each wk- part reads its words from the pack of `lang`
+    installStyles()
+    await defineElements({ lang: '{{language code of the page}}' })
   </script>
 </body>
 </html>

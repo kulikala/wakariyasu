@@ -7,7 +7,7 @@
     "@wakariyasu/session-status": "0.4.1",
     "@wakariyasu/copy-selection": "0.2.1",
     "@wakariyasu/link-card": "0.1.1",
-    "utfpack": "0.1.0",
+    "utfpack": "0.2.0",
     "vue": "3.5.46",
     "@lucide/vue": "1.85.0",
     "@tailwindcss/browser": "4.3.5",

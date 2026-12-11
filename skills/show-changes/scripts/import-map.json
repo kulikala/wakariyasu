@@ -16,7 +16,7 @@
     "highlight.js/lib/languages/css": "https://cdn.jsdelivr.net/npm/highlight.js@11.12.0/es/languages/css.js",
     "highlight.js/lib/languages/json": "https://cdn.jsdelivr.net/npm/highlight.js@11.12.0/es/languages/json.js",
     "highlight.js/lib/languages/sql": "https://cdn.jsdelivr.net/npm/highlight.js@11.12.0/es/languages/sql.js",
-    "utfpack": "https://cdn.jsdelivr.net/npm/utfpack@0.1.0/dist/cdn/utfpack.mjs"
+    "utfpack": "https://cdn.jsdelivr.net/npm/utfpack@0.2.0/dist/cdn/utfpack.mjs"
   },
   "integrity": {
     "https://cdn.jsdelivr.net/npm/@wakariyasu/copy-selection@0.1.1/dist/index.js": "sha384-hjJ8kFO4Tnmzi2iYOiml9Coom7wlsM0dV9RYR+ZIzuj5JnszeBodWyCCBUrcTvix",
@@ -58,7 +58,7 @@
     "https://cdn.jsdelivr.net/npm/lucide@1.85.0/dist/esm/icons/rows-2.mjs": "sha384-LVps2/wA1hknTDMKg77ae+EvuUCkeS7PwiZidfRMuBhDVZwpVQVtKXHUc1ACJ1iH",
     "https://cdn.jsdelivr.net/npm/lucide@1.85.0/dist/esm/icons/sun.mjs": "sha384-GiBKqfFvfLZ8teXz+mGH0ax2N6iHXw0f89T5Zezgoa1W94+AuOyvriJvZzIfRTFY",
     "https://cdn.jsdelivr.net/npm/lucide@1.85.0/dist/esm/icons/x.mjs": "sha384-6BtzmP8YikjUX+M9e2QfzCL1hWfafI/l1lXxdXdNGjZHoXk89Ppwrsr3Z+vK52Av",
-    "https://cdn.jsdelivr.net/npm/utfpack@0.1.0/dist/cdn/utfpack.mjs": "sha384-tzg+8GDE8NiPf5F7ZG+0uvqs+92+tOnVL2cBhYJLeJxuYIeU9kDkbZ281na1oNNF",
+    "https://cdn.jsdelivr.net/npm/utfpack@0.2.0/dist/cdn/utfpack.mjs": "sha384-vvvSQFxLPNXOgBCI1LFDkGk8CzwRYcFLDKrI8bJ8A6ZDDryFeV+B1E9THpMY/NtN",
     "https://cdn.jsdelivr.net/npm/vue@3.5.46/dist/vue.runtime.esm-browser.prod.js": "sha384-TJPzUt7w52CcbHfJDlRw7Oh8Xae6FYtWc9uut3v0KjQxTYrs1ezoYjb6TRSZX9iM"
   },
   "artifact": {

@@ -170,6 +170,14 @@ export function installCopySelection(options: CopySelectionOptions = {}): () => 
   let resetTimer: ReturnType<typeof setTimeout> | undefined
   let lastPressAt = 0
   let disposed = false
+  // VoiceOver skips a status message identical to the one before it, even after the region was emptied, so a repeated
+  // message gets a no-break space, which is not read aloud.
+  let lastMessage = ''
+  function announce (message: string): void {
+    const text = message === lastMessage ? `${message}\u00A0` : message
+    lastMessage = text
+    live.textContent = text
+  }
 
   function hide(): void {
     notice.hidden = true
@@ -282,7 +290,7 @@ export function installCopySelection(options: CopySelectionOptions = {}): () => 
     if (disposed) return
     if (!ok) {
       failed = true
-      live.textContent = words.failed
+      announce(words.failed)
       notice.hidden = false
       notice.style.left = `${x}px`
       notice.style.top = `${y + 32}px`
@@ -290,7 +298,7 @@ export function installCopySelection(options: CopySelectionOptions = {}): () => 
     }
     copied = true
     failed = false
-    live.textContent = words.copied
+    announce(words.copied)
     notice.hidden = true
     button.innerHTML = CHECK_ICON
     button.setAttribute('aria-label', words.copied)

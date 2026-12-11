@@ -13,7 +13,7 @@
           <span class="flex"><Icon v-if="copied" :node="check" :size="16" /><Icon v-else :node="copy" :size="16" /></span>
           <span class="hidden md:inline">{{ copied ? L.copied : copyLabel }}</span>
         </button>
-        <span class="sr-only" role="status">{{ copied ? L.copied : '' }}</span>
+        <span class="sr-only" role="status">{{ announcement }}</span>
       </div>
     </div>
   </div>
@@ -27,7 +27,7 @@ import copy from 'lucide/dist/esm/icons/copy.mjs'
 import type { DecisionWithOptions } from '../lib/types.ts'
 
 // The bar at the bottom of the page: how many decisions are answered, the message to the agent, and the copy button. It shows what you pass and copies nothing itself.
-withDefaults(defineProps<{
+const props = withDefaults(defineProps<{
   // Kept for the page that still passes them; the new page passes countText and viewLabel instead.
   decisions?: DecisionWithOptions[]
   answered?: (d: DecisionWithOptions) => boolean
@@ -41,6 +41,16 @@ withDefaults(defineProps<{
   notices?: string[]
   L?: Record<string, string>
 }>(), { decisions: () => [], answered: () => false, noteCount: 0, progressText: '', copyLabel: '', copied: false, countText: '', notices: () => [], L: () => ({}) })
+
+// VoiceOver skips a status message identical to the one before it, even after the region was emptied, so every other
+// announcement carries a no-break space that is not read aloud.
+const announcement = ref('')
+let repeat = false
+watch(() => props.copied, now => {
+  if (!now) { announcement.value = ''; return }
+  repeat = !repeat
+  announcement.value = props.L.copied + (repeat ? '' : '\u00A0')
+})
 const emit = defineEmits<{ jump: [decision: number]; copy: [] }>()
 const model = defineModel<string>({ default: '' })
 

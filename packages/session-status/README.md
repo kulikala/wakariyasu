@@ -10,7 +10,7 @@ Install it from npm:
 npm install @wakariyasu/session-status
 ```
 
-Or load it from a CDN such as jsDelivr (`https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.4.0/dist/index.js`). The package is an ES module that imports its dependencies and its language packs by name. The page that loads it resolves those names, for example with an import map that points each name to a file of the version in `dependencies` of this package's `package.json`, served from a CDN or from any other place:
+Or load it from a CDN such as jsDelivr (`https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.4.1/dist/index.js`). The package is an ES module that imports its dependencies and its language packs by name. The page that loads it resolves those names, for example with an import map that points each name to a file of the version in `dependencies` of this package's `package.json`, served from a CDN or from any other place:
 
 ```html
 <script type="importmap">
@@ -132,6 +132,10 @@ Where the host gives the page a database for each user, as an artifact host can,
 ## Language files
 
 `dist/lang/<code>.js` is a module whose default export is the words of `skills/session-status/lang/<code>/labels.json`, written when the package is built.
+
+## Provenance
+
+`@wakariyasu/session-status`, like the other `@wakariyasu/` packages, is published to npm from the `packages/session-status` folder of [kulikala/wakariyasu](https://github.com/kulikala/wakariyasu) by the workflow `.github/workflows/publish.yml` of that repository, through npm trusted publishing. For each version, npm records which commit and which workflow run built it, a record called provenance. The version's page on npmjs.com shows the record, and `npm audit signatures` in a project that installs the package verifies it.
 
 ## License
 

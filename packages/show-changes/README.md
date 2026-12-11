@@ -30,3 +30,7 @@ A page that cannot use an import map provides `globalThis.utfpack` and every wor
 ## Language files
 
 `dist/lang/<code>.js` is a module whose default export is the words of `skills/show-changes/lang/<code>/labels.json`, written when the package is built.
+
+## Provenance
+
+`@wakariyasu/show-changes`, like the other `@wakariyasu/` packages, is published to npm from the `packages/show-changes` folder of [kulikala/wakariyasu](https://github.com/kulikala/wakariyasu) by the workflow `.github/workflows/publish.yml` of that repository, through npm trusted publishing. For each version, npm records which commit and which workflow run built it, a record called provenance. The version's page on npmjs.com shows the record, and `npm audit signatures` in a project that installs the package verifies it.

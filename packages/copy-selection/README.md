@@ -83,6 +83,10 @@ const uninstall = installCopySelection()
 uninstall()
 ```
 
+## Provenance
+
+`@wakariyasu/copy-selection`, like the other `@wakariyasu/` packages, is published to npm from the `packages/copy-selection` folder of [kulikala/wakariyasu](https://github.com/kulikala/wakariyasu) by the workflow `.github/workflows/publish.yml` of that repository, through npm trusted publishing. For each version, npm records which commit and which workflow run built it, a record called provenance. The version's page on npmjs.com shows the record, and `npm audit signatures` in a project that installs the package verifies it.
+
 ## License
 
 MIT

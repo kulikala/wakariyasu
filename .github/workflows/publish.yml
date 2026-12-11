@@ -1,0 +1,64 @@
+# Publishes one page package to npm through trusted publishing (OIDC), so that
+# npm records which commit of this repository built the package (provenance).
+# Run it by hand from the Actions tab, one package at a time, in dependency
+# order: copy-selection and link-card before show-changes and session-status.
+name: publish
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Page package to publish
+        required: true
+        type: choice
+        options:
+          - copy-selection
+          - link-card
+          - show-changes
+          - session-status
+      dry-run:
+        description: Build and pack only, without publishing
+        required: true
+        type: boolean
+        default: true
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    env:
+      PACKAGE: ${{ inputs.package }}
+    steps:
+      - name: Publish only from main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          echo "Run this workflow on main, not $GITHUB_REF." >&2
+          exit 1
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          registry-url: 'https://registry.npmjs.org'
+      # Trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@11.20.0
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Refuse a version npm already has
+        working-directory: packages/${{ inputs.package }}
+        run: |
+          version=$(node -p "require('./package.json').version")
+          if npm view "@wakariyasu/$PACKAGE@$version" version >/dev/null 2>&1; then
+            echo "@wakariyasu/$PACKAGE@$version is already on npm. Raise the version first." >&2
+            exit 1
+          fi
+      - name: Pack
+        working-directory: packages/${{ inputs.package }}
+        run: npm pack --dry-run
+      - name: Publish
+        if: ${{ !inputs.dry-run }}
+        working-directory: packages/${{ inputs.package }}
+        run: npm publish

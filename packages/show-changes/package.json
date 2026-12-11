@@ -1,6 +1,6 @@
 {
   "name": "@wakariyasu/show-changes",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Renders the show-changes diff review page from packed diff data and the wakariyasuPage globals.",
   "license": "MIT",
   "author": "Kaz Namba",

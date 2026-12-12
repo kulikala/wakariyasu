@@ -102,13 +102,15 @@ $(cat "$body")"
         # folder that holds it), changelogs and READMEs written in this session. Finishing them is easy to skip as part
         # of other work, and their writer cannot see what a reader without the history misses.
         # PreToolUse (Skill): invoking review-for-readers, the last finishing step, clears the record.
+        # A file reviewed, or asked about by the Stop hook, once in the session is not recorded again: the review's own
+        # rounds decide when rereading ends, and fixes made during those rounds would otherwise restart it.
         input="$(tr -d '\n')"
         sid="$(printf '%s' "$input" | sed -n 's/.*"session_id" *: *"\([A-Za-z0-9_-]*\)".*/\1/p')"
         [ -n "$sid" ] || exit 0
         pending="${TMPDIR:-/tmp}/wakariyasu-terms/$sid.finish"
         case "$input" in
             *'"tool_name"'*'"Skill"'*)
-                case "$input" in *review-for-readers*) rm -f "$pending" ;; esac
+                case "$input" in *review-for-readers*) cat "$pending" >>"$pending.done" 2>/dev/null; rm -f "$pending" ;; esac
                 exit 0
                 ;;
         esac
@@ -125,6 +127,7 @@ $(cat "$body")"
         fi
         printf '%s\n' "$files" | while IFS= read -r file; do
             case "$file" in '') continue ;; /*) ;; *) file="${cwd:-.}/$file" ;; esac
+            grep -qxF "$file" "$pending.done" 2>/dev/null && continue
             # Conventional names in capitals only: a reference named changelog.md or readme.md is not one.
             case "$(basename "$file")" in
                 CHANGELOG* | CHANGES* | HISTORY* | NEWS* | RELEASE_NOTES* | RELEASE-NOTES* | README*)
@@ -146,8 +149,8 @@ $(cat "$body")"
         ;;
     finish-check)
         # Stop: if files of a skill, changelogs or READMEs were written and review-for-readers has not run since, stop
-        # the agent once and ask it to finish them as rule writing-documents.md says. The record is cleared, so the
-        # agent is stopped only once for the same files; it may also say in its reply why it did not finish them.
+        # the agent once and ask it to finish them as rule writing-documents.md says. The files go to the record of
+        # finished files, so the agent is stopped only once for the same files; it may also say in its reply why it did not finish them.
         input="$(tr -d '\n')"
         sid="$(printf '%s' "$input" | sed -n 's/.*"session_id" *: *"\([A-Za-z0-9_-]*\)".*/\1/p')"
         [ -n "$sid" ] || exit 0
@@ -157,6 +160,7 @@ $(cat "$body")"
         logs="$(grep -E '/(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES)[^/]*$' "$pending" | tr '\n' ' ')"
         readmes="$(grep -E '/README[^/]*$' "$pending" | tr '\n' ' ')"
         skills="$(grep -vE '/(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES|README)[^/]*$' "$pending" | tr '\n' ' ')"
+        cat "$pending" >>"$pending.done"
         rm -f "$pending"
         text="You changed documents and have not finished them as rule writing-documents.md asks before you present them."
         [ -n "$skills" ] && text="$text Files of a skill: $skills. Check the changed text against writing-instructions.md (state purposes, not lists of examples; remove sentences whose absence changes nothing) with the clarify-skill skill, then run remove-meta-narrative and review-for-readers on it."

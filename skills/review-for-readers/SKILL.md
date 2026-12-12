@@ -37,13 +37,13 @@ Then apply the section for review-for-readers in the `skills.md` of the language
 
 ## 3. Fix and reread
 
-Fix the places the reader raised. Where you shorten, keep every claim, condition and number. Follow rule `writing-documents.md` ("Write documents that make sense on their own") in the `writing-rules` skill.
+Fix the places the reader raised, except those that ask for what the document's kind leaves out. The reader does not know what the reference for that kind leaves to another document (rule `writing-documents.md` names a reference for changelogs, READMEs and instructions for agents), so check each place against that reference before you add to the document. Where you shorten, keep every claim, condition and number. Follow rule `writing-documents.md` ("Write documents that make sense on their own") in the `writing-rules` skill.
 If you find sentences about the history of the writing or about the document itself, fix them with the `remove-meta-narrative` skill, unless rule `writing-documents.md` leaves that skill out for the kind of document (a changelog states the difference from the previous version on purpose). Finally, polish the document following rule `polishing.md` ("Polish what you wrote before handing it over") in the `writing-rules` skill.
 
 After fixing, have a different reader, again one who does not know the history, read the document once more. The same reader remembers the earlier version.
-Repeat until the reader raises nothing more. As a rough guide, expect two or three rounds.
+Repeat until a reader raises nothing you fix. As a rough guide, expect two or three rounds.
 
-When the reader no longer raises anything, apply the same section to the finished document.
+When a reader raises nothing you fix, apply the same section to the finished document.
 
 ## 4. What to report
 

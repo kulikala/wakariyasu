@@ -11,6 +11,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 - Before handing you a changelog or README it wrote for a published tool, the agent reviews it with the skill `review-for-readers`.
 - Besides fixing the places where its reader got stuck, the skill `review-for-readers` now rewrites wordy sentences shorter.
+- In a changelog it writes, the agent mentions a cost or a caveat only when the changelog's readers can act on it.
 
 ## [1.13.2] - 2026-12-12
 

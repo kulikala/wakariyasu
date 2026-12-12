@@ -72,7 +72,7 @@ case "${1:-}" in
             cmd="$(printf '%s' "$input" | sed -nE 's/.*"command" *: *"(([^"\\]|\\.)*)".*/\1/p')"
             [ -n "$cmd" ] || exit 0
             file="$(printf '%s\n' "$cmd" | awk -f "${CLAUDE_PLUGIN_ROOT}/hooks/written-md.awk" |
-                grep -iE '(^|/)(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES|README)[^/]*$|(^|/)(SKILL|AGENTS|CLAUDE)\.md$' | head -1)"
+                grep -E '(^|/)(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES|README)[^/]*$|(^|/)(SKILL|AGENTS|CLAUDE)\.md$' | head -1)"
         fi
         [ -n "$sid" ] && [ -n "$file" ] || exit 0
         name="$(basename "$file" | tr '[:lower:]' '[:upper:]')"
@@ -118,11 +118,15 @@ $(cat "$body")"
             cmd="$(printf '%s' "$input" | sed -nE 's/.*"command" *: *"(([^"\\]|\\.)*)".*/\1/p')"
             [ -n "$cmd" ] || exit 0
             cwd="$(printf '%s' "$input" | sed -n 's/.*"cwd" *: *"\([^"]*\)".*/\1/p')"
+            # A command that starts with "cd <dir> &&" (or ";") resolves relative paths from that folder.
+            to="$(printf '%s' "$cmd" | sed -nE 's/^cd +([^ &;|]+) *(&&|;).*/\1/p')"
+            case "$to" in '') ;; '~'*) cwd="$HOME${to#\~}" ;; /*) cwd="$to" ;; *) cwd="${cwd:-.}/$to" ;; esac
             files="$(printf '%s\n' "$cmd" | awk -f "${CLAUDE_PLUGIN_ROOT}/hooks/written-md.awk")"
         fi
         printf '%s\n' "$files" | while IFS= read -r file; do
             case "$file" in '') continue ;; /*) ;; *) file="${cwd:-.}/$file" ;; esac
-            case "$(basename "$file" | tr '[:lower:]' '[:upper:]')" in
+            # Conventional names in capitals only: a reference named changelog.md or readme.md is not one.
+            case "$(basename "$file")" in
                 CHANGELOG* | CHANGES* | HISTORY* | NEWS* | RELEASE_NOTES* | RELEASE-NOTES* | README*)
                     mkdir -p "$(dirname "$pending")"
                     grep -qxF "$file" "$pending" 2>/dev/null || printf '%s\n' "$file" >>"$pending"
@@ -150,9 +154,9 @@ $(cat "$body")"
         case "$input" in *'"stop_hook_active"'*true*) exit 0 ;; esac
         pending="${TMPDIR:-/tmp}/wakariyasu-terms/$sid.finish"
         [ -s "$pending" ] || exit 0
-        logs="$(grep -iE '/(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES)[^/]*$' "$pending" | tr '\n' ' ')"
-        readmes="$(grep -iE '/README[^/]*$' "$pending" | tr '\n' ' ')"
-        skills="$(grep -viE '/(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES|README)[^/]*$' "$pending" | tr '\n' ' ')"
+        logs="$(grep -E '/(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES)[^/]*$' "$pending" | tr '\n' ' ')"
+        readmes="$(grep -E '/README[^/]*$' "$pending" | tr '\n' ' ')"
+        skills="$(grep -vE '/(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES|README)[^/]*$' "$pending" | tr '\n' ' ')"
         rm -f "$pending"
         text="You changed documents and have not finished them as rule writing-documents.md asks before you present them."
         [ -n "$skills" ] && text="$text Files of a skill: $skills. Check the changed text against writing-instructions.md (state purposes, not lists of examples; remove sentences whose absence changes nothing) with the clarify-skill skill, then run remove-meta-narrative and review-for-readers on it."

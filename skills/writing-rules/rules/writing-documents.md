@@ -51,7 +51,7 @@ Choose the finishing steps by the kind of document. The table also says what to 
 | Kind of document | How to finish |
 |---|---|
 | Skill (SKILL.md and the references the skill reads) | With the `clarify-skill` skill, check and fix the instructions so that an agent reading the skill can decide from the skill's purpose. Then do finishing steps 1 to 3 |
-| Published changelog | Finishing step 3 only. A changelog states the difference from the previous version. Finishing step 1 would fix the sentences that describe that difference, so do not do it |
+| Published changelog | Finishing step 2, which includes step 3. Give the reader the role of a person who uses the tool and decides whether to update, and have that reader check that each entry says what changes for them, as `changelog.md` asks. A changelog states the difference from the previous version. Finishing step 1 would fix the sentences that describe that difference, so do not do it |
 | Commit message, PR description | Finishing step 3 only |
 | Web page or artifact, slide deck, Office file | Finishing steps 1 to 3 on the text the reader sees, as described below the table |
 | Any other document | Finishing steps 1 to 3 |

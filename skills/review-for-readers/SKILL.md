@@ -1,12 +1,13 @@
 ---
 name: review-for-readers
-description: Reread a document that will be handed over, sent or published (README, specification, procedure, proposal, rule, SKILL.md and so on) from the viewpoint of a reader who does not know the history of how it was written, and fix the places where that reader gets stuck. Use when the user says things like "Review it with a reader's eyes", "Look at it before we publish" or "Check whether someone reading it for the first time can follow it", when the user asks in any words to make a document or page clearer or easier to understand, and when the user says the same thing in another language. Also use without being asked after finishing a document that will be handed over, before handing it over. Have a separate agent, given only the document and not the history, read it, fix the places it raises, and have it read the document again.
+description: Reread a document that will be handed over, sent or published (README, specification, procedure, proposal, rule, SKILL.md and so on) from the viewpoint of a reader who does not know the history of how it was written, and fix the places where that reader gets stuck or that could be said in fewer words. Use when the user says things like "Review it with a reader's eyes", "Look at it before we publish" or "Check whether someone reading it for the first time can follow it", when the user asks in any words to make a document or page clearer or easier to understand, and when the user says the same thing in another language. Also use without being asked after finishing a document that will be handed over, before handing it over. Have a separate agent, given only the document and not the history, read it, fix the places it raises, and have it read the document again.
 ---
 
 # Purpose
 
 The writer of a document remembers the exchanges during the writing, so the writer can fill in what the document does not state.
 Have a reader who does not know the history read only the document, and fix the places where that reader gets stuck.
+Nor can the writer see which sentences the reader does not need. Extra sentences hide the ones that matter, so the reader points them out too.
 
 ## 1. Prepare the reader
 
@@ -30,16 +31,17 @@ Ask the reader to read the document from the start, in order, without going back
 - Sentences that need a premise the document does not state: matters decided in a conversation, the content of another document.
 - Places the reader went back to reread, with the reason they went back.
 - Questions the reader is left with after finishing and cannot answer: what the subject of the document can do, what the reader should do, and so on.
+- Sentences and paragraphs that could say the same thing in fewer words, including those that repeat what the document has already said.
 
 Then apply the section for review-for-readers in the `skills.md` of the language pack for the language of the document, if any, to what you ask the reader. Language packs are in `skills/writing-rules/lang/<code>/` (the `lang/` folder of the `writing-rules` skill).
 
 ## 3. Fix and reread
 
-Fix the places the reader raised. Follow rule `writing-documents.md` ("Write documents that make sense on their own") in the `writing-rules` skill.
-If you find sentences about the history of the writing or about the document itself, fix them with the `remove-meta-narrative` skill. Finally, polish the document following rule `polishing.md` ("Polish what you wrote before handing it over") in the `writing-rules` skill.
+Fix the places the reader raised. Where you shorten, keep every claim, condition and number. Follow rule `writing-documents.md` ("Write documents that make sense on their own") in the `writing-rules` skill.
+If you find sentences about the history of the writing or about the document itself, fix them with the `remove-meta-narrative` skill, unless rule `writing-documents.md` leaves that skill out for the kind of document (a changelog states the difference from the previous version on purpose). Finally, polish the document following rule `polishing.md` ("Polish what you wrote before handing it over") in the `writing-rules` skill.
 
 After fixing, have a different reader, again one who does not know the history, read the document once more. The same reader remembers the earlier version.
-Repeat until the reader raises nothing that hinders understanding. As a rough guide, expect two or three rounds.
+Repeat until the reader raises nothing more. As a rough guide, expect two or three rounds.
 
 When the reader no longer raises anything, apply the same section to the finished document.
 

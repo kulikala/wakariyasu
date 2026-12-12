@@ -5,6 +5,13 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [Unreleased]
+
+### Changed
+
+- Before handing over a changelog or a README it wrote, the agent has a second agent, one that does not know how the text was written, read it. As with skills, this happens without being asked and adds agent runs. The second agent reads a changelog as a user deciding whether to update.
+- The skill `review-for-readers` also flags sentences that could be shorter, and the agent shortens them, keeping every claim and condition.
+
 ## [1.13.2] - 2026-12-12
 
 ### Changed
@@ -365,6 +372,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - A hook that loads the rules at the start of a session, and `AGENTS.snippet.md` for other agents.
 
+[Unreleased]: https://github.com/kulikala/wakariyasu/compare/v1.13.2...HEAD
 [1.13.2]: https://github.com/kulikala/wakariyasu/compare/v1.13.1...v1.13.2
 [1.13.1]: https://github.com/kulikala/wakariyasu/compare/v1.13.0...v1.13.1
 [1.13.0]: https://github.com/kulikala/wakariyasu/compare/v1.12.0...v1.13.0

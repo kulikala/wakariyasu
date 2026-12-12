@@ -62,18 +62,17 @@ case "${1:-}" in
         # PreToolUse (Edit, Write, Bash): when the file about to be written has the name that convention gives a kind
         # of document with its own reference, add that reference to the conversation once per session. The agent
         # treats adding a line to such a file as part of other work and skips reading the reference. An agent may
-        # also write the file from a shell command (sed -i, a redirect, a script), so a Bash command that writes and
-        # names such a file counts too.
+        # also write the file from a shell command (sed -i, a redirect, a script), so a Bash command counts the
+        # Markdown files it writes (hooks/written-md.awk). A command that only reads such a file counts none: the
+        # reference is given once per session, and a read that took it would leave the later write without it.
         input="$(tr -d '\n')"
         sid="$(printf '%s' "$input" | sed -n 's/.*"session_id" *: *"\([A-Za-z0-9_-]*\)".*/\1/p')"
         file="$(printf '%s' "$input" | sed -n 's/.*"file_path" *: *"\([^"]*\)".*/\1/p')"
         if [ -z "$file" ]; then
             cmd="$(printf '%s' "$input" | sed -nE 's/.*"command" *: *"(([^"\\]|\\.)*)".*/\1/p')"
-            case "$cmd" in
-                *'>'* | *'sed -i'* | *tee* | *python* | *perl* | *ruby* | *node* | *awk* | *patch* | *'git apply'* | *'cp '* | *'mv '*) ;;
-                *) exit 0 ;;
-            esac
-            file="$(printf '%s' "$cmd" | grep -oE '[A-Za-z0-9_./~-]*(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES|README|SKILL\.md|AGENTS\.md|CLAUDE\.md)[A-Za-z0-9_.-]*' | head -1)"
+            [ -n "$cmd" ] || exit 0
+            file="$(printf '%s\n' "$cmd" | awk -f "${CLAUDE_PLUGIN_ROOT}/hooks/written-md.awk" |
+                grep -iE '(^|/)(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES|README)[^/]*$|(^|/)(SKILL|AGENTS|CLAUDE)\.md$' | head -1)"
         fi
         [ -n "$sid" ] && [ -n "$file" ] || exit 0
         name="$(basename "$file" | tr '[:lower:]' '[:upper:]')"
@@ -100,7 +99,8 @@ $(cat "$body")"
         ;;
     finish-track)
         # PostToolUse (Edit, Write, MultiEdit, Bash): remember the files of a skill (its SKILL.md and the files in the
-        # folder that holds it) written in this session. Finishing a skill is easy to skip as part of other work.
+        # folder that holds it), changelogs and READMEs written in this session. Finishing them is easy to skip as part
+        # of other work, and their writer cannot see what a reader without the history misses.
         # PreToolUse (Skill): invoking review-for-readers, the last finishing step, clears the record.
         input="$(tr -d '\n')"
         sid="$(printf '%s' "$input" | sed -n 's/.*"session_id" *: *"\([A-Za-z0-9_-]*\)".*/\1/p')"
@@ -122,6 +122,13 @@ $(cat "$body")"
         fi
         printf '%s\n' "$files" | while IFS= read -r file; do
             case "$file" in '') continue ;; /*) ;; *) file="${cwd:-.}/$file" ;; esac
+            case "$(basename "$file" | tr '[:lower:]' '[:upper:]')" in
+                CHANGELOG* | CHANGES* | HISTORY* | NEWS* | RELEASE_NOTES* | RELEASE-NOTES* | README*)
+                    mkdir -p "$(dirname "$pending")"
+                    grep -qxF "$file" "$pending" 2>/dev/null || printf '%s\n' "$file" >>"$pending"
+                    continue
+                    ;;
+            esac
             dir="$(dirname "$file")"
             for d in "$dir" "$(dirname "$dir")" "$(dirname "$(dirname "$dir")")"; do
                 if [ -f "$d/SKILL.md" ]; then
@@ -134,18 +141,24 @@ $(cat "$body")"
         exit 0
         ;;
     finish-check)
-        # Stop: if files of a skill were written and review-for-readers has not run since, stop the agent once and
-        # ask it to finish them as rule writing-documents.md says. The record is cleared, so the agent is stopped
-        # only once for the same files; it may also say in its reply why it did not finish them.
+        # Stop: if files of a skill, changelogs or READMEs were written and review-for-readers has not run since, stop
+        # the agent once and ask it to finish them as rule writing-documents.md says. The record is cleared, so the
+        # agent is stopped only once for the same files; it may also say in its reply why it did not finish them.
         input="$(tr -d '\n')"
         sid="$(printf '%s' "$input" | sed -n 's/.*"session_id" *: *"\([A-Za-z0-9_-]*\)".*/\1/p')"
         [ -n "$sid" ] || exit 0
         case "$input" in *'"stop_hook_active"'*true*) exit 0 ;; esac
         pending="${TMPDIR:-/tmp}/wakariyasu-terms/$sid.finish"
         [ -s "$pending" ] || exit 0
-        files="$(tr '\n' ' ' <"$pending")"
+        logs="$(grep -iE '/(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES)[^/]*$' "$pending" | tr '\n' ' ')"
+        readmes="$(grep -iE '/README[^/]*$' "$pending" | tr '\n' ' ')"
+        skills="$(grep -viE '/(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES|README)[^/]*$' "$pending" | tr '\n' ' ')"
         rm -f "$pending"
-        text="You changed files of a skill and have not finished them: $files. Rule writing-documents.md asks you to finish a skill before you present it. Check the changed text against writing-instructions.md (state purposes, not lists of examples; remove sentences whose absence changes nothing) with the clarify-skill skill, then run remove-meta-narrative and review-for-readers on it. Do it now. If the files are not ready to present, or the user asked you not to, say so in your reply instead."
+        text="You changed documents and have not finished them as rule writing-documents.md asks before you present them."
+        [ -n "$skills" ] && text="$text Files of a skill: $skills. Check the changed text against writing-instructions.md (state purposes, not lists of examples; remove sentences whose absence changes nothing) with the clarify-skill skill, then run remove-meta-narrative and review-for-readers on it."
+        [ -n "$logs" ] && text="$text Changelogs: $logs. Run review-for-readers on the changed entries with a reader who uses the tool and decides whether to update, against changelog.md; do not run remove-meta-narrative on them."
+        [ -n "$readmes" ] && text="$text READMEs: $readmes. Run remove-meta-narrative and review-for-readers on the changed text."
+        text="$text Do it now. If the files are not ready to present, or the user asked you not to, say so in your reply instead."
         printf '%s' "$text" | awk 'BEGIN { ORS = "" } { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\t/, "\\t"); gsub(/\r/, ""); if (NR > 1) print "\\n"; print }' |
             { printf '{"decision":"block","reason":"'; cat; printf '"}\n'; }
         ;;

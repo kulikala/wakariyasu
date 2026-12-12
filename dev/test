@@ -88,13 +88,15 @@ done
 [ -z "$(printf '%s' '{"session_id":"test-ref2","tool_input":{"file_path":"/x/main.py"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)" ] ||
     ng "the PreToolUse hook prints something for a file without a conventional name"
 # 5a''. A Bash command that writes a file with a conventional name gets the reference; one that only reads it does not.
-o="$(printf '%s' '{"session_id":"test-ref3","tool_name":"Bash","tool_input":{"command":"python3 - <<EOF\nimport pathlib\np=pathlib.Path(\"CHANGELOG.ja.md\")\nEOF"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)"
+o="$(printf '%s' '{"session_id":"test-ref3","tool_name":"Bash","tool_input":{"command":"python3 - <<EOF\nimport pathlib\np=pathlib.Path(\"CHANGELOG.ja.md\")\np.write_text(\"x\")\nEOF"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)"
 printf '%s' "$o" | python3 -c 'import json,sys; c=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; sys.exit(0 if "changelog.md" in c else 1)' ||
     ng "the PreToolUse hook does not add changelog.md for a Bash command that writes CHANGELOG.ja.md"
 o="$(printf '%s' '{"session_id":"test-ref4","tool_name":"Bash","tool_input":{"command":"sed -i '' s/a/b/ skills/x/SKILL.md"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)"
 printf '%s' "$o" | grep -q 'writing-instructions.md' || ng "the PreToolUse hook does not add writing-instructions.md for sed -i on a SKILL.md"
 [ -z "$(printf '%s' '{"session_id":"test-ref5","tool_name":"Bash","tool_input":{"command":"grep -n Unreleased CHANGELOG.md"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)" ] ||
     ng "the PreToolUse hook prints something for a Bash command that only reads a CHANGELOG"
+[ -z "$(printf '%s' '{"session_id":"test-ref6","tool_name":"Bash","tool_input":{"command":"grep -rn utfpack . 2>/dev/null | grep -v CHANGELOG | head; python3 -c \\"print(1)\\""}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)" ] ||
+    ng "the PreToolUse hook prints something for a Bash command that names a CHANGELOG and a redirect but writes no CHANGELOG"
 # 5a'''. The Stop hook's record of skill files counts the files a Bash command writes, not the files it only reads.
 track() { printf '%s' "{\"session_id\":\"test-fin\",\"tool_name\":\"Bash\",\"cwd\":\"$ROOT\",\"tool_input\":{\"command\":\"$1\"}}" | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh finish-track; }
 fin="$TMPDIR/wakariyasu-terms/test-fin.finish"
@@ -112,6 +114,15 @@ for pair in "sed -i '' s/a/b/ skills/check-terms/SKILL.md|skills/check-terms/SKI
     grep -qxF "$ROOT/${pair##*|}" "$fin" 2>/dev/null || ng "the Stop hook does not record ${pair##*|} for a command that writes it: ${pair%|*}"
     rm -f "$fin"
 done
+# A changelog or README written anywhere is recorded too, and the Stop hook names the review for each kind.
+for f in CHANGELOG.md packages/x/README.md; do
+    printf '%s' "{\"session_id\":\"test-fin\",\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$ROOT/$f\"}}" | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh finish-track
+done
+grep -qxF "$ROOT/CHANGELOG.md" "$fin" 2>/dev/null || ng "the Stop hook does not record a CHANGELOG that was written"
+o="$(printf '%s' '{"session_id":"test-fin"}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh finish-check)"
+printf '%s' "$o" | python3 -c 'import json,sys; r=json.load(sys.stdin)["reason"]; sys.exit(0 if "Changelogs:" in r and "READMEs:" in r and "Files of a skill" not in r else 1)' ||
+    ng "the Stop hook does not ask for the review of a changelog and a README as valid JSON: $o"
+[ -s "$fin" ] && ng "the Stop hook keeps the record after it stopped the agent"
 rm -r "$TMPDIR"; unset TMPDIR
 for d in skills/writing-rules/lang/*/; do
     code="$(basename "$d")"

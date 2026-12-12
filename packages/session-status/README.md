@@ -10,7 +10,7 @@ Install it from npm:
 npm install @wakariyasu/session-status
 ```
 
-Or load it from a CDN such as jsDelivr (`https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.4.1/dist/index.js`). The package is an ES module that imports its dependencies and its language packs by name. The page that loads it resolves those names, for example with an import map that points each name to a file of the version in `dependencies` of this package's `package.json`, served from a CDN or from any other place:
+Or load it from a CDN such as jsDelivr (`https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.4.2/dist/index.js`). The package is an ES module that imports its dependencies and its language packs by name. The page that loads it resolves those names, for example with an import map that points each name to a file of the version in `dependencies` of this package's `package.json`, served from a CDN or from any other place:
 
 ```html
 <script type="importmap">

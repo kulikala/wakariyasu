@@ -1,6 +1,6 @@
 {
   "name": "@wakariyasu/show-changes",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Renders the show-changes diff review page from packed diff data and the wakariyasuPage globals.",
   "license": "MIT",
   "author": "Kaz Namba",
@@ -18,10 +18,10 @@
     "dist"
   ],
   "dependencies": {
-    "@wakariyasu/copy-selection": "0.1.1",
+    "@wakariyasu/copy-selection": "0.2.1",
     "highlight.js": "11.12.0",
-    "lucide": "1.85.0",
-    "vue": "3.5.46"
+    "lucide": "1.90.0",
+    "vue": "3.5.47"
   },
   "scripts": {
     "build": "vp build",

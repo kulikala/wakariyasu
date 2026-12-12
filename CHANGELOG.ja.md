@@ -5,12 +5,12 @@
 バージョンの番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
 規則やスキルの書き方が変わり、エージェントの振る舞いが変わる変更は、マイナーバージョンを上げます。
 
-## [Unreleased]
+## [1.14.0] - 2026-12-12
 
 ### 変更
 
-- エージェントは、自分が書いた変更履歴や README を渡す前に、書いた経緯を知らない別のエージェントに読ませる。スキルと同じく頼まれなくても行うので、そのぶんエージェントの実行が増える。変更履歴は更新するかを決める利用者の立場で読ませる。
-- スキル `review-for-readers` はもっと短く言える文も挙げる。エージェントは主張と条件を変えずにその文を短くする。
+- エージェントは、公開するツールの変更履歴や README を書いたら、利用者に渡す前にスキル `review-for-readers` で見直す。
+- スキル `review-for-readers` は、読み手が引っかかった箇所に加えて、冗長な文も短く書き直す。
 
 ## [1.13.2] - 2026-12-12
 
@@ -372,7 +372,7 @@
 - スキル `session-status`・`explain-clearly`・`remove-meta-narrative`・`review-for-readers`。
 - セッションの始めに規則を読み込むフックと、ほかのエージェントに貼る `AGENTS.snippet.md`。
 
-[Unreleased]: https://github.com/kulikala/wakariyasu/compare/v1.13.2...HEAD
+[1.14.0]: https://github.com/kulikala/wakariyasu/compare/v1.13.2...v1.14.0
 [1.13.2]: https://github.com/kulikala/wakariyasu/compare/v1.13.1...v1.13.2
 [1.13.1]: https://github.com/kulikala/wakariyasu/compare/v1.13.0...v1.13.1
 [1.13.0]: https://github.com/kulikala/wakariyasu/compare/v1.12.0...v1.13.0

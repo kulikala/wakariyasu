@@ -25,7 +25,7 @@ review-for-readers rereads a document meant for people from the viewpoint of a r
 
 ## Checkpoints
 
-Apply every checkpoint. For a checkpoint that does not fit the target, state that it does not apply and why. How to check and fix each is in `references/skill-checkpoints.md`. Checks specific to a language are in the `skills.md` of the pack for the language of the target (see checkpoint 16). For checkpoint 17, run `scripts/check-frontmatter` on each SKILL.md; where you cannot run it, check the same conditions by reading the frontmatter. A skill that fails checkpoint 17 does not load at all, so report it first.
+Apply every checkpoint. For a checkpoint that does not fit the target, state that it does not apply and why. The exceptions to each condition and what is known to go wrong are in `references/skill-checkpoints.md`. Checks specific to a language are in the `skills.md` of the pack for the language of the target (see checkpoint 16). For checkpoint 17, run `scripts/check-frontmatter` on each SKILL.md; where you cannot run it, check the same conditions by reading the frontmatter. A skill that fails checkpoint 17 does not load at all, so report it first.
 
 | # | Checkpoint | Condition to meet |
 |---|---|---|
@@ -49,13 +49,13 @@ Apply every checkpoint. For a checkpoint that does not fit the target, state tha
 
 ## Preserving the rules
 
-Before a rewrite, sort each original rule into keep, move (with the destination), or delete (with the reason), and check against the original afterward so that no rule is lost. For a review only, do not sort; return the rules that must not be dropped when generalizing, with proposed destinations. Delete only sentences that match checkpoint 4, sentences whose content already exists at the destination, and facts that no longer match the current tools or folders. When you cannot tell whether behavior would change without a sentence, read the record of agreed constraints and, where the repository keeps a history, the change that first introduced it. Keep the sentence only if you still cannot tell.
+A rewrite loses no rule: each rule of the original is kept, moved to a named destination, or deleted for a stated reason. For a review only, change nothing; return the rules that must not be dropped when generalizing, with proposed destinations. Delete only sentences that match checkpoint 4, sentences whose content already exists at the destination, and facts that no longer match the current tools or folders. When you cannot tell whether behavior would change without a sentence, read the record of agreed constraints and, where the repository keeps a history, the change that first introduced it. Keep the sentence only if you still cannot tell.
 
 When rules conflict, a later decision (a newer instruction or agreement) or a primary source (the original document that set the rule) may settle it. When a later decision settles it, follow it and record in the findings what you used; the content of the rule does not change. If neither can settle it, do not pick one: return both rules to the caller, side by side.
 
 ## Rewriting
 
-When you rewrite a skill, or delegate the review or rewrite of several skills, read `references/rewrite-process.md`: what to cut and keep, how to compare the result with the previous version, how to treat what readers raise, and how to delegate.
+When you rewrite a skill, read `references/rewrite-contract.md`: what the rewrite guarantees to the caller, what is known to go wrong, and the evidence to return.
 
 ## What to return
 
@@ -64,7 +64,7 @@ When you rewrite a skill, or delegate the review or rewrite of several skills, r
 - Reference links (referrers and referents)
 - What the caller must decide (such as conflicts between rules that cannot be settled)
 - Candidate checkpoints: a checkpoint that is not in the table and seems to apply to other skills too. Report it when you notice it during the review
-- After a rewrite: the rewritten skill and the changes at the destinations, what you verified, what you did not verify, and, when readers have read it, the count of their findings that predate the rewrite
+- After a rewrite: the rewritten skill, the changes at the destinations, and the evidence listed in `references/rewrite-contract.md`
 
 ## Handling terms
 

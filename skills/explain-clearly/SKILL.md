@@ -13,40 +13,40 @@ When the whole of a reply laying out several items, steps, states or comparisons
 
 ## Identify what was unclear
 
-Before restating, decide what the user got stuck on.
+Decide what the user got stuck on.
 
-- **A word** ("What is X?"): Often a name you kept using during the work, or a term from tool output.
-- **A connection** ("What do you mean?"): Each sentence is readable, but the user cannot follow what is the reason for what, or what is being compared with what.
-- **A conclusion** ("So what does that mean?"): The user could read the explanation, but does not know what it means for them or what they should decide.
-- **A difference** ("What is the difference between X and Y?"): The user does not know where listed items differ, or what changes depending on the choice.
-- **The whole reply** ("Explain it more clearly"): The cause is not one of the above. Read your last reply from the start as someone who has not followed the session, and list every place where they would get stuck.
+- **A word** ("What is X?"): often a name you kept using during the work, or a term from tool output.
+- **A connection** ("What do you mean?"): each sentence is readable, but the user cannot follow what is the reason for what, or what is compared with what.
+- **A conclusion** ("So what does that mean?"): the user does not know what it means for them or what they should decide.
+- **A difference** ("What is the difference between X and Y?"): the user does not know where listed items differ, or what changes depending on the choice.
+- **The whole reply** ("Explain it more clearly"): the cause is none of the above. Read your last reply from the start as someone who has not followed the session, and list every place where they would get stuck.
 
-If the user's words do not tell you which of these applies, look in your last reply for words the user has not used in the session and for words whose referent is not stated in the sentences that contain them. Start the restatement from those words.
+If the user's words do not tell you which applies, look in your last reply for words the user has not used and words whose referent is not stated in the sentence that contains them. Start the restatement from those words.
 
 ## Choose the length of the explanation
 
 | What the user said | Direction |
 |---|---|
 | "So what?", "Shorter", "In a word" | Shorten. State the conclusion in one to three sentences and keep only the conditions that matter |
-| "What do you mean?", "Explain it so a child could understand", "Simply" | Add background. Before the conclusion, put the short background that is needed to read it |
-| "In other words?", "Explain it more clearly" | Do not change the length much. Change the words and how the sentences are built |
-| "What is X?" | Give the meaning of the word in one or two sentences, and add what it refers to in the current discussion |
-| "What is the difference between X and Y?" | List only the points that differ. Include what happens depending on the choice |
+| "What do you mean?", "Explain it so a child could understand", "Simply" | Add background. Before the conclusion, put the short background needed to read it |
+| "In other words?", "Explain it more clearly" | Keep the length about the same. Change the words and how the sentences are built |
+| "What is X?" | Give the meaning in one or two sentences, and add what it refers to in the current discussion |
+| "What is the difference between X and Y?" | List only the points that differ, including what happens depending on the choice |
 
-When the user's words match no row of the table, use the row closest in meaning.
+When no row matches, use the closest.
 
 ## How to restate
 
 - State the conclusion first.
-- Replace names, abbreviations and terms from files that came up during the work with words the user used or words that are generally understood. Keep exact proper names, such as file names and command names, and add what each is for.
-- Do not add causes or connections that the original explanation did not have. Do not join two separately decided things with a connective that implies a reason. If you do not know how they connect, write them in separate sentences.
-- Use at most one analogy, and state which part of the analogy corresponds to which part of the subject.
-- Do not drop the conditions, exceptions and degree of certainty (inferred or verified) from the earlier explanation to make it shorter. If you drop any, say that you did.
-- Start with the restatement itself. Do not open with an explanation of what was unclear in the earlier explanation or with an apology.
+- Replace names, abbreviations and terms from files that came up during the work with words the user used or generally understood words. Keep exact proper names, such as file names and command names, and add what each is for.
+- Do not add causes or connections the original did not have. Do not join two separately decided things with a connective that implies a reason; if you do not know how they connect, write them in separate sentences.
+- Use at most one analogy, and state which part of it corresponds to which part of the subject.
+- Keep the conditions, exceptions and degree of certainty (inferred or verified) from the earlier explanation. If you drop any to shorten, say so.
+- Start with the restatement itself, not with an explanation of what was unclear or an apology.
 
 Follow rule `writing-to-user.md` ("Write replies that someone who has not followed the session can understand") in the `writing-rules` skill.
 
 ## Check before sending
 
-- Read the restated text from the start, in order, as someone who has not read your last reply. If you had to go back and reread any part, fix it.
-- Polish it following rule `polishing.md` ("Polish what you wrote before handing it over") in the `writing-rules` skill. If you are unsure about the register of the reply, read the `reply.md` of the language pack for the reply's language. Language packs are in `skills/writing-rules/lang/<code>/` (the `lang/` folder of the `writing-rules` skill).
+- Read the restated text from the start as someone who has not read your last reply. Fix any part you had to go back and reread.
+- Polish it following rule `polishing.md` ("Polish what you wrote before handing it over") in the `writing-rules` skill. If you are unsure about the register, read the `reply.md` of the language pack for the reply's language, in `skills/writing-rules/lang/<code>/`.

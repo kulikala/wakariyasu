@@ -7,7 +7,7 @@ description: Use when the user asks about the current state of the session, such
 
 The user, after reading the report, knows what they are aiming for, how far the work has progressed, and what they need to decide, if anything. Take the situation from what can be verified now, such as files, command output and task states.
 
-When the user asks about other sessions, cover the sessions the request points to, by name or by a time range, in one report, from what can be verified about each: its transcript, the files and repositories it changed, and the state of the processes it started. Treat each session as an effort (a piece of work the user would name on its own; see "Structure of the report"), named by the session's title, and say as of when its information holds (on a page, in the effort's `sub` or its `status` section; the page's own time is the time of the build). When the environment has its own skill or tool for an overview of its sessions or projects, follow it for what to collect, and this skill for how to report.
+When the user asks about other sessions, cover the ones the request points to (by name or time range) in one report, from what can be verified about each: its transcript, the files and repositories it changed, and the state of the processes it started. Treat each session as an effort (see "Dividing the work into efforts" in `references/status-page.md`) named by its title, and say as of when its information holds (on a page, in the effort's `sub` or `status` section; the page's own time is the build time). When the environment has its own skill or tool for an overview of sessions or projects, use it for what to collect and this skill for how to report.
 
 ## How to write
 
@@ -15,19 +15,19 @@ Follow rule `writing-to-user.md` ("Write replies that someone who has not follow
 
 ## Where the report goes
 
-Decide where the report goes before you write it, and put it in exactly one place: a page drawn in the conversation, a page published at a link, or text in the reply. The user then reads each report once, and two copies cannot drift apart.
+Put each report in exactly one place: a page drawn in the conversation, a page published at a link, or text in the reply.
 
-A report the user reads goes on a page by default, where the user answers the decisions and sends notes back. Write the report in the reply instead when another agent or an automated mechanism asked, or when you can neither draw a page in the conversation nor publish one at a link. Show the page where the "Where to show the page" section of the `compose-page` skill says. When the user asked for the report elsewhere, such as in the chat or as an HTML file, make what they asked for; asking about the status in the chat is not such a request.
+A report the user reads goes on a page by default, where the user answers the decisions and sends notes back. Write it in the reply instead when another agent or an automated mechanism asked, or when you can neither draw a page in the conversation nor publish one at a link. Show the page where "Where to show the page" in the `compose-page` skill says. When the user asked for the report elsewhere, such as in the chat or as an HTML file, make that; asking about the status in the chat is not such a request.
 
 When the report is on a page, the page holds the whole report, decisions included, and the reply holds no part of it: neither a summary of a section nor a decision question. Beside a page published at a link, the reply gives only the link and, in the first report of the session, how to send the answers back from the page.
 
-A session keeps one link, so that the user can open it at any time and see where the session stands. Once the session has published a page at that link, keep that page current: update it at every break in the work (a task or a stage finishes, something starts or stops, an answer arrives, a decision appears or is settled) and whenever anything else the report shows changes. The user who has the link expects it to stay current, so an update needs no new request. An update replaces only the page that the session published and showed the user, and changes nothing else: it does not change who can see the page and does not send the link to anyone, because who sees the page is the user's choice. Rebuild from the session's JSON file and publish to the same link, so that the user's unsent answers stay where they are. An update made only because the status changed needs no reply; when the user asks for a report, or you report for one of the reasons in rule `writing-to-user.md`, the reply gives the link as above.
+A session keeps one link. Once the session has published a page there, keep it current without waiting for a request: update it at every break in the work (a task or stage finishes, something starts or stops, an answer arrives, a decision appears or is settled) and whenever anything else the report shows changes. An update replaces only the page this session published; it does not change who can see the page or send the link to anyone. Rebuild from the session's JSON file and publish to the same link, so the user's unsent answers stay. An update made only because the status changed needs no reply; when the user asks for a report, or you report for one of the reasons in rule `writing-to-user.md`, the reply gives the link as above.
 
 A page drawn in the conversation needs no reply text; draw each later report there anew, in the same place as the first. Before making the page, read `references/status-page.md`.
 
 ## Structure of the report
 
-Write the report in the language the user writes in, unless they ask for another. Before you write, take the filled skeleton for that language and write the report into it. Use its headings, column names, state words and the "(recommended)" mark as printed; do not translate them and do not look them up elsewhere.
+Write the report in the language the user writes in, unless they ask for another, using the filled skeleton for that language. Use its headings, column names, state words and the "(recommended)" mark as printed; do not translate them and do not look them up elsewhere.
 
 - If `lang/<code>/reply-template.md` exists in this skill's folder, read it.
 - For a language without one, run `python3 -B scripts/skeleton.py --init <code> -o <file>`. It writes the English words as a JSON file. Translate the values into the language, keeping the words in braces as they are. Then run `python3 -B scripts/skeleton.py --lang <code> --labels <file>` and write the report into what it prints. The script stops and names the problem when a key is missing or unknown or a word in braces was dropped. Use the same file for the page (see `references/status-page.md`).
@@ -40,17 +40,14 @@ The skeleton has the sections in this order. Omit a section, including its headi
 4. The latest status: where things stand now, what just finished, what is running, and what comes next.
 5. The decisions needed.
 
-Write the decisions in the form given in `asking.md` ("How to write a decision question") in the `writing-rules` skill; the skeleton has the question form with the words of the language. Decide what to ask by following the "Ask only what the user must decide, in a form they can answer without the history" section of `writing-to-user.md`.
-What you chose and went ahead with goes in the latest status or in a task's background and notes, not in the decisions.
-If the request is finished, say so in the latest status, with what is ready for the user to act on, and stop. Write points of caution that the results of the work brought to light as sentences, not as questions.
+Write the decisions in the form `asking.md` ("How to write a decision question", in `writing-rules`) gives; the skeleton has that form in the language's words. Decide what to ask by the "Ask only what the user must decide, in a form they can answer without the history" section of `writing-to-user.md`.
+What you chose and went ahead with goes in the latest status or a task's notes, not in the decisions. If the request is finished, say so in the latest status, with what is ready for the user to act on, and stop. Write points of caution that the work brought to light as sentences, not questions. If there is only one thing to decide and nothing else to report, the decisions section alone is enough.
 
-If there is only one thing to decide and nothing else to report, the report may consist of the decisions section alone.
-
-On the page, the report is a JSON file of efforts and sections (`references/status-page.md`), drawn in the order you give them. A report written as text has only the five sections above, so put what the work produced and its stages in the latest status or the tasks. Unless the work calls for another order, order the page's sections so that the reader meets the aim and the present state before the work and what is asked of them: the current goal, the latest instruction, the latest status, the deliverables, the processes, the tasks, the decisions. Put a section only where it has something to show.
+On the page, the report is a JSON file of efforts and sections (`references/status-page.md`), drawn in the order you give them. A report written as text has only the five sections above, so put what the work produced and its stages in the latest status or the tasks. Unless the work calls for another order, order the page's sections: the current goal, the latest instruction, the latest status, the deliverables, the processes, the tasks, the decisions. Put a section only where it has something to show.
 
 When the work falls into more than one effort, give each its own entry in `efforts`, as "Dividing the work into efforts" in `references/status-page.md` describes.
 
-Give the page a `pageId` once and keep it through the session, in the session's JSON file, which you keep outside the user's work folders at a path you can find again. `build.py` does not make a `pageId`. A page built under a new `pageId` starts without the answers saved under the old one (see "What the page keeps" in `references/status-page.md`).
+Give the page a `pageId` once and keep it through the session in the session's JSON file, kept outside the user's work folders at a path you can find again. `build.py` does not make one. A page under a new `pageId` loses the answers saved under the old one (see "What the page keeps" in `references/status-page.md`).
 
 In a report written as text, tag every task with the effort or kind it belongs to, and every decision that belongs to one, so that the user sees which belong together; with one effort and one kind, leave the tags out. On the page, the efforts themselves group the items, so a tag there names a stream of work or a kind inside an effort (see `references/status-page.md`). Tasks differ in effort when the request they serve, the deliverable, or the repository or project differs, even if the goal sums them up in one sentence. A tag never names a state or a kind of step such as checking or waiting for a push, which the state column carries. Spell an effort the same way everywhere. In a report written as text, the tag goes in square brackets at the start of the task text and the question sentence. Make clear for each effort what finished, what is running or stopped, and what comes next. In a report written as text, the goal and the latest instruction stay one section each.
 
@@ -70,8 +67,8 @@ Write the state column as an emoji plus the state word the skeleton prints for i
 
 If the user has asked you not to use emoji, write only the state word.
 
-For a state that fits none of the seven, you may make a new pair of an emoji and a word in the language of the report. Do not use the seven emoji for any other meaning.
+For a state that fits none of the seven, you may make a new emoji and word in the report's language. Do not use the seven emoji for any other meaning.
 
 ## Check before sending
 
-Polish the report following rule `polishing.md` ("Polish what you wrote before handing it over") in the `writing-rules` skill. Do not run an external reviewer skill on the report. Keep the table structure and the state emoji, which carry meaning.
+Polish the report following rule `polishing.md` ("Polish what you wrote before handing it over") in `writing-rules`. Do not run an external reviewer skill on it. Keep the table structure and the state emoji.

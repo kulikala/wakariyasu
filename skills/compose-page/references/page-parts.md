@@ -1,10 +1,10 @@
 # The `wk-` parts
 
-HTML elements from `@wakariyasu/session-status` (the version in this skill's `package.json`) for the sections that recur in pages for decisions and progress: what waits for the reader, what is due, what was handed over, what was decided. The same package draws the status page of the `session-status` skill, and without options the parts keep that page's look (small grey headings on a beige and blue palette). A page built only from parts, in that look and order, reads as a report of an agent's work, so fit the parts to the page as "Fitting the parts to the page" describes, and use a part only for a section that needs it. The template `assets/single-file-page.html` loads them: `installStyles` from `components.js` first, so that the parts match the page and the copy button reads their text, then `defineElements` from `elements.js`.
+HTML elements from `@wakariyasu/session-status` (the version in this skill's `package.json`) for the sections that recur in pages for decisions and progress: what waits for the reader, what is due, what was handed over, what was decided. The same package draws the status page of the `session-status` skill, and without options the parts keep that page's look (small grey headings on a beige and blue palette). A page built only from parts in that look reads as a report of an agent's work, so fit the parts to the page as "Fitting the parts to the page" describes, and use a part only for a section that needs it. The template `assets/single-file-page.html` loads them: `installStyles` from `components.js` first, then `defineElements` from `elements.js`.
 
 ## When a part fits and when it does not
 
-Use a part when the page needs one of the things below. Parts of one kind look and behave alike across pages, so readers recognize them, and the page keeps the store of answers, the folding and the hover tint without writing them.
+Use a part when the page needs one of the things below.
 
 | Part | Use it when the page needs |
 |---|---|
@@ -27,24 +27,22 @@ Use a part when the page needs one of the things below. Parts of one kind look a
 
 Write the page by hand, without a part, when:
 
-- the content is not one of the kinds above, such as a comparison of numbers, a diagram or prose with its own structure; a part used for something it was not made for gives readers a wrong cue about what the section is. `wk-custom` takes the content that has no kind of its own.
-- the page needs a form the parts do not draw (a chart, a map, a table with its own columns). Draw it by hand and keep its colors and the `read` class consistent with the parts around it.
+- the content is not one of the kinds above, such as a comparison of numbers, a diagram or prose with its own structure (`wk-custom` takes content that has no kind of its own).
+- the page needs a form the parts do not draw (a chart, a map, a table with its own columns). Keep its colors and the `read` class consistent with the parts around it.
 - the page is for a reader who will not answer or track anything, and one paragraph says it.
 
 ## Replacing a hand-made block on a page you revise
 
-On a page that loads the parts (its module script imports the elements module of `@wakariyasu/session-status`, or it already contains `wk-` elements), a hand-made block that the reader uses for what a part is for takes that part, so that readers meet the same form they know from other pages. Judge by what the reader does with the block, not by how it looks, and match it with the table in "When a part fits and when it does not". A question answered by choosing among options takes `wk-decisions` with `answer` and one `wk-reply-tray`; a list takes `wk-tasks` only when its columns are the item, its state and notes; the line of work of one item inside hand-written content takes `wk-tag` with `kind="effort"`.
+On a page that loads the parts (its module script imports the elements module of `@wakariyasu/session-status`, or it already contains `wk-` elements), a hand-made block that the reader uses for what a part is for takes that part. Judge by what the reader does with the block, not by how it looks, and match it with the table in "When a part fits and when it does not". A question answered by choosing among options takes `wk-decisions` with `answer` and one `wk-reply-tray`; a list takes `wk-tasks` only when its columns are the item, its state and notes; the line of work of one item inside hand-written content takes `wk-tag` with `kind="effort"`.
 
 On a page that loads no parts, keep the hand-written markup, unless readers are to answer and send the answers back: then move the page onto the template of `references/single-file-page.md`, because the parts carry the answers back and hand-written markup does not.
 
 ## Fitting the parts to the page
 
-A part takes its colors, its heading and its form from the page, so that it reads as a section of that page.
-
 - Headings: a section part draws a heading only when it has the attribute `heading`. Write the page's section headings yourself, in the page's style, and give the part none. With `fold` the fold's summary names the section instead.
 - Colors: the parts draw with CSS custom properties, one per color role: `--color-page` (the page background), `--color-panel` (cards and tables), `--color-sunk` (table headers and recessed areas), `--color-ink` (text), `--color-muted` (secondary text), `--color-line` (borders), `--color-accent` (selected options, buttons, links), `--color-accent-soft` (the background of a selected option), `--color-accent-ink` (text on the accent), and `--color-decision` and `--color-decision-soft` (decision numbers and the notice of open decisions). Set each one the page uses in the page's own `<style>`, outside any `@layer` (the parts' defaults sit in a layer, and an unlayered value wins): the light value on `:root`, and the dark value in the page's dark blocks (`prefers-color-scheme: dark` and `[data-theme="dark"]`, as `references/single-file-page.md` shows). A property with no dark value keeps its light value in the dark appearance. To color one part apart from the rest, give it `accent`.
 - Words: `words` replaces words of one part, such as the names of its table columns or the words of a legend. An empty word hides the header row of the decision options.
-- Layout and fields: the attributes in the table below change a part's colors, words and form, and which inputs it shows. Choose them by what the readers of the section do: compare items, scan states, or answer.
+- Layout and fields: the attributes in the table below change a part's colors, words, form and inputs. Choose them by what the readers of the section do.
 
 | Element | Attribute | Values and effect |
 |---|---|---|
@@ -70,7 +68,7 @@ A part takes its colors, its heading and its form from the page, so that it read
 - A part used without `wk-page` counts as placed alone, even when several are placed together. With `standalone` left at its default it shows no input field unless the page asks for it: the attribute `messages` on `wk-tasks` and `wk-processes`, or `answer` on `wk-decisions`; `defineElements({ standalone: false })` shows every input. Within `wk-page` every input shows.
 - `scope` takes the `id` of an effort. It saves the answers of a part under that effort and puts them in that effort's part of the answer text; a part without `scope` belongs to the page as a whole.
 - Decision numbers run through the page, across efforts.
-- Saved answers are read back once when the page opens; a part added to the document after the page has opened may lose its saved answers.
+- Saved answers are read back once when the page opens; a part added afterwards may lose its saved answers.
 - Keep Vue's mount point apart from the parts: Vue's template compiler drops the JSON children of elements it compiles. Put the parts in an element that Vue does not mount.
 - Words come from `defineElements`: `lang` names a language pack of the package, and `labels` adds or replaces words. An artifact has no import map, so only `labels` works there; `references/single-file-page.md` says how to import the pack by its URL and pass it as `labels`.
 

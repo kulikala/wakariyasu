@@ -1,17 +1,17 @@
 # The status page
 
-The status page shows a session-status report as one HTML page. The reader sees what the session aims at, where each effort stands, what was produced, and what they need to decide. On the page the user answers the decisions, writes notes, messages and instructions, and copies all of it as one text to paste into the session.
+The page shows a session-status report. The reader sees what the session aims at, where each effort stands, what was produced, and what they need to decide. On the page the user answers the decisions, writes notes, messages and instructions, and copies all of it as one text to paste into the session.
 
-You describe the report in a JSON file, and `scripts/build.py` turns it into the page. Paths that start with `scripts/` are relative to the folder of the `session-status` skill; run the commands from that folder, or give the full path of `build.py`.
+You describe the report in a JSON file, and `scripts/build.py` turns it into the page. Paths starting with `scripts/` are relative to the skill's folder.
 
 ## Steps
 
-1. Compose the report as `SKILL.md` describes, including the polishing in "Check before sending".
-2. Put the report into a JSON file (see "The JSON report"). Keep the file outside the user's work folders, and reuse it for every later report of the session.
-3. Build the page and hand it over (see "Build and hand over the page"). When the build writes no page and names a key, it could not settle the key's meaning without guessing; fix the JSON and build again. When it builds the page with warnings, it has read a departure from the shape below in the way it found clear; follow the warnings in the JSON of the next report.
-4. Write the reply as the "Where the report goes" section of `SKILL.md` says. When the user asked for an HTML file, the reply gives the file location in place of a link.
+1. Compose the report as `SKILL.md` describes, including "Check before sending".
+2. Put it into a JSON file (see "The JSON report"), kept outside the user's work folders and reused for every later report of the session.
+3. Build the page and hand it over (see "Build and hand over the page"). When the build writes no page and names a key, fix that key in the JSON and build again. When it builds with warnings, it read a departure from the shape below in the way it found clear; follow the warnings in the next report's JSON.
+4. Write the reply as "Where the report goes" in `SKILL.md` says; for an HTML file, give its location in place of a link. In a new conversation, ask the user for the page's link if you do not have it, so that you update that page instead of publishing a second one.
 
-The build needs Python 3.9 or later. Without it, write the report in the reply and tell the user that the page could not be built.
+The build needs Python 3.9 or later. Without it, write the report in the reply and say the page could not be built.
 
 ## The JSON report
 
@@ -28,7 +28,7 @@ The page is a list of sections drawn in order, with the efforts placed among the
 | `asOf` | Leave it out. `build.py` writes the time of the build. |
 | `labels` | Single words of the page that replace the pack's (see "Words on the page"). |
 
-An effort is a piece of work the user would name on its own. It holds `id` (required; unique in the page; the same through every update, even when the name or description changes, because the page ties the user's instructions and answers to it), `name`, `state` and `sections` (all required), and these optional keys: `emoji`, `sub` (one line of description), `hue` (the color of the effort, a number of degrees; left out, it follows the order of the efforts) and `fold`. `state` is one of `run` (being worked on), `done` (finished), `wait` (stopped until the other efforts finish or a condition is met), `hold` (stopped until the user gives an instruction) and `archive` (no longer tracked). You set it from where the effort stands. When the user gives an instruction, the instruction changes it as the table in "What to do for each instruction" says, and holds until you report a different state.
+An effort holds `id` (required; unique in the page; the same through every update, even when the name or description changes, because the page ties the user's instructions and answers to it), `name`, `state` and `sections` (all required), and these optional keys: `emoji`, `sub` (one line of description), `hue` (the color of the effort, a number of degrees; left out, it follows the order of the efforts) and `fold`. `state` is one of `run` (being worked on), `done` (finished), `wait` (stopped until the other efforts finish or a condition is met), `hold` (stopped until the user gives an instruction) and `archive` (no longer tracked). You set it from where the effort stands. When the user gives an instruction, the instruction changes it as the table in "What to do for each instruction" says, and holds until you report a different state.
 
 ### Sections
 
@@ -56,13 +56,13 @@ Text fields are plain text. A blank line starts a new paragraph, lines that star
 
 ### Dividing the work into efforts
 
-Divide when the user would speak of the pieces separately: the request they serve, the deliverable, or the repository or project differs. Each effort's goal, state and decisions then sit in one place, and the reader can open one effort at a time. Do not divide a single piece of work to fill the shape; one effort, or no effort with the sections on the page, is right when the work is one thing.
+Divide when the user would speak of the pieces separately: the request they serve, the deliverable, or the repository or project differs. Do not divide a single piece of work; one effort, or no effort with the sections on the page, is right when the work is one thing.
 
-Put in the page's own sections what concerns the page as a whole: an overview, the efforts' index, decisions that belong to no effort, and deadlines the reader should see in one list. Put in an effort's sections what concerns only it.
+Put in the page's own sections what concerns the page as a whole (an overview, the efforts' index, decisions that belong to no effort, deadlines to see in one list) and in an effort's sections what concerns only it.
 
 ### Tags
 
-A `tag` is a short label on an item of a status, task, process, deliverable or deadline, for the reader to see which items belong together. Decide by what the reader would group by: a stream of work inside an effort, a kind of deliverable, a project. Spell a tag the same way everywhere. A tag carries no color; the color belongs to an effort, which an item of a page section names with `effort`.
+A `tag` is a short label on an item of a status, task, process, deliverable or deadline, showing which items belong together: a stream of work inside an effort, a kind of deliverable, a project. Spell a tag the same way everywhere. A tag carries no color; the color belongs to an effort, which an item of a page section names with `effort`.
 
 ### Deadlines
 
@@ -70,7 +70,7 @@ A `deadlines` section may sit in an effort or in the page; put each deadline whe
 
 ### Processes
 
-A process shows the stages of an effort from its start to its end, done and to come, as far as they are known, including stages after this session. The user sees where the effort stands in the whole and can comment on a stage before the work reaches it. The latest status says what just happened and what comes next, and the tasks list the work of this session; a process is not a copy of either.
+A process shows the stages of an effort from start to end, done and to come as far as known, including stages after this session, so the user can comment on a stage before the work reaches it. It is not a copy of the latest status or the tasks.
 
 Give a process whenever the work goes beyond a single request: several tasks follow one another, or a sequence of stages has become visible. Leave it out for a one-off request, where a process would only repeat the task. An effort may hold several processes, each with its `tag` and `steps` in order. Each step has these keys:
 
@@ -85,13 +85,13 @@ Give a process whenever the work goes beyond a single request: several tasks fol
 A decision belongs to an effort by being placed in a `decisions` section of that effort; one in a page `decisions` section belongs to none. A decision has `id` (unique in the page), `number` (unique in the page; the number the user answers with) and `question` (all required), `context`, `tag`, `multiple` and `options`, or `groups` in place of `multiple` and `options`. Each option has `letter` and `text` (required) and an optional short `label` that names it. Mark at most one option `recommended`, and put it first, with letter A, as `asking.md` orders the options; the build refuses a report that marks two, or marks one that is not first. For a question the user answers in writing, leave out `options`. Write the question in the form `asking.md` gives.
 
 - The page prints the "(recommended)" mark from `recommended: true`, and the question number next to a task's state from the task's `decision` key; do not write either into the text.
-- `multiple` lets the user choose more than one option. Set it when the options do not exclude each other.
-- `groups` asks for several choices in one question, such as a kind and a quantity, so that the user answers the combination at once. Each group has `label` (required, the name of what it chooses), `options` and an optional `multiple`, and is answered on its own; its recommended option, if any, comes first in the group. The letters run on across the groups of a question (A to C in the first group, D to F in the next), so that a pasted answer such as `B, E` names one option of each group. Use groups only when the choices belong to one decision; ask separate questions when each can be decided on its own.
-- The user's answer is kept under the decision's `id`. Keep the `id` through every update; give a new `id` when you change what the question asks, because the old answer does not answer the new question. Remove a settled decision from the report; the page drops its stored answer.
+- `multiple` lets the user choose more than one option; set it when the options do not exclude each other.
+- `groups` asks for several choices in one question, such as a kind and a quantity. Each group has `label` (required), `options` and an optional `multiple`, and is answered on its own; its recommended option, if any, comes first in the group. The letters run on across the groups (A to C in the first, D to F in the next), so a pasted answer such as `B, E` names one option of each. Use groups only when the choices belong to one decision.
+- The user's answer is kept under the decision's `id`. Keep the `id` through every update; give a new `id` when you change what the question asks, because the old answer does not answer the new question. Remove a settled decision from the report.
 
 ### Items you give an id
 
-Give a task or a process step an `id` when you expect to reword it. Without one the page keys the user's note by the item's text, and the note is lost when the text changes.
+Give a task or process step an `id` when you expect to reword it; without one the user's note is keyed by the item's text and is lost when the text changes.
 
 ### Custom sections
 
@@ -101,17 +101,15 @@ A `custom` section holds exactly one of `markdown`, `html` and `callout`, chosen
 - `html`: markup, for a table or a figure that markdown cannot express.
 - `callout`: one object or a list, each with `tone` (`note` for an aside, `warn` for a caution, `decided` for something decided) and `text`.
 
-Give a `custom` section a `fold` to keep material the reader opens only when they need it out of the way.
-
 ### Folding
 
-A `fold` on a section draws the section inside a summary that the reader opens. Give a string for a summary that starts closed, or an object with `summary` and `open`. The summary stands for the section's heading. A `fold` on an effort keeps the effort's header (name, state, instruction, deadline) visible and folds its sections. Use it for material that a reader who knows the state does not need at once, such as long background or a completed stage. A note on a task, a step or a decision (`notes`, `context`) may be an object with `summary` and `text`, which folds that note alone.
+A `fold` on a section draws the section inside a summary that the reader opens. Give a string for a summary that starts closed, or an object with `summary` and `open`. The summary stands for the section's heading. A `fold` on an effort keeps the effort's header (name, state, instruction, deadline) visible and folds its sections. A note on a task, a step or a decision (`notes`, `context`) may be an object with `summary` and `text`, which folds that note alone.
 
 ## Words on the page
 
 `build.py` puts the page's fixed words in from `lang/<code>/labels.json` of this skill, where `<code>` is the report's `lang`; without `lang` the page is in English. Do not open `scripts/template.html` or fill in words yourself.
 
-For a language without `lang/<code>/labels.json`, pass the labels file you made for the skeleton ("Structure of the report" in `SKILL.md`) with `--labels <file>`, so that the reply and the page use the same words. Without it `build.py` stops and names the command that makes one.
+For a language without that file, pass the labels file you made for the skeleton ("Structure of the report" in `SKILL.md`) with `--labels <file>`; without it `build.py` stops and names the command that makes one.
 
 With a language that has a pack, `--labels <file>` changes single words: the file holds only those keys.
 
@@ -127,14 +125,12 @@ python3 -B scripts/build.py <report>.json -o <page>.html              # to hand 
 ```
 
 - `--artifact` leaves out the page's own document skeleton, for a host or a drawing tool that wraps the page in its own, as Claude artifacts do; without it the file opens in a browser as is. Give the tool the built page unedited, so that it matches the report in the JSON file.
-- In a new conversation, ask the user for the page's link if you do not have it.
-- The page loads the code that draws it (the package `@wakariyasu/session-status`, with Vue, marked and Lucide icons) from jsDelivr when it opens, so the user needs a network connection, and a host must allow jsDelivr. Each file it loads is an exact version. The page carries the hash of every such file, and the browser does not run a file that differs from its hash. The `@wakariyasu/` packages are built from the wakariyasu repository and published to npm by its GitHub Actions workflow, so npm records for each version the commit it was built from (provenance).
-- Where the host refuses the clipboard, the page asks the user to select the text in the box under the decisions and copy it by hand.
+- The page loads the code that draws it (the package `@wakariyasu/session-status`, with Vue, marked and Lucide icons) from jsDelivr when it opens, so the user needs a network connection, and a host must allow jsDelivr. Each file it loads is an exact version. The page carries the hash of every such file, and the browser does not run a file that differs from its hash.
 - When the environment offers a way to give a published page a database of its own for each user (Claude artifacts can; look for a tool or capability for declaring one), publish the page with that database declared, under rules that let each user read and write only the folder `data/users/<their own user id>/`. The page saves its drafts in one document in that folder, named after `pageId`. After each publish, read the declaration and the rules back and check that the published version carries both; if either is missing or differs, fix it and publish again before you give the user the link. Without them, as where the environment offers no such database, the page silently keeps drafts in the browser only.
 
 ## What the page keeps
 
-The page keeps the user's unsent answers, instructions and notes in the browser's localStorage, under `pageId`; with the per-user database declared as described under "Build and hand over the page", it keeps them there too, so that they follow the user to another device; when the two copies differ, the newer value of each item wins. When the page opens it reads them back once and puts each where the item still exists: a decision, task, step or effort with the same `id` (or, for a task or step without one, the same text). What belongs to an item that is gone, such as a decision you settled and removed, is dropped, and the page tells the user when a written answer was dropped. When the browser cannot store, the page tells the user that an update clears their unsent answers.
+The page keeps the user's unsent answers, instructions and notes in the browser's localStorage, under `pageId`; with the per-user database declared as described under "Build and hand over the page", it keeps them there too, so that they follow the user to another device; when the two copies differ, the newer value of each item wins. When the page opens it puts each back on the decision, task, step or effort with the same `id` (or, for a task or step without one, the same text). What belongs to an item that is gone is dropped, and the page tells the user when a written answer was dropped.
 
 Copying the answers does not clear them. They stay on the page until the user clears them or the item leaves the report, so a rebuilt page shows them again. An instruction is the exception: it is kept only while the effort's state is the one it was sent in, and drops once you change that state.
 
@@ -142,19 +138,16 @@ A page without `pageId` shares one stored place with every other such page opene
 
 ## When the answers arrive
 
-The user pastes a text that begins with a heading naming the page, a line with the time of copying, and a rule. It holds, in the words of the report's language, all of the user's answers at that time, not an addition to an earlier paste: an answer given earlier and absent from the text has been taken back.
+The user pastes a text that begins with a heading naming the page, a line with the time of copying, and a rule. It holds all of the user's answers at that time, not an addition to an earlier paste: an answer given earlier and absent from the text has been taken back.
 
 - A decision with an answer gives the decision's number and question, the effort it belongs to (when it belongs to one), the chosen options, and the user's message. A decision with neither is left out of the text and is still open. If an answer names a letter that is not an option of its question, or the text does not match the questions you asked, ask the user what they meant.
 - The instructions to efforts give, for each effort, the instruction and the effort's state on the page when the answers were copied. Act on it as the table below says, and write the new state of the effort in the next update.
-- The messages on tasks and process steps are listed under each effort, with the item they were written on. Treat each as the user's word on that item.
-- The message at the end is the user's word on the whole report.
+- The messages on tasks and process steps are listed under each effort with their item; the message at the end is the user's word on the whole report.
 - A line that cancels an instruction (an instruction cancelled, with the effort's state when the answers were copied) tells you the user withdrew an instruction they sent before. Do not carry it out. If you changed the effort's state after that, as the instruction asks, you have already carried it out; leave the work as it is, and say so in the next update. An instruction that leaves the state unchanged (report status) cannot be told this way, so treat it as carried out only if you did it.
-
-After reading the paste, carry on with the work and update the page.
 
 ### What to do for each instruction
 
-The instruction acts on one effort; the other efforts go on. The user can choose only the instructions that suit the effort's state. An instruction not in the list, written by the user in the other instruction, is carried out as written; when you can read which listed instruction it matches, change the state as that instruction does.
+The instruction acts on one effort; the other efforts go on. An instruction not in the list, written by the user in the other instruction, is carried out as written; when you can read which listed instruction it matches, change the state as that instruction does.
 
 | Instruction | What you do | State afterwards |
 |---|---|---|
@@ -169,4 +162,4 @@ The instruction acts on one effort; the other efforts go on. The user can choose
 | Keep as done | Start no new work and end with the present result. Mark the tasks that remain as cancelled, with the reason that the user's instruction ended the effort. | `done` |
 | Archive and stop tracking | Stop the work and take the effort off the page's list. Remove the effort from `efforts` in the next update (the page does not hide an archived effort by itself); the answers and instruction saved for it are then dropped. | `archive` |
 
-A page that follows more than one effort may also receive an instruction for an effort whose state you changed after the user opened the page. When the instruction no longer fits the state (for example, resume for an effort that is already running), do what its purpose asks if there is still something to do, and otherwise say in the next update that it is already so.
+An instruction may arrive for an effort whose state you changed after the user opened the page. When it no longer fits the state (for example, resume for an effort already running), do what its purpose asks if anything is left, and otherwise say in the next update that it is already so.

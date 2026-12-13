@@ -14,6 +14,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - Skills you write or review with the skill `clarify-skill` state up front what they aim at, what must hold, and when the work is done, and an agent following them neither repeats work without end nor stops too early. The review also lists the rules that a test or a hook would enforce better than text.
 - A review with the skill `review-for-readers` no longer runs on without end, and the points it could not settle are listed in the agent's reply.
 - Results of the skills `remove-meta-narrative`, `clarify-page`, `extract-insights` and `summarize-session` are handed over when they are finished, neither half done nor reworked after they are finished.
+- A record of the wording and formats you fixed in your skills and rules, when the agent writes or updates one, says at its top what it is for and what belongs in it, and each entry states only what you specified and when.
 
 ## [1.14.0] - 2026-12-12
 

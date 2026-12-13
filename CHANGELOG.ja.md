@@ -5,6 +5,12 @@
 バージョンの番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
 規則やスキルの書き方が変わり、エージェントの振る舞いが変わる変更は、マイナーバージョンを上げます。
 
+## [1.15.0] - 2026-12-13
+
+### 変更
+
+- エージェントは、スキル `compose-page` でページを作ったり手を入れたりしたとき、渡す文書と同じように、ページの文章を見せる前に見直す。スキル `check-terms` で言い回しを確認し、ページの作られ方を知らない別のエージェントに読ませて、分かりにくいと指摘された箇所を修正する。ページの頼み方は変わらない。
+
 ## [1.14.0] - 2026-12-12
 
 ### 変更
@@ -373,6 +379,7 @@
 - スキル `session-status`・`explain-clearly`・`remove-meta-narrative`・`review-for-readers`。
 - セッションの始めに規則を読み込むフックと、ほかのエージェントに貼る `AGENTS.snippet.md`。
 
+[1.15.0]: https://github.com/kulikala/wakariyasu/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/kulikala/wakariyasu/compare/v1.13.2...v1.14.0
 [1.13.2]: https://github.com/kulikala/wakariyasu/compare/v1.13.1...v1.13.2
 [1.13.1]: https://github.com/kulikala/wakariyasu/compare/v1.13.0...v1.13.1

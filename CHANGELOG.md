@@ -5,6 +5,12 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [1.15.0] - 2026-12-13
+
+### Changed
+
+- When the agent makes or revises a page with the skill `compose-page`, it reviews the page's text before showing it to you, as it already does for documents it hands over: it checks the wording with the skill `check-terms`, and has a separate agent that does not know how the page was made read it and point out unclear places, which it fixes. You ask for pages as before.
+
 ## [1.14.0] - 2026-12-12
 
 ### Changed
@@ -373,6 +379,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - A hook that loads the rules at the start of a session, and `AGENTS.snippet.md` for other agents.
 
+[1.15.0]: https://github.com/kulikala/wakariyasu/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/kulikala/wakariyasu/compare/v1.13.2...v1.14.0
 [1.13.2]: https://github.com/kulikala/wakariyasu/compare/v1.13.1...v1.13.2
 [1.13.1]: https://github.com/kulikala/wakariyasu/compare/v1.13.0...v1.13.1

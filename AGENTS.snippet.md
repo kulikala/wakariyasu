@@ -50,7 +50,7 @@ When you report the state of the work, or stop to ask the user to decide, write 
 | A (recommended) | … |
 | B | … |
 
-- References not included (writing-instructions.md, readme.md, changelog.md): references/ in the folder of the writing-rules skill. The rule writing-documents.md says when to read them
+- References not included (writing-instructions.md, readme.md, changelog.md, agreed-constraints.md): references/ in the folder of the writing-rules skill. The rule writing-documents.md says when to read them
 - Language packs: lang/<code>/ in the folder of the writing-rules skill
 - The check-terms skill (a checker, and phrase lists per language in its lang/ folder): its own skill folder
 
@@ -159,6 +159,7 @@ When you are unsure which kind applies, ask whether someone who knows nothing of
   - Documents that agents read and act on (skills, rules, prompts): `writing-instructions.md`
   - The top-level README of a repository that publishes a tool externally: `readme.md`
   - The changelog of a published tool: `changelog.md`
+  - A record of constraints agreed with the user: `agreed-constraints.md`
 
 ## When you finish writing
 

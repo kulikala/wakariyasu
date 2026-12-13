@@ -27,6 +27,7 @@ Read a reference when a rule tells you to. They are in `references/`.
 | `writing-instructions.md` | Writing instructions that an agent reads, such as a skill, a rule, or a prompt |
 | `readme.md` | Writing or revising the top-level README of a repository that publishes a tool externally. An unpublished README follows only `writing-documents.md` |
 | `changelog.md` | Writing or revising the changelog of a published tool (CHANGELOG, release notes) |
+| `agreed-constraints.md` | Writing or revising a record of constraints agreed with the user |
 
 ## Language packs
 

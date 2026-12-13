@@ -15,7 +15,7 @@ The caller is the user who asked for this skill or the agent that invoked it.
 
 The rules to apply are in the repository's or project's instruction files and development documents (where skills, tools, and rules are placed and how they are written), and in the higher-level documents the repository follows. When no rules for writing skills can be found, use the guidance in `references/writing-instructions.md` of the `writing-rules` skill and the "Condition to meet" column of the checkpoint table below.
 
-If the repository or project holding the skill has a record of constraints agreed with the user, read it, and do not flag a constraint in it even when it matches a checkpoint. When you agree a new constraint with the user during a review or rewrite, add it to the record; if no record exists, include in the fix plan where to put one.
+If the repository or project holding the skill has a record of constraints agreed with the user, read it, and do not flag a constraint in it even when it matches a checkpoint. When you agree a new constraint with the user during a review or rewrite, add it to the record; if no record exists, include in the fix plan where to put one. What belongs in the record and how an entry is written are in `references/agreed-constraints.md` of the `writing-rules` skill.
 
 ## Division of work with review-for-readers and remove-meta-narrative
 

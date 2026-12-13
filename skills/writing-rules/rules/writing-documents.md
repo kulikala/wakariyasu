@@ -31,6 +31,7 @@ When you are unsure which kind applies, ask whether someone who knows nothing of
   - Documents that agents read and act on (skills, rules, prompts): `writing-instructions.md`
   - The top-level README of a repository that publishes a tool externally: `readme.md`
   - The changelog of a published tool: `changelog.md`
+  - A record of constraints agreed with the user: `agreed-constraints.md`
 
 ## When you finish writing
 

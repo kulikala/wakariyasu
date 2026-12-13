@@ -4,7 +4,7 @@ The caller relies on a rewritten skill without rereading the previous version. T
 
 ## What holds
 
-- The skill's contract is unchanged, except where the request changes it: the goal, every constraint together with its conditions and exceptions, and the completion condition direct the same behavior as before. The constraints in the record of agreed constraints, and each rule that came from an observed failure or a person's correction, are among them.
+- The skill's contract is unchanged, except where the request changes it: the goal, every constraint together with its conditions and exceptions, and the completion condition direct the same behavior as before. The constraints in the record of constraints agreed with the user, and each rule that came from an observed failure or a person's correction, are among them.
 - Nothing leaves unannounced. Each rule moved is listed with its destination, and each deletion with the criterion in "Preserving the rules" in SKILL.md that it meets.
 - A part of the contract the previous version lacked is asked of the caller, not written by the rewrite.
 - Under a request limited in scope, such as shortening, a fault that was already in the previous version is counted, not fixed; without such a limit, it is fixed.

@@ -41,7 +41,7 @@ template_target() {
     printf 'When you report the state of the work, or stop to ask the user to decide, write the report in this form, with these headings, column names and state words as printed (for a reply in another language, take the form from lang/<code>/reply-template.md in the folder of the session-status skill). Leave out a section, with its heading, if it has nothing to say. The state column is an emoji and its word: done (finished and verified), in progress, waiting on a process (something that has left your hands, such as CI or a subagent; the number of the question goes in brackets when it waits for a decision), waiting for the user'"'"'s decision, not started, problem (it failed or stopped; say what happened), cancelled (say who decided). Put decisions in the form of asking.md.\n\n'
     cat "$TMP/reply-template.en.md"
     printf '\n'
-    printf -- '- References not included (writing-instructions.md, readme.md, changelog.md): references/ in the folder of the writing-rules skill. The rule writing-documents.md says when to read them\n'
+    printf -- '- References not included (writing-instructions.md, readme.md, changelog.md, agreed-constraints.md): references/ in the folder of the writing-rules skill. The rule writing-documents.md says when to read them\n'
     printf -- '- Language packs: lang/<code>/ in the folder of the writing-rules skill\n'
     printf -- '- The check-terms skill (a checker, and phrase lists per language in its lang/ folder): its own skill folder\n'
     for r in writing-to-user writing-documents polishing; do

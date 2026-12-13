@@ -12,6 +12,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The text of pages made with the skill `compose-page` is now as easy to follow as the documents the agent hands over.
 - Rewriting or shortening a skill with the skill `clarify-skill` no longer drops the skill's rules or their conditions.
 - Skills written or reviewed with the skill `clarify-skill` say when their work is done and when to stop trying, and the review points out rules that must always hold, so that you can enforce them with a check in your environment instead of text alone.
+- Reviews with the skill `review-for-readers` no longer go round in circles; what could not be settled is reported to you.
 
 ## [1.14.0] - 2026-12-12
 

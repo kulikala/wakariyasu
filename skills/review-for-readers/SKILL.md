@@ -34,7 +34,7 @@ Fix the places the reader raised, except those that ask for what the document's 
 Fix sentences about the history of the writing or about the document itself with the `remove-meta-narrative` skill, unless rule `writing-documents.md` leaves it out for the kind of document (a changelog states the difference from the previous version on purpose). Finally, polish the document following rule `polishing.md` ("Polish what you wrote before handing it over") in the `writing-rules` skill.
 
 After fixing, have a different reader who does not know the history read the document again; the same reader remembers the earlier version.
-Repeat until a reader raises nothing you fix.
+Repeat until a reader raises nothing you fix. Stop also when a round raises only problems that your earlier fixes introduced, or when the effort the document warrants is spent, and report what remains.
 
 When a reader raises nothing you fix, apply the same section to the finished document.
 

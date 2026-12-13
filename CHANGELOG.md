@@ -13,6 +13,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - Rewriting or shortening a skill with the skill `clarify-skill` no longer drops the skill's rules or their conditions.
 - Skills you write or review with the skill `clarify-skill` state up front what they aim at, what must hold, and when the work is done, and an agent following them neither repeats work without end nor stops too early. The review also lists the rules that a test or a hook would enforce better than text.
 - A review with the skill `review-for-readers` no longer runs on without end, and the points it could not settle are listed in the agent's reply.
+- Results of the skills `remove-meta-narrative`, `clarify-page`, `extract-insights` and `summarize-session` are handed over when they are finished, neither half done nor reworked after they are finished.
 
 ## [1.14.0] - 2026-12-12
 

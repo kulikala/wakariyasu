@@ -5,7 +5,7 @@ description: Extract insights from a text the user gives (a transcript of a meet
 
 # Purpose
 
-Extract from the original text the understanding that still holds away from the place where the text was produced, and make it a document that readers who have not read the text and were not there can use to make decisions. If the request names the readers or the use, choose the insights that affect those readers' decisions. Otherwise take as the reader someone who will start working with what the text is about (a business, a field, a system) and will decide something about it.
+Extract from the original text the understanding that still holds away from the place where the text was produced, and make it a document that readers who have not read the text and were not there can use to make decisions. If the request names the readers or the use, choose the insights that affect those readers' decisions. Otherwise take as the reader someone who will start working with what the text is about (a business, a field, a system) and will decide something about it. The document is done when that reader can tell from each insight's sentence what it says, and can find, through its source, the part of the text it rests on.
 
 An insight document is not a collection of remarks. Raise the facts, concepts and decisions in the text into one sentence that readers without the context understand. Raising is not rewording: it moves from individual remarks up to the properties, causes, premises and rules they support.
 

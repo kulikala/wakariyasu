@@ -5,7 +5,7 @@ description: Turn what the current session covered into a document that people o
 
 # Purpose
 
-Put what the session examined, learned and was told into a document that people and agents who were not in it can read and use alone. If the request names the reader or where the document will go, fit that reader.
+Put what the session examined, learned and was told into a document that people and agents who were not in it can read and use alone. If the request names the reader or where the document will go, fit that reader. The document is done when everything in it is supported by the records of the session or marked as an estimate or inference, each state it gives holds at the end of the session (or, where the document keeps a state at a point in time, carries that time), and the reply says which records it rests on.
 
 ## Choose the mode
 

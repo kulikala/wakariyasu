@@ -59,6 +59,8 @@ If unsure, keep a sentence when removing it would change the reader's decision o
 2. Fix each match using the fix for its group.
 3. Reread from the start for sentences whose referent the fix removed, sentences that no longer connect, and places a reader cannot follow without the request, the history or another document.
 
+The document is done when no sentence matches a group that applies to its kind of document, other than the sentences that the fixes above leave unfixed as "needs a decision", which are reported as such.
+
 For a document in a language that has a language pack, also apply the section for remove-meta-narrative in the `skills.md` of that pack (in the `lang/` folder of the `writing-rules` skill), if it has one.
 
 How to write documents in general is in rule `writing-documents.md` ("Write documents that make sense on their own") in the `writing-rules` skill.

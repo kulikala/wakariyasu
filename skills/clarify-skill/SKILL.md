@@ -1,6 +1,6 @@
 ---
 name: clarify-skill
-description: Review a finished skill (SKILL.md, references, and the guidance for bundled tools) as instructions for agents, and plan how to fix it (rewrite it when asked). Checks whether the skill loads (its frontmatter parses), whether an agent reading it can decide from its purpose, whether it over-constrains or contains needless sentences, and whether each piece sits in the right place. Use it when asked to review a skill, generalize it, rewrite a skill that has turned into a procedure, or review several skills. It does not create new skills. Also use it, without being asked, after writing or changing a skill, before remove-meta-narrative and review-for-readers. To polish a SKILL.md only as a general document from the reader's viewpoint, use review-for-readers. To remove only meta-narrative, use remove-meta-narrative. Also applies when the user says the same thing in another language.
+description: Review a skill (SKILL.md, references, and the guidance for bundled tools) as instructions for agents, and plan how to fix it (rewrite it when asked). Checks whether the skill loads (its frontmatter parses), whether an agent reading it can decide from its purpose, whether it over-constrains or contains needless sentences, and whether each piece sits in the right place. Use it when asked to review a skill, generalize it, rewrite a skill that has turned into a procedure, or review several skills. It does not draft a skill from a request; it reviews one that is written, a new one included. Also use it, without being asked, after writing or changing a skill, before remove-meta-narrative and review-for-readers. To polish a SKILL.md only as a general document from the reader's viewpoint, use review-for-readers. To remove only meta-narrative, use remove-meta-narrative. Also applies when the user says the same thing in another language.
 ---
 
 # Purpose of the review
@@ -49,13 +49,13 @@ Apply every checkpoint. For a checkpoint that does not fit the target, state tha
 
 ## Preserving the rules
 
-Before a rewrite, sort each original rule into keep, move (with the destination), or delete (with the reason), and check against the original afterward so that no rule is lost. For a review only, do not sort; return the rules that must not be dropped when generalizing, with proposed destinations. Delete only sentences that match checkpoint 4, sentences whose content already exists at the destination, and facts that no longer match the current tools or folders. When unsure, keep the sentence.
+Before a rewrite, sort each original rule into keep, move (with the destination), or delete (with the reason), and check against the original afterward so that no rule is lost. For a review only, do not sort; return the rules that must not be dropped when generalizing, with proposed destinations. Delete only sentences that match checkpoint 4, sentences whose content already exists at the destination, and facts that no longer match the current tools or folders. When you cannot tell whether behavior would change without a sentence, read the record of agreed constraints and, where the repository keeps a history, the change that first introduced it. Keep the sentence only if you still cannot tell.
 
 When rules conflict, a later decision (a newer instruction or agreement) or a primary source (the original document that set the rule) may settle it. When a later decision settles it, follow it and record in the findings what you used; the content of the rule does not change. If neither can settle it, do not pick one: return both rules to the caller, side by side.
 
-## Rewriting and delegation
+## Rewriting
 
-When you have rewritten a skill, or when you delegate several skills, read "Re-reading after a rewrite" and "Delegating several skills" at the end of `references/skill-checkpoints.md`.
+When you rewrite a skill, or delegate the review or rewrite of several skills, read `references/rewrite-process.md`: what to cut and keep, how to compare the result with the previous version, how to treat what readers raise, and how to delegate.
 
 ## What to return
 
@@ -64,7 +64,7 @@ When you have rewritten a skill, or when you delegate several skills, read "Re-r
 - Reference links (referrers and referents)
 - What the caller must decide (such as conflicts between rules that cannot be settled)
 - Candidate checkpoints: a checkpoint that is not in the table and seems to apply to other skills too. Report it when you notice it during the review
-- After a rewrite: the rewritten skill and the changes at the destinations, what you verified, and what you did not verify
+- After a rewrite: the rewritten skill and the changes at the destinations, what you verified, what you did not verify, and, when readers have read it, the count of their findings that predate the rewrite
 
 ## Handling terms
 

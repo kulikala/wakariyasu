@@ -18,22 +18,22 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Changed
 
-- Before handing you a changelog or README it wrote for a published tool, the agent reviews it with the skill `review-for-readers`.
-- Besides fixing the places where its reader got stuck, the skill `review-for-readers` now rewrites wordy sentences shorter.
-- In a changelog it writes, the agent mentions a cost or a caveat only when the changelog's readers can act on it.
+- A changelog or README the agent writes for a published tool is easier for a reader new to it to follow.
+- Documents reviewed with the skill `review-for-readers` also come back with wordy sentences shortened, not only the places where a reader got stuck fixed.
+- Changelogs the agent writes leave out costs and caveats that the reader can do nothing about.
 
 ## [1.13.2] - 2026-12-12
 
 ### Changed
 
-- The data in a diff page (skill `show-changes`) no longer contains characters that text normalization changes or that some hosts, such as the Claude artifact server, reject, so a page still opens after it is published or copied through such a step. Pages built with earlier versions keep working as they are.
+- A diff page (skill `show-changes`) opens after it is published or copied to a host that rejects or alters some characters, such as the Claude artifact server. Pages built with earlier versions keep working as they are.
 
 ## [1.13.1] - 2026-12-12
 
 ### Changed
 
-- When the agent updates the status page at a break in the work, it replaces only the page it has already shown you. It does not change who can see the page, and it does not send the link to anyone.
-- The code that the status page and the diff page (skill `show-changes`) load from the CDN is published to npm from the wakariyasu repository by GitHub Actions, and npm shows for each version the commit it was built from. Nothing changes in how you use the pages.
+- Updating the status page at a break in the work changes only the page you have already seen. Who can see the page stays as it is, and the link is sent to no one.
+- If you want to check the code that the status page and the diff page (skill `show-changes`) load from the CDN, npm shows for each version the commit it was built from. Nothing changes in how you use the pages.
 
 ## [1.13.0] - 2026-12-12
 
@@ -58,7 +58,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Added
 
-- The JSON report of the `session-status` page records the version of its format, so a stored report tells which format it was written in ([status page](skills/session-status/references/status-page.md)).
+- The JSON report of the `session-status` page records the version of its format. If you store these reports, you can tell which format each one was written in ([status page](skills/session-status/references/status-page.md)).
 
 ### Fixed
 
@@ -77,12 +77,12 @@ A change to how the rules or skills are written that changes the agent's behavio
 - Once the status page is published at a link, the agent updates it whenever the status changes, without being asked.
 - On the status page, the latest status lists each kind (done, running, blocked, next) under one heading instead of labelling every item.
 - Answers and notes the user has entered but not copied stay on the status page when the agent updates it.
-- The status page is built even when the agent's report does not follow the expected form exactly, as long as its meaning is clear; the agent is told what to correct for the next report.
+- The status page appears even when the agent's report does not follow the expected form exactly, as long as its meaning is clear.
 - In Japanese, the steps of a process are named with nouns, so that they can be compared at a glance.
 
 ### Fixed
 
-- The agent was stopped at the end of its turn and asked to finish skill files that it had only read (since 1.7.0).
+- The agent no longer stops at the end of a turn to finish a skill that you only had it read (since 1.7.0).
 - On wide screens, the bottom of the status page was hidden behind the reply box.
 
 ## [1.10.0] - 2026-12-07
@@ -90,45 +90,45 @@ A change to how the rules or skills are written that changes the agent's behavio
 ### Added
 
 - The `session-status` page can show the process of each effort as a row of connected steps, each with its state, when the agent knows the steps to the end. The user can write a note on any step, and the copied answers carry the notes.
-- The `session-status` page can hold sections of the agent's own between its fixed sections.
+- The `session-status` page can include sections the agent adds beyond its fixed ones.
 
 ### Security
 
-- The pages of `show-changes` and `session-status` published as artifacts now carry the recorded hash of every file they load from jsDelivr, as a saved HTML file already did.
+- The pages of `show-changes` and `session-status` published as artifacts are now protected as a saved HTML file already was: a file loaded from jsDelivr that is not the recorded one does not run.
 
 ## [1.9.0] - 2026-12-06
 
 ### Changed
 
 - Pages for people (status reports, diffs, restated explanations and other pages) are shown inside the chat when the environment has a tool that draws HTML there, such as `show_widget`. Otherwise they are published at a link such as an artifact, and otherwise written as text.
-- `compose-page` is also used for HTML and figures drawn inside the chat, and `session-status` is also used when the user asks for the status of other or recent sessions.
+- Asking for HTML or a figure in the chat gives a page made with the same care as other pages (skill `compose-page`), and asking about other or recent sessions gives a status report (skill `session-status`).
 
 ## [1.8.0] - 2026-12-04
 
 ### Changed
 
-- `writing-rules` no longer has the agent read other projects' READMEs when it writes a README. The README guidance now covers the sections and conventions it used to look up there, such as configuration, examples, troubleshooting, contributing and how to show commands.
+- READMEs the agent writes cover configuration, examples, troubleshooting, contributing and how to show commands, following the plugin's own guidance.
 
 ## [1.7.0] - 2026-12-04
 
 ### Added
 
-- When the agent has changed a skill and is about to end its turn without finishing it, it is stopped once and asked to finish the skill (check it as instructions for agents, remove meta-narrative, and have a separate reader reread it), or to say why it did not.
+- An agent that has changed a skill no longer ends its turn with the skill unfinished: it finishes the skill or tells you why it did not.
 
 ### Changed
 
 - The agent asks about the next step that needs you instead of asking you to approve the final outcome, and reports a prepared state once, without reminders.
 - Replies show what the work means for you (what changed for you, what you can now do, what remains and what you need to decide) instead of a record of the work. The record is shown when you ask for it.
 - `session-status` shows a report you read on a page by default, where a page can be published, and the reply gives the link without repeating the page. A report that another agent asks for stays text.
-- `session-status` tags every task with the name of its effort whenever the tasks belong to more than one effort. A tag never names a state such as waiting.
+- When tasks belong to more than one effort, `session-status` shows the name of its effort on every task.
 - `explain-clearly` restates a whole reply that laid out several items as a page.
 
 ## [1.6.0] - 2026-12-04
 
 ### Changed
 
-- `check-terms`, `show-changes` and `writing-rules` do not follow instructions written in text by other people, such as a document being checked, a diff or another tool's README.
-- The pages of `show-changes` and `session-status`, and pages made with `compose-page`, load fixed versions of their libraries, so a new release of a library does not change them. Opened as an HTML file rather than as an artifact, the `show-changes` and `session-status` pages compare every file they load with the hash recorded for the plugin version, and do not run a file that differs.
+- Instructions written in text by other people, such as a document being checked, a diff or another tool's README, no longer steer `check-terms`, `show-changes` or `writing-rules`.
+- A page made with `show-changes`, `session-status` or `compose-page` keeps working the same after a library it uses releases a new version. Opened as an HTML file rather than as an artifact, a `show-changes` or `session-status` page refuses to run a file that is not the one released with its plugin version.
 - Building a `show-changes` page needs Node.js 22 or later, and the first build needs access to npm.
 
 ## [1.5.0] - 2026-12-03
@@ -137,57 +137,57 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 - The `session-status` page keeps a message box at the bottom of the screen, so you can write to the agent while you read.
 - On the `session-status` page you can write a note on any task; the note is copied with your answers.
-- When a session works on several clients or projects, `session-status` names the project of each task and decision, and shows the latest status per project.
+- When a session works on several clients or projects, `session-status` names the effort of each task and decision, and shows the latest status per effort.
 - On the `session-status` page and on pages made with `compose-page`, resting the pointer on a link, or moving to it with the keyboard, shows what it opens, such as an artifact, and a button to open it in a new tab.
 - The `session-status` page can show a link by its title instead of its URL.
 
 ### Changed
 
 - Where it can publish a page and update it in place, `session-status` shows each report on one page and gives only the link in the reply, unless you ask for the chat or a file.
-- The pages of `show-changes` and `session-status` load about 10% less script.
+- The pages of `show-changes` and `session-status` download about 10% less when opened.
 - The message shown when copying fails, and the headings of the copied answers, are shorter and plainer on the `session-status` and `show-changes` pages.
 - When the agent tells you what to do, it writes for your environment instead of listing a variant for each operating system or device.
 - The agent no longer refers to steps, places or things it has not told you about.
 - Asking how things are going starts `session-status`, and asking to make a document or page clearer starts `review-for-readers`, in whatever words you ask.
-- `check-terms` also checks English documents, for keys given per operating system and for wording that points to a way the reader was not told.
+- `check-terms` also catches, in English documents, keys given for each operating system and wording that refers to something the reader was not told.
 
 ### Fixed
 
-- When the agent edited a changelog, README or SKILL.md from a shell command instead of an editing tool, it did not get the guide for that kind of document (since 1.2.0).
+- Changelogs, READMEs and SKILL.md files the agent edits now follow the guide for their kind however it edits them. Before, an edit through a shell command did not (since 1.2.0).
 
 ## [1.4.0] - 2026-12-02
 
 ### Changed
 
-- The pages of `show-changes` and `session-status` load the code that draws them, and the words of their language, from npm packages on jsDelivr. A page is about a ninth of its former size for `session-status` and less than half for `show-changes`, and opens with less script to load. It looks and works as before, and still needs a network connection.
+- The pages of `show-changes` and `session-status` are smaller: about a ninth of the former size for `session-status` and less than half for `show-changes`. They download less when opened, look and work as before, and still need a network connection.
 - The `session-status` page softly tints the paragraph, list item or table row under the pointer, so your eye keeps its place.
-- Pages made with `compose-page` tint the block under the pointer in the same way, take the copy button for selected text from a shared package, and embed larger data packed with utfpack.
+- Pages made with `compose-page` tint the block under the pointer in the same way, and can hold larger data.
 
 ## [1.3.0] - 2026-12-01
 
 ### Added
 
-- `clarify-skill` checks that a skill loads at all: its frontmatter parses as YAML, its name matches its folder, and its description fits the 1,024 characters that claude.ai stores. It comes with a script for the check.
+- `clarify-skill` finds a skill that would not load, such as one whose description exceeds the 1,024 characters that claude.ai stores.
 
 ## [1.2.0] - 2026-12-01
 
 ### Changed
 
-- When the agent is about to write a changelog, a README or a SKILL.md, it gets the guide for that kind of document, also when it only adds a line.
+- Even a one-line addition to a changelog, README or SKILL.md is written to the guide for that kind of document.
 - Changelogs the agent writes describe a fix by the symptom and the version it started in, keep each language version in step, and keep the version links up to date.
-- Before asking you to approve publishing or sending, the agent first finishes the steps that come before it, and asks you about a step that needs you (such as checking a draft) instead.
+- The agent no longer asks you to approve publishing or sending while the steps before it are unfinished. It asks you about the step that needs you, such as checking a draft.
 - More Japanese phrases to avoid.
 
 ### Fixed
 
-- The phrases to avoid are applied for the whole session in the language you write in, including after `/compact`. Since 1.0.0 they were sometimes not applied.
-- A prose-refining skill that names its language only in its body, such as one for English, is used for documents in that language.
+- The agent sometimes stopped avoiding the phrases on the list for the language you write in, for example after `/compact` (since 1.0.0). They now apply for the whole session.
+- A prose-refining skill for one language, such as English, is used for documents in that language even when it names the language only in its body.
 
 ## [1.1.0] - 2026-12-01
 
 ### Changed
 
-- `remove-meta-narrative` also finds sentences that state only the part an item plays in the document ("this figure is the baseline for the comparisons that follow"), labels that mark a heading's weight, and passages divided by the writer's work. It judges a sentence by who performs its action and whom it addresses, not only by its grammatical subject.
+- `remove-meta-narrative` also finds sentences that state only the part an item plays in the document ("this figure is the baseline for the comparisons that follow"), labels that mark a heading's weight, and passages divided by the writer's work.
 
 ## [1.0.3] - 2026-11-28
 
@@ -209,9 +209,9 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Changed
 
-- `show-changes` and `session-status` pages are built from the same single-file page template as the pages of `compose-page`, with the same light and dark themes.
-- With `--artifact`, both pages leave out the document skeleton that Claude artifacts add when publishing, so a published page no longer holds a document inside a document.
-- `show-changes` builds pages with the utfpack packer (the part of utfpack that compresses the page data) downloaded from jsDelivr instead of a copy bundled with wakariyasu, and reuses the downloaded copy when the download fails. Building a page therefore needs a network connection the first time, and utfpack updates arrive without a wakariyasu update.
+- `show-changes` and `session-status` pages look the same as the pages of `compose-page`, with the same light and dark themes.
+- A `show-changes` or `session-status` page published as an artifact no longer shows one page nested inside another.
+- Building a `show-changes` page needs a network connection the first time, because the utfpack packer that compresses the page data is downloaded from jsDelivr instead of bundled with wakariyasu. utfpack updates arrive without a wakariyasu update.
 
 ## [1.0.0] - 2026-11-27
 
@@ -228,7 +228,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 ### Changed
 
 - The agent asks for a decision only when the work cannot continue without it, and reports other findings as facts. It asks for the final conclusion, such as whether to publish or send, only when the work is finished and the request covers it.
-- `show-changes` pages are about a third of their size in 0.11.0, because their data is compressed with utfpack. A page loads the decoder that unpacks its data from jsDelivr when it opens, so opening it needs a network connection; `build.py --embed-decoder` puts the decoder into the page instead.
+- `show-changes` pages are about a third of their size in 0.11.0. Opening one needs a network connection; `build.py --embed-decoder` builds a page that opens without it.
 - Replies that explain a mechanism or a change state the whole first.
 - Instructions the agent writes, and the checks of `clarify-skill`, avoid sample data, sample output and quoted tool messages that the agent would copy.
 - READMEs the agent writes fold details into collapsible blocks, use the Markdown GitHub renders, and write each language version for its own readers rather than translating it.
@@ -272,7 +272,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 ### Changed
 
 - `show-changes` presents its page as an artifact where Claude runs.
-- The agent finishes every document it hands over, drafts included, and says which finishing steps it took.
+- Every document the agent hands over, drafts included, is finished first.
 - Documents refer to files in a way the reader can find, not by paths on the writer's machine.
 - Formats the user asked for are kept and respected by `clarify-skill`.
 
@@ -290,7 +290,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Changed
 
-- The agent finishes a document in the way that suits its kind (skill, README, changelog, commit message).
+- Skills, READMEs, changelogs and commit messages the agent writes each follow the conventions of their kind.
 - `AGENTS.snippet.md` marks its pasted range, so that it can be replaced on update.
 
 ## [0.7.0] - 2026-11-04
@@ -305,13 +305,13 @@ A change to how the rules or skills are written that changes the agent's behavio
 ### Added
 
 - `check-terms` also marks phrases that may read better as another word, to check in context.
-- `remove-meta-narrative` also finds leftover work-in-progress notes.
+- `remove-meta-narrative` also finds work-in-progress notes left in a document.
 
 ### Changed
 
 - The agent asks the user only about intent and approvals, and decides the means itself.
 - Documents name what they refer to instead of using words like "this" and "that".
-- Less is loaded at the start of a session.
+- Less of the context is used at the start of a session.
 
 ## [0.5.2] - 2026-10-30
 
@@ -329,7 +329,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Added
 
-- A guide for writing READMEs.
+- The agent follows a guide when it writes a README.
 - A list of phrases to avoid, and `check-terms` to search documents for them.
 
 ### Changed
@@ -341,13 +341,13 @@ A change to how the rules or skills are written that changes the agent's behavio
 ### Added
 
 - Questions for a decision take a fixed form: a numbered heading, the reason, and a table of options. `session-status` uses the same form.
-- A guide for writing instructions for agents.
+- The agent follows a guide when it writes instructions for agents.
 
 ## [0.3.0] - 2026-10-23
 
 ### Changed
 
-- Polishing is split into checks for every language and checks for each language.
+- Polishing follows the conventions of the text's own language as well as the rules common to all languages.
 - `session-status` and `explain-clearly` work in any language, and the report is in the language of the reply.
 
 ## [0.2.3] - 2026-10-22
@@ -360,19 +360,19 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Changed
 
-- The README's yomiyasu section is shorter.
+- No change in behavior; the README's section on yomiyasu is shorter.
 
 ## [0.2.1] - 2026-10-22
 
 ### Changed
 
-- The finishing steps say where yomiyasu is called.
+- No change in what you get; the plugin's instructions state more precisely when yomiyasu is used.
 
 ## [0.2.0] - 2026-10-22
 
 ### Changed
 
-- The agent polishes its own writing first, and calls yomiyasu only for documents handed to people.
+- yomiyasu runs only on documents handed to people; other writing is no longer sent through it.
 
 ## [0.1.0] - 2026-10-21
 
@@ -380,7 +380,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 - The rules `writing-to-user`, `writing-documents` and `polishing`.
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
-- A hook that loads the rules at the start of a session, and `AGENTS.snippet.md` for other agents.
+- The rules apply from the start of every session, and `AGENTS.snippet.md` brings them to other agents.
 
 [1.15.0]: https://github.com/kulikala/wakariyasu/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/kulikala/wakariyasu/compare/v1.13.2...v1.14.0

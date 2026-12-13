@@ -9,8 +9,8 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Changed
 
-- When the agent makes or revises a page with the skill `compose-page`, it reviews the page's text before showing it to you, as it already does for documents it hands over: it checks the wording with the skill `check-terms`, and has a separate agent that does not know how the page was made read it and point out unclear places, which it fixes. You ask for pages as before.
-- When the agent rewrites or shortens a skill with the skill `clarify-skill`, it has a separate agent compare the new version with the previous one, and puts back any rule, condition or exception that was dropped. Of the unclear places that readers then point out, it fixes those the rewrite caused, and of those already there before the rewrite it tells you only how many there are.
+- The text of pages made with the skill `compose-page` is now as easy to follow as the documents the agent hands over.
+- Rewriting or shortening a skill with the skill `clarify-skill` no longer drops the skill's rules or their conditions.
 
 ## [1.14.0] - 2026-12-12
 

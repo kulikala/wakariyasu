@@ -4,10 +4,16 @@ The "Condition to meet" column in SKILL.md states what each checkpoint requires.
 
 When one place matches two or more checkpoints, record every number in the findings. For overlaps, use 4 for repeated sentences within one skill, 8 for where a fact is placed, and 10 for overlaps between skills.
 
-## 1. Purpose and scope
+## 1. Contract
 
+- The contract is read from the opening however it is laid out; it has no fixed headings (see 8).
+- The constraints include the name and shape of output that others read, the authoritative sources, the agreed constraints, what must be avoided, and each rule that came from an observed failure or a person's correction.
+- A part of the contract that the skill does not have (a goal, a constraint, a completion condition or its stopping condition) is a decision about the skill's domain: the findings name it and the caller supplies it. Neither a review nor a rewrite invents one.
+- The completion condition and what shows it are stated as conditions; meeting them does not require adding a step that orders the agent to check its own work.
+- A skill whose work ends in one reply, or whose end state is the reply itself, needs no completion condition.
+- A number that bounds a repetition is a stopping point and may stay (see 3).
 - A procedure stays only where the order matters, that is, where a later step reads the result of an earlier one; the rest is policy.
-- A skill that only calls other skills in turn states the overall purpose and what it hands to and receives from each, and leaves the details of the order to them.
+- A skill that only calls other skills in turn states the overall goal and what it hands to and receives from each, and leaves the details of the order to them.
 
 ## 2. Generalization
 
@@ -17,25 +23,34 @@ When one place matches two or more checkpoints, record every number in the findi
 
 ## 3. Degree of constraint
 
+Constraints, which stay:
+
+- A number, when removing it causes trouble (a format others read), or when it is a stopping point for repeated work and carries its purpose.
+- A prohibition, for what cannot be undone, what involves other people's work or originals, and what a person's feedback prohibited.
+- Rules that a tool computes. They are authoritative in the tool's entry or code; the skill shows only that the tool decides them.
+- In a skill whose job is to run a tool: when and why to run it, the arguments that depend on its domain, how to read the results (who gets what back for each warning), and what is decided outside the tool.
+
+Means that stay:
+
+- A pitfall, stated as which action leads to which result, together with what is to be avoided.
+- The facts needed to choose a means (what is shared, what can change), when the means itself is removed.
+- A tool guide entry for tools bundled with the skill (`scripts/`); the skill does not copy their usage. A reference that is itself the guide to the bundled tools states what each tool does and what to do with its results, and leaves exact messages to the tool.
+
+When judging:
+
 - A script that searches a skill for copied tool usage may look only at executable locations, so look for copied options and call forms yourself.
-- A number stays only when removing it causes trouble (a format others read), or when it is a stopping point for repeated work and carries its purpose.
-- A prohibition stays for what cannot be undone, what involves other people's work or originals, and what a person's feedback prohibited.
-- Rules that a tool computes are authoritative in the tool's entry or code; the skill shows only that the tool decides them.
-- A skill whose job is to run a tool keeps in SKILL.md when and why to run it, the arguments that depend on its domain, how to read the results (who gets what back for each warning), and what is decided outside the tool.
-- A pitfall is stated as which action leads to which result, together with what is to be avoided.
-- Tools bundled with the skill (`scripts/`) also get a tool guide entry, and the skill does not copy their usage. A reference that is itself the guide to the bundled tools states what each tool does and what to do with its results, and leaves exact messages to the tool.
-- When a means is rewritten as a purpose, the facts needed to choose a means (what is shared, what can change) stay.
 - Example phrasings of requests in a description are judged under 14.
 
 ## 4. Needless sentences
 
 - A reason that changes a judgment (what it is meant to avoid) is a purpose; keep it.
-- The skill's own exceptions to environment rules stay.
+- The skill's own exceptions to environment rules are constraints and stay.
 
 ## 5. Starting conditions
 
 - Finding and reading materials is the skill's own job (a minutes skill finds the transcript). Preparing a prerequisite deliverable that another skill produces (a missing deliverable to review) is not.
 - Checking that prerequisites are met stays in the skill; preparing them is the caller's.
+- Where state is kept follows the environment's documents when they name a place; otherwise the skill says where, without fixing names or formats (checkpoints 3 and 8). A place the skill does not have is asked of the caller, as a missing part of the contract is (see 1).
 
 ## 6. Choice of agents
 
@@ -45,7 +60,8 @@ When one place matches two or more checkpoints, record every number in the findi
 
 ## 7. Handing over context
 
-- Shared: the purpose, where the authoritative material is, the rules to apply, the list of targets, how to treat terms, where writing is allowed, and the form of output.
+- The contract handed over: the goal, the constraints (the rules to apply, how to treat terms, where writing is allowed, the form of output), and what shows that the work is done.
+- Shared facts: where the authoritative material is, and the list of targets.
 - Withheld: the author's judgment, earlier conclusions, and expected findings, so that the agent finds them independently. The skill states why.
 - A checkpoint added in an earlier review is handed over as a checkpoint, not as a conclusion.
 
@@ -116,11 +132,3 @@ Where content goes:
 - `scripts/check-frontmatter` reports a frontmatter that does not parse as YAML, a name that breaks the naming rules or differs from the folder name, and a description that is missing or longer than the 1,024 characters that claude.ai stores. A runtime that cannot read the frontmatter rejects the skill without telling the user why.
 - Where you cannot run the script, read the frontmatter. An unquoted value breaks YAML when it contains a colon followed by a space, contains a space followed by `#`, or starts with a character YAML reads as syntax (brackets, braces, `*`, `&`, `!`, `|`, `>` and the like). Also check the environment's own frontmatter rules (other keys, other limits).
 - Fix a value that breaks YAML by quoting or rewording it. Rewording a description is also checkpoint 14, so keep what it says about when to use the skill. Shorten a description over the limit by moving details needed only after the skill is chosen into the body.
-
-## 18. Completion and continuation
-
-- A skill whose work ends in one reply, or whose end state is the reply itself, has nothing to meet here.
-- The fix states the end state and what shows it as conditions; it does not add a step that orders the agent to check its own work.
-- An end state, a stopping condition or a place for state that the skill does not have is a decision about the skill's domain: the fix plan asks the caller for it, and a rewrite does not invent one.
-- A number that bounds a repetition is a stopping point and may stay (see 3 in this reference).
-- Where state is kept follows the environment's documents when they name a place; otherwise the skill says where, without fixing names or formats (checkpoints 3 and 8).

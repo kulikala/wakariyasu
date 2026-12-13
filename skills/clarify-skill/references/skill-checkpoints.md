@@ -6,7 +6,7 @@ When one place matches two or more checkpoints, record every number in the findi
 
 ## 1. Purpose and scope
 
-- A procedure stays only where the order matters; the rest is policy.
+- A procedure stays only where the order matters, that is, where a later step reads the result of an earlier one; the rest is policy.
 - A skill that only calls other skills in turn states the overall purpose and what it hands to and receives from each, and leaves the details of the order to them.
 
 ## 2. Generalization
@@ -62,9 +62,11 @@ Where content goes:
 | Ways of writing and rules to keep in every session | A place loaded at the start of a session, such as the repository's rules or the project's instruction file |
 | How to use and call tools | The environment's tool guide entry if one exists (checkpoint 3); otherwise the environment's documents |
 | Tool code | `scripts/` (in the skill, or in the repository's `scripts/`) |
+| A rule that must hold every time and can be judged mechanically | A mechanism in the environment (a check, a hook, a permission, the tool itself); the skill says only that it exists and how to treat its result |
 | Maintenance procedures for the maker, decisions and their reasons, rejected options | A README or design document in the skill (a place not read when the skill is used) |
 | Origins of rules (original wording and date of feedback, how a rule was decided) and records of events | Records outside the skill (change history, design documents, feedback records) |
 
+- For a rule that belongs in a mechanism the environment does not have, the fix plan proposes the mechanism to the caller.
 - There is no fixed section template; a section or sentence created to fill one matches checkpoint 4.
 - A term defined in this skill that other skills also use belongs in the environment's documents.
 - A document in the same repository is pointed to by relative location. A name is used only when the role does not lead to the target.
@@ -114,3 +116,11 @@ Where content goes:
 - `scripts/check-frontmatter` reports a frontmatter that does not parse as YAML, a name that breaks the naming rules or differs from the folder name, and a description that is missing or longer than the 1,024 characters that claude.ai stores. A runtime that cannot read the frontmatter rejects the skill without telling the user why.
 - Where you cannot run the script, read the frontmatter. An unquoted value breaks YAML when it contains a colon followed by a space, contains a space followed by `#`, or starts with a character YAML reads as syntax (brackets, braces, `*`, `&`, `!`, `|`, `>` and the like). Also check the environment's own frontmatter rules (other keys, other limits).
 - Fix a value that breaks YAML by quoting or rewording it. Rewording a description is also checkpoint 14, so keep what it says about when to use the skill. Shorten a description over the limit by moving details needed only after the skill is chosen into the body.
+
+## 18. Completion and continuation
+
+- A skill whose work ends in one reply, or whose end state is the reply itself, has nothing to meet here.
+- The fix states the end state and what shows it as conditions; it does not add a step that orders the agent to check its own work.
+- An end state, a stopping condition or a place for state that the skill does not have is a decision about the skill's domain: the fix plan asks the caller for it, and a rewrite does not invent one.
+- A number that bounds a repetition is a stopping point and may stay (see 3 in this reference).
+- Where state is kept follows the environment's documents when they name a place; otherwise the skill says where, without fixing names or formats (checkpoints 3 and 8).

@@ -1,7 +1,11 @@
 # How to write instructions for agents
 
-In a document that an agent reads and acts on, such as a skill, a rule, or a prompt, state the purpose of each instruction and the condition it must meet. When the agent knows the purpose, it can choose behavior that fits the purpose in situations the instructions do not cover.
+In a document that an agent reads and acts on, such as a skill, a rule, a prompt, or the text a tool or hook returns to an agent, state the purpose of each instruction and the condition it must meet. State the condition in a form that can be checked. When the agent knows the purpose, it can choose behavior that fits the purpose in situations the instructions do not cover.
 
+- Text is the right place for what needs judgment; a text rule is left to the judgment of the agent that reads it. A rule that must hold every time and can be judged mechanically belongs in the environment (a check, a hook, a permission, the tool itself), and the text says only that the mechanism exists and how to treat its result. After a failure, add a sentence only when the text failed to convey the rule, not when the agent could not see or do something, had no way to check its result, or had no set order or handover. Propose a mechanism the instructions cannot build to whoever maintains the environment.
+- For work the instructions hand over as a whole, state the end state and what shows that it holds. The impression of whoever did the work does not show it.
+- An instruction to repeat until something holds also says when to stop otherwise: when the effort the work allows is spent, and when a round makes no progress. In both cases what remains goes back to the caller.
+- Text a tool or hook returns to an agent says what happened and what to do next, and leaves out what would not change what the agent does.
 - Where no fixed form is needed, state the range the agent may choose from, as a permission.
 - State behaviors to avoid and forms to aim for as purposes too.
 - Do not give concrete content that the agent can take as a model for its own output or input files: sample sentences, sample data, sample output and quoted tool messages, whether they sit in quotation marks, a code block or a table. State in words what they stand for. An agent copies a concrete example as it is, including its values and the number of its items, or narrows its behavior to the range of the example. Keep exact text only where the exact characters matter: words matched literally in the input, and output that people or tools read by name, such as headings and column names.

@@ -19,7 +19,7 @@ If the repository or project holding the skill has a record of constraints agree
 
 review-for-readers rereads a document meant for people from the viewpoint of a reader who did not follow its history. remove-meta-narrative removes sentences in which a document talks about itself or how it was made. This skill reads the skill as instructions for agents: whether the purpose comes across, whether it over-constrains, and whether each piece is in the right place.
 
-- Checkpoints 3, 4, and 16 overlap with `writing-instructions.md`. Follow it for the purpose of each instruction, the range of choices left open, and removing sentences that change nothing when dropped.
+- Checkpoints 3, 4, 8, 16, and 18 overlap with `writing-instructions.md`. Follow it for the purpose of each instruction, the range of choices left open, removing sentences that change nothing when dropped, whether text is the right place for a rule, and when a repetition stops.
 - The records of events and origins in checkpoint 2, and the writer's coined names in checkpoint 16, also overlap with meta-narrative and reader-stuck places. Fix meta-narrative with remove-meta-narrative and reader-stuck places with review-for-readers.
 - This skill covers what readability checks do not find: purpose, scope, placement, execution environment, and how the skill gets invoked.
 
@@ -41,11 +41,12 @@ Apply every checkpoint. For a checkpoint that does not fit the target, state tha
 | 10 | Consistency between skills | Several skills do not copy the same rule. One place is authoritative and the others point to it. For skills that run in sequence, the prerequisites and outputs fit together |
 | 11 | Loading weight | SKILL.md, which is read every time, holds only what every situation needs. Details needed only in some situations are in references, and the skill says when to read each reference |
 | 12 | Execution environment | The skill works as written in every runtime it is meant for. It does not depend on a specific tool's name, on how the skill is loaded, or on material that exists only on one PC. It has no secrets |
-| 13 | Irreversible operations | Operations that delete, overwrite, or edit in place affect only the agent's own work. They do not affect shared things (a staging place that other sessions also use, originals, files that people edited) |
+| 13 | Irreversible operations | Operations that delete, overwrite, or edit in place affect only the agent's own work. They do not affect shared things (a staging place that other sessions also use, originals, files that people edited). For an operation whose result stays outside the session (something sent, published or created outside it), the skill says what shows that it is already done, so that resumed or redone work does not repeat it |
 | 14 | How the skill gets invoked | The description states, as situations, when to use the skill, when not to use it, and how it divides work with neighboring skills. It does not contradict the body. Example phrasings of requests are added only as far as they help choose the skill by filling in situations. The skill works whether the caller is a person, an automated mechanism, or another agent |
 | 15 | Reference links | After a rewrite, both the places that refer to this skill (referrers) and the places this skill refers to (referents) still connect. The links include documents, code imports and paths, column numbers in tables, and evaluation scenarios |
 | 16 | Wording | Each sentence has one point. Each instruction has its purpose. The skill has no names coined by the writer |
 | 17 | Format | The skill loads in every runtime it is meant for: the frontmatter parses as YAML, the name follows the naming rules and matches the folder, and the description fits the length the runtimes store |
+| 18 | Completion and continuation | The skill states the end state of its work and what shows that it holds, other than the impression of whoever did the work. A step repeated until something holds also says when to stop otherwise (the effort allowed is spent, a round makes no progress) and returns what remains to the caller. Work that does not fit in one conversation says where an agent joining midway finds the decisions, rejected options and progress |
 
 ## Preserving the rules
 

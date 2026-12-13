@@ -9,10 +9,10 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Changed
 
-- The text of pages made with the skill `compose-page` is now as easy to follow as the documents the agent hands over.
+- Pages made with the skill `compose-page` no longer leave translationese or unclear places in their text. Pages made earlier are not changed.
 - Rewriting or shortening a skill with the skill `clarify-skill` no longer drops the skill's rules or their conditions.
-- Skills written or reviewed with the skill `clarify-skill` say when their work is done and when to stop trying, and the review points out rules that must always hold, so that you can enforce them with a check in your environment instead of text alone.
-- Reviews with the skill `review-for-readers` no longer go round in circles; what could not be settled is reported to you.
+- Skills you write or review with the skill `clarify-skill` no longer leave an agent repeating work without end or stopping too early, and the review lists the rules that a test or a hook would enforce better than text.
+- A review with the skill `review-for-readers` no longer runs on without end, and the points it could not settle are listed in the agent's reply.
 
 ## [1.14.0] - 2026-12-12
 

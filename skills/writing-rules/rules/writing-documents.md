@@ -46,6 +46,8 @@ The finishing steps are as follows.
 
 When you do finishing step 2, the `review-for-readers` skill does finishing step 3 inside it.
 
+Before finishing step 1, apply the checks that `documents.md` of the language pack for the document's language gives for documents, such as the phrase-list check of the `check-terms` skill. `remove-meta-narrative` and `review-for-readers` do not run these checks.
+
 Choose the finishing steps by the kind of document. The table also says what to do before the steps.
 
 | Kind of document | How to finish |

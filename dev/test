@@ -141,6 +141,19 @@ for i in 1 2; do
     [ $i = 1 ] && printf '%s' '{"session_id":"test-fin2","tool_name":"Skill","tool_input":{"skill":"wakariyasu:review-for-readers"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh finish-track
 done
 [ -s "$TMPDIR/wakariyasu-terms/test-fin2.finish" ] && ng "the Stop hook records again a changelog that review-for-readers ran on"
+# Invoking compose-page records a page; the Stop hook asks to finish it; review-for-readers clears it; a later page is recorded again.
+skill() { printf '%s' "{\"session_id\":\"test-fin3\",\"tool_name\":\"Skill\",\"tool_input\":{\"skill\":\"$1\"}}" | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh finish-track; }
+fin3="$TMPDIR/wakariyasu-terms/test-fin3.finish"
+skill wakariyasu:compose-page
+grep -qxF 'page:compose-page' "$fin3" 2>/dev/null || ng "invoking compose-page records no page"
+o="$(printf '%s' '{"session_id":"test-fin3"}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh finish-check)"
+case "$o" in *'"decision":"block"'*Pages:*check-terms*review-for-readers*) ;; *) ng "the Stop hook does not ask to finish a page made with compose-page: $o" ;; esac
+case "$o" in *'Files of a skill'*) ng "the Stop hook lists the page as a file of a skill" ;; esac
+skill wakariyasu:compose-page
+skill wakariyasu:review-for-readers
+[ -s "$fin3" ] && ng "review-for-readers does not clear the page"
+skill wakariyasu:compose-page
+[ -s "$fin3" ] || ng "a page made after the first is not recorded"
 rm -r "$TMPDIR"; unset TMPDIR
 for d in skills/writing-rules/lang/*/; do
     code="$(basename "$d")"

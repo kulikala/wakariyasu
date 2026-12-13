@@ -11,7 +11,6 @@ A page here is any HTML that readers look at: a file, a page published at a link
 
 This skill does not cover the following.
 
-- How to write and polish the text on the page. Text on a page is a document too, and follows rules `writing-documents.md` and `polishing.md` of the `writing-rules` skill.
 - The agent's report on its own work to the user who directs it: the goal, the tasks and their states, and the decisions the agent waits on. `session-status` draws that report in a fixed form that the user learns once and reads on every update. A page this skill makes is about its subject, for whoever the page is for, and takes its structure and look from that subject; a page on the state of a project for a team, for example, belongs to this skill.
 - The look itself, such as an attractive palette or typeface. The skill uses color, placement and layering only as far as they help readers tell things apart and read the page.
 
@@ -32,6 +31,10 @@ When the user asked for a particular place, such as an artifact, a file or the c
 3. Text in the reply. When the reader would lose what the page shows if it were text, such as the colored lines of a diff, save the HTML file instead and say where it is.
 
 Move down the list when the page cannot work in a place. A drawing tool takes the page as input that the agent writes out in full, so a page that is mostly data copied in, such as a large diff, belongs at a link. A page the reader needs to come back to or pass on, such as one the user said they will share, also belongs at a link. A page drawn in the conversation is already in front of the reader, so the reply gives no link and does not repeat the page.
+
+## Finishing the text before you present the page
+
+Text on a page is a document, because readers read it without the exchanges in which the page was made. Write it by rules `writing-documents.md` and `polishing.md` of the `writing-rules` skill, and before you present a page you made or revised, finish the text the reader sees as `writing-documents.md` says for a web page or artifact under "When you finish writing". The finishing includes the checks that `documents.md` of the language pack for the page's language gives, such as the phrase-list check of the `check-terms` skill. Finish the text even when the request names only `compose-page`, because the request asks for a page that readers can read.
 
 ## Readers and what the page carries
 

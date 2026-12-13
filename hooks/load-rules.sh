@@ -101,7 +101,8 @@ $(cat "$body")"
         # PostToolUse (Edit, Write, MultiEdit, Bash): remember the files of a skill (its SKILL.md and the files in the
         # folder that holds it), changelogs and READMEs written in this session. Finishing them is easy to skip as part
         # of other work, and their writer cannot see what a reader without the history misses.
-        # PreToolUse (Skill): invoking review-for-readers, the last finishing step, clears the record.
+        # PreToolUse (Skill): invoking review-for-readers, the last finishing step, clears the record. Invoking compose-page
+        # records a page: a page's text is a document too, and a request that names only compose-page leaves its finishing out.
         # A file reviewed, or asked about by the Stop hook, once in the session is not recorded again: the review's own
         # rounds decide when rereading ends, and fixes made during those rounds would otherwise restart it.
         input="$(tr -d '\n')"
@@ -110,7 +111,15 @@ $(cat "$body")"
         pending="${TMPDIR:-/tmp}/wakariyasu-terms/$sid.finish"
         case "$input" in
             *'"tool_name"'*'"Skill"'*)
-                case "$input" in *review-for-readers*) cat "$pending" >>"$pending.done" 2>/dev/null; rm -f "$pending" ;; esac
+                skill="$(printf '%s' "$input" | sed -n 's/.*"skill" *: *"\([^"]*\)".*/\1/p')"
+                case "$skill" in
+                    *review-for-readers) cat "$pending" >>"$pending.done" 2>/dev/null; rm -f "$pending" ;;
+                    *compose-page)
+                        # Not checked against the record of finished files: each page made later in the session is new text.
+                        mkdir -p "$(dirname "$pending")"
+                        grep -qxF 'page:compose-page' "$pending" 2>/dev/null || printf '%s\n' 'page:compose-page' >>"$pending"
+                        ;;
+                esac
                 exit 0
                 ;;
         esac
@@ -148,8 +157,8 @@ $(cat "$body")"
         exit 0
         ;;
     finish-check)
-        # Stop: if files of a skill, changelogs or READMEs were written and review-for-readers has not run since, stop
-        # the agent once and ask it to finish them as rule writing-documents.md says. The files go to the record of
+        # Stop: if files of a skill, changelogs or READMEs were written, or a page was made with compose-page, and
+        # review-for-readers has not run since, stop the agent once and ask it to finish them as rule writing-documents.md says. The files go to the record of
         # finished files, so the agent is stopped only once for the same files; it may also say in its reply why it did not finish them.
         input="$(tr -d '\n')"
         sid="$(printf '%s' "$input" | sed -n 's/.*"session_id" *: *"\([A-Za-z0-9_-]*\)".*/\1/p')"
@@ -159,13 +168,15 @@ $(cat "$body")"
         [ -s "$pending" ] || exit 0
         logs="$(grep -E '/(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES)[^/]*$' "$pending" | tr '\n' ' ')"
         readmes="$(grep -E '/README[^/]*$' "$pending" | tr '\n' ' ')"
-        skills="$(grep -vE '/(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES|README)[^/]*$' "$pending" | tr '\n' ' ')"
+        skills="$(grep -vE '/(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES|README)[^/]*$' "$pending" | grep -vxF 'page:compose-page' | tr '\n' ' ')"
+        page="$(grep -xF 'page:compose-page' "$pending" || true)"
         cat "$pending" >>"$pending.done"
         rm -f "$pending"
         text="You changed documents and have not finished them as rule writing-documents.md asks before you present them."
         [ -n "$skills" ] && text="$text Files of a skill: $skills. Check the changed text against writing-instructions.md (state purposes, not lists of examples; remove sentences whose absence changes nothing) with the clarify-skill skill, then run remove-meta-narrative and review-for-readers on it."
         [ -n "$logs" ] && text="$text Changelogs: $logs. Run review-for-readers on the changed entries with a reader who uses the tool and decides whether to update, against changelog.md; do not run remove-meta-narrative on them."
         [ -n "$readmes" ] && text="$text READMEs: $readmes. Run remove-meta-narrative and review-for-readers on the changed text."
+        [ -n "$page" ] && text="$text Pages: you made or revised a page with compose-page. Finish the text the reader sees as writing-documents.md says for a web page or artifact, with the checks the language pack gives for documents (check-terms for a language with phrase lists), then remove-meta-narrative and review-for-readers, and present the finished page again."
         text="$text Do it now. If the files are not ready to present, or the user asked you not to, say so in your reply instead."
         printf '%s' "$text" | awk 'BEGIN { ORS = "" } { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\t/, "\\t"); gsub(/\r/, ""); if (NR > 1) print "\\n"; print }' |
             { printf '{"decision":"block","reason":"'; cat; printf '"}\n'; }

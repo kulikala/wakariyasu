@@ -1,6 +1,6 @@
 ---
 name: check-terms
-description: Find phrases that writers of a language do not use (translationese, or words coined during the work) and phrases for which another word is often more natural, using per-language phrase lists, and replace them. Use when asked to check the wording of a document or to look for phrases to avoid, and, even if not asked, before handing over a document the agent wrote to a file in a language that has phrase lists. The wakariyasu rules, language packs and other skills also use the phrase lists and the checker from this skill's folder.
+description: Find phrases that writers of a language do not use (translationese, or words coined during the work) and phrases for which another word is often more natural, using per-language phrase lists, and replace them. Use when asked to check the wording of a document or to look for phrases to avoid, and, even if not asked, before handing over a document or page the agent wrote (a file, an artifact, or HTML drawn in the chat) in a language that has phrase lists. The wakariyasu rules, language packs and other skills also use the phrase lists and the checker from this skill's folder.
 ---
 
 # Purpose

@@ -7,6 +7,7 @@ When one place matches two or more checkpoints, record every number in the findi
 ## 1. Contract
 
 - The contract is read from the opening however it is laid out; it has no fixed headings (see 8).
+- A completion condition stated in the section where the work ends (finishing, handing over, the form of the result) counts as readable; the opening need not repeat it.
 - The constraints include the name and shape of output that others read, the authoritative sources, the agreed constraints, what must be avoided, and each rule that came from an observed failure or a person's correction.
 - A part of the contract that the skill does not have (a goal, a constraint, a completion condition or its stopping condition) is a decision about the skill's domain: the findings name it and the caller supplies it. Neither a review nor a rewrite invents one.
 - The completion condition and what shows it are stated as conditions; meeting them does not require adding a step that orders the agent to check its own work.

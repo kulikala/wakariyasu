@@ -2,6 +2,8 @@
 
 Some of wakariyasu's skills and rules contain constraints whose wording or format was settled with the author who maintains wakariyasu, rather than left to the agent's judgment. A review does not flag the constraints listed here as over-constraining or as lists of examples. To change a constraint, first agree on it with the author, and update this list to match.
 
+An entry belongs here only when the author fixed a wording, a format, a list or a prohibition that a review would otherwise flag as over-constraining or as a list of examples. A rule that only states a purpose and leaves the means to the agent needs no entry; when a rule does both, the entry covers only the fixed part. Each entry, like those below, gives the place of the constraint (Subject), the constraint, and the date and what the author specified (Agreement). The exchange that led to the agreement is left out.
+
 ## summarize-session
 
 ### The four items of feedback extraction
@@ -80,12 +82,6 @@ Some of wakariyasu's skills and rules contain constraints whose wording or forma
 - Subject: the "Choose what to write" section of `skills/writing-rules/rules/writing-to-user.md`
 - Constraint: a reply shows what the work means for the user rather than a record of the work, without a fixed length; the record of the work is shown when the user asks for it.
 - Agreement: on 2026-12-04, the author rejected a length limit for replies and specified this policy instead.
-
-### Changelog entries state what the user gets, not the agent's steps
-
-- Subject: `skills/writing-rules/references/changelog.md` and the "Published changelog" row of the finishing table in `skills/writing-rules/rules/writing-documents.md`
-- Constraint: an entry in the changelog of a tool that shapes how an agent works states what changes for the person who uses the agent: what they get or can now do. It does not describe the steps the agent takes, such as which skill it runs, which agent reads what, or what it fixes and reports.
-- Agreement: on 2026-12-13, the author pointed out, after repeated earlier instructions, that a changelog is read two layers above the agent's procedure.
 
 ### Asking about the next step, not the final outcome
 

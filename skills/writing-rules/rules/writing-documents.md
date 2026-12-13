@@ -9,7 +9,7 @@ A document such as a README, specification, design document, procedure, rule, SK
 | Reply to the user | The situation and, if the user must decide something, what they must decide | Include only what the user needs to understand the situation: what you did and what for. Follow rule `writing-to-user.md` |
 | Body of a document | The subject itself | Leave it out. Write for someone who reads only the document |
 | Commit message, PR description | What changed and why | Include the reason for the change. Leave out the order of attempts and the difficulties |
-| Published changelog | The changes in the new version that reach the people who use it | Leave it out. Leave out how the version was made and internal steps too |
+| Published changelog | The changes in the new version that reach the people who use it | Leave it out. Leave out how the version was made, and the steps an agent takes when the tool shapes its work |
 | Code comment | Why the code has its current form | Leave it out. Leave the history to version control |
 | Work log | What was done, what was learned, what remains | Include it. A work log records the work itself, so keep intermediate output of the work too |
 
@@ -53,7 +53,7 @@ Choose the finishing steps by the kind of document. The table also says what to 
 | Kind of document | How to finish |
 |---|---|
 | Skill (SKILL.md and the references the skill reads) | With the `clarify-skill` skill, check and fix the instructions so that an agent reading the skill can decide from the skill's purpose. Then do finishing steps 1 to 3 |
-| Published changelog | Finishing step 2, which includes step 3. In the line about the reader, give the role of a person who uses the tool and decides whether to update, and ask the reader to raise only the entries from which they cannot tell what changes for them or what they must do. Questions about details belong to the README, not the changelog. A changelog states the difference from the previous version, which finishing step 1 would remove, so do not do step 1 |
+| Published changelog | Finishing step 2, which includes step 3. In the line about the reader, give the role of a person who uses the tool and decides whether to update, and ask the reader to raise only the entries from which they cannot tell what changes for them or what they must do, and the entries that describe the steps an agent takes instead of what the user gets. Questions about details belong to the README, not the changelog. A changelog states the difference from the previous version, which finishing step 1 would remove, so do not do step 1 |
 | Commit message, PR description | Finishing step 3 only |
 | Web page or artifact, slide deck, Office file | Finishing steps 1 to 3 on the text the reader sees, as described below the table |
 | Any other document | Finishing steps 1 to 3 |

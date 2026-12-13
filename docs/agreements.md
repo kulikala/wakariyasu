@@ -81,6 +81,12 @@ Some of wakariyasu's skills and rules contain constraints whose wording or forma
 - Constraint: a reply shows what the work means for the user rather than a record of the work, without a fixed length; the record of the work is shown when the user asks for it.
 - Agreement: on 2026-12-04, the author rejected a length limit for replies and specified this policy instead.
 
+### Changelog entries state what the user gets, not the agent's steps
+
+- Subject: `skills/writing-rules/references/changelog.md` and the "Published changelog" row of the finishing table in `skills/writing-rules/rules/writing-documents.md`
+- Constraint: an entry in the changelog of a tool that shapes how an agent works states what changes for the person who uses the agent: what they get or can now do. It does not describe the steps the agent takes, such as which skill it runs, which agent reads what, or what it fixes and reports.
+- Agreement: on 2026-12-13, the author pointed out, after repeated earlier instructions, that a changelog is read two layers above the agent's procedure.
+
 ### Asking about the next step, not the final outcome
 
 - Subject: the section "Ask only what the user must decide, in a form they can answer without the history" of `skills/writing-rules/rules/writing-to-user.md`

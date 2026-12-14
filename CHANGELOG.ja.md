@@ -5,6 +5,12 @@
 バージョンの番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
 規則やスキルの書き方が変わり、エージェントの振る舞いが変わる変更は、マイナーバージョンを上げます。
 
+## [1.17.0] - 2026-12-14
+
+### 修正
+
+- スキル `compose-page` で作ったページの、artifact で公開したときのダークモードの配色を修正した。
+
 ## [1.16.0] - 2026-12-14
 
 ### 変更
@@ -394,6 +400,7 @@
 - スキル `session-status`・`explain-clearly`・`remove-meta-narrative`・`review-for-readers`。
 - 規則がどのセッションでも始めから効く。ほかのエージェントには `AGENTS.snippet.md` で渡せる。
 
+[1.17.0]: https://github.com/kulikala/wakariyasu/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/kulikala/wakariyasu/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/kulikala/wakariyasu/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/kulikala/wakariyasu/compare/v1.13.2...v1.14.0

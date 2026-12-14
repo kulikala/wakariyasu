@@ -5,6 +5,16 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [1.16.0] - 2026-12-14
+
+### Changed
+
+- In changelogs the agent writes for tools you publish, fixes are stated at the level you need to decide whether to update.
+
+### Fixed
+
+- Improved the layout of the reply bar at the bottom of the status page on wide screens.
+
 ## [1.15.0] - 2026-12-14
 
 ### Changed
@@ -384,6 +394,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - The rules apply from the start of every session, and `AGENTS.snippet.md` brings them to other agents.
 
+[1.16.0]: https://github.com/kulikala/wakariyasu/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/kulikala/wakariyasu/compare/v1.14.0...v1.15.0
 [1.14.0]: https://github.com/kulikala/wakariyasu/compare/v1.13.2...v1.14.0
 [1.13.2]: https://github.com/kulikala/wakariyasu/compare/v1.13.1...v1.13.2

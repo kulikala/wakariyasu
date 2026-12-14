@@ -10,7 +10,7 @@ Follow [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) for how to write
 - Give the detailed usage of a change as a link to the relevant section of the tool's README or guide. Do not copy the usage into the changelog.
 - Divide one version's entries under subheadings by the Keep a Changelog types of change. Do not add a subheading for a type that has no entries.
 - Write one change per entry, in the reader's terms. Name something inside the tool (a function, a file, an internal name) only when it is a name the reader uses (a command, a skill, a setting).
-- Under the type for fixes, state the symptom the reader met, not its cause, and the version it started in when readers of earlier versions may have met it.
+- Under the type for fixes, write what was fixed at the level the reader needs to decide whether to update. Leave out the cause and how the fault looked or behaved: the reader needs to know what was fixed, not to picture the fault. Say when the problem started, or under what conditions it occurred, only when readers need that to tell whether it affected them.
 - When a change prevents the reader from continuing to use the tool unless they do something (rewrite settings, reinstall, stop using a feature), state in the entry what the reader must do.
 - Collect changes before release under an "Unreleased" heading. When you release, change that heading to one with the version number and release date, and if the changelog ends with Markdown link definitions for its version headings, add the definition for the new version (the comparison with the previous version) and change the one for Unreleased to compare from the new version. Follow the heading form the changelog or the development guide defines; otherwise match the previous versions.
 

@@ -1,7 +1,5 @@
 # Checkpoints: exceptions and what is known to go wrong
 
-The "Condition to meet" column in SKILL.md states what each checkpoint requires. This reference holds only what the condition does not tell you: exceptions, conditions that are easy to misjudge, environment facts, and where things belong. A checkpoint with no entry has nothing beyond its condition.
-
 When one place matches two or more checkpoints, record every number in the findings. For overlaps, use 4 for repeated sentences within one skill, 8 for where a fact is placed, and 10 for overlaps between skills.
 
 ## 1. Contract

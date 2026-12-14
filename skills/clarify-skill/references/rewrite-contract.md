@@ -1,10 +1,10 @@
 # What a rewrite of a skill guarantees
 
-The caller relies on a rewritten skill without rereading the previous version. The following hold when you return it; how you reach and check them is yours to choose. For a new skill, what mentions the previous version does not apply.
+The caller uses a rewritten skill in place of the previous version without rereading that version. The rewrite is ready to return when every condition under "What holds" is met and the evidence under "Evidence to return" shows how each was checked. How you meet and check them is yours to choose. A new skill has no previous version, so for it only the conditions that do not refer to a previous version apply.
 
 ## What holds
 
-- The skill's contract is unchanged, except where the request changes it: the goal, every constraint together with its conditions and exceptions, and the completion condition direct the same behavior as before. The constraints in the record of constraints agreed with the user, and each rule that came from an observed failure or a person's correction, are among them.
+- The skill's contract is unchanged, except where the request changes it: the goal, every constraint together with its conditions and exceptions, and the completion condition direct the same behavior as before. The constraints in the record of constraints agreed with the user (`references/agreed-constraints.md` of the `writing-rules` skill), and each rule that came from an observed failure or a person's correction, are among them.
 - Nothing leaves unannounced. Each rule moved is listed with its destination, and each deletion with the criterion in "Preserving the rules" in SKILL.md that it meets.
 - A part of the contract the previous version lacked is asked of the caller, not written by the rewrite.
 - Under a request limited in scope, such as shortening, a fault that was already in the previous version is counted, not fixed; without such a limit, it is fixed.

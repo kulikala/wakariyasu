@@ -13,7 +13,7 @@ Keep one record in the repository or project that holds the instructions, where 
 
 ## An entry
 
-An entry gives three things, under labels that the top of the record names and every entry uses.
+An entry gives three things. Choose a label for each, name the labels at the top of the record, and use them in every entry.
 
 - The place: the file and section, so that the reader finds the sentence.
 - The constraint in force: what is fixed, stated so that a reader can tell whether a later text still meets it without opening the place.
@@ -29,7 +29,7 @@ Leave out the exchange that led to the agreement: what was proposed, tried or re
 
 ## The top of the record
 
-The record is read without this reference, so its top states the following.
+The top of the record states the following, so that a reader of the record alone can use it.
 
 - What the record lists, and who the user is when the role is not obvious.
 - What a reviewer does with a listed constraint: does not flag it, and changes it only after agreeing with the user.

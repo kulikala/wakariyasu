@@ -58,6 +58,6 @@ Readers who meet translated-sounding phrasing or unfamiliar words trust the docu
 
 - General words: use words established in technical documents in the document's language, and avoid the phrases that the document language's `documents.md` points to, if any.
 - The tool's words: readers compare the words that appear in the tool's commands, screens, and output with what they see on the screen. Use those words unchanged, and give their meaning where they first appear.
-- The writer's coined names: a name the writer gave during the work does not carry meaning outside the tool. Do not use it. Replace it with a general word that states the content.
+- The writer's coined names: a name the writer gave during the work does not carry meaning outside the tool. Do not use it. Replace it with a general word that states the content. To check that the replacement keeps the meaning, restate it in another language, and compare that restatement with what the name meant in the work. If they differ, choose another word.
 - Section names: use names that READMEs in the document's language use. A name translated word for word from another language's heading is not seen in READMEs in the document's language.
 - Names of work sections and subsections: name the sections and subsections where readers do things, such as installing and configuring, with the names readers are used to in READMEs in the document's language. Use the same word in the body as in the heading.

@@ -8,7 +8,8 @@ Polish for readability. Do not change the claims, conditions, numbers, or the st
 - Put one point in each sentence. Split a long sentence that states two or more points.
 - When a subject and its predicate, or a modifier and the word it modifies, are far apart, bring them closer.
 - Delete metaphors, decorative words, and promotional phrases; if that changes what the reader understands, replace them with words that state the content.
-- Merge a sentence that only announces what follows (or that a conclusion or summary follows) with the sentence that carries the content.
+- Merge a sentence that only announces what follows with the sentence that carries the content.
+- Remove introductory phrases that only announce that a conclusion or summary follows.
 - Make a heading a phrase that says what the section contains, so that a reader who picks out only headings can choose the section to read. Keep the heading of a question that asks the user to decide in the form of a question.
 - Use a bold lead-in term followed by a colon in a bullet only when the text after the colon is a short fact. If an explanatory sentence follows the term, write plain prose.
 - When a sentence denies something and then restates it, write only the side you mean, if that side stands on its own.

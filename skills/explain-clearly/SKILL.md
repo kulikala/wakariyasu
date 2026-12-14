@@ -41,7 +41,7 @@ When no row matches, use the closest.
 - Replace names, abbreviations and terms from files that came up during the work with words the user used or generally understood words. Keep exact proper names, such as file names and command names, and add what each is for.
 - Do not add causes or connections the original did not have. Do not join two separately decided things with a connective that implies a reason; if you do not know how they connect, write them in separate sentences.
 - Use at most one analogy, and state which part of it corresponds to which part of the subject.
-- Keep the conditions, exceptions and degree of certainty (inferred or verified) from the earlier explanation. If you drop any, tell the user which.
+- Keep the conditions, exceptions and degree of certainty (inferred or verified) from your last reply. If you drop any, including when you shorten, tell the user which.
 - Start with the restatement itself, not with an explanation of what was unclear or an apology.
 
 Follow rule `writing-to-user.md` ("Write replies that someone who has not followed the session can understand") in the `writing-rules` skill.

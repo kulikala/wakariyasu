@@ -103,7 +103,7 @@ A `custom` section holds exactly one of `markdown`, `html` and `callout`, chosen
 
 ### Folding
 
-A `fold` on a section draws the section inside a summary that the reader opens. Give a string for a summary that starts closed, or an object with `summary` and `open`. The summary stands for the section's heading. A `fold` on an effort keeps the effort's header (name, state, instruction, deadline) visible and folds its sections. Use it for material that a reader who knows the state does not need at once, such as long background or a completed stage. A note on a task, a step or a decision (`notes`, `context`) may be an object with `summary` and `text`, which folds that note alone.
+A `fold` on a section draws the section inside a summary that the reader opens. Give the summary text as a string, and the section starts closed; or give an object with `summary` (the text) and `open` (`true` to start open). The page shows the summary in place of the section's heading. A `fold` on an effort keeps the effort's header (name, state, instruction, deadline) visible and folds its sections. Use it for material that a reader who knows the state does not need at once, such as long background or a completed stage. A note on a task, a step or a decision (`notes`, `context`) may be an object with `summary` and `text`, which folds that note alone.
 
 ## Words on the page
 

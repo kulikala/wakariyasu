@@ -5,7 +5,7 @@ The caller uses a rewritten skill in place of the previous version without rerea
 ## What holds
 
 - The skill's contract is unchanged, except where the request changes it: the goal, every constraint together with its conditions and exceptions, and the completion condition direct the same behavior as before. The constraints in the record of constraints agreed with the user (`references/agreed-constraints.md` of the `writing-rules` skill), and each rule that came from an observed failure or a person's correction, are among them.
-- Nothing leaves unannounced. Each rule moved is listed with its destination, and each deletion with the criterion in "Preserving the rules" in SKILL.md that it meets.
+- Nothing leaves unannounced: each deletion meets a criterion in "Preserving the rules" in SKILL.md.
 - A part of the contract the previous version lacked is asked of the caller, not written by the rewrite.
 - Under a request limited in scope, such as shortening, a fault that was already in the previous version is counted, not fixed; without such a limit, it is fixed.
 - An agent that loads the new version without the history or the previous version can act on it: no sentence is cut short, no word points to something removed, and no two sentences contradict. Where the rewrite caused such a fault, the fix does not put back a sentence of reasoning that the rewrite removed as needless.

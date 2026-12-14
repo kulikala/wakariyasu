@@ -10,7 +10,6 @@ When one place matches two or more checkpoints, record every number in the findi
 - A part of the contract that the skill does not have (a goal, a constraint, a completion condition or its stopping condition) is a decision about the skill's domain: the findings name it and the caller supplies it. Neither a review nor a rewrite invents one.
 - The completion condition and what shows it are stated as conditions; meeting them does not require adding a step that orders the agent to check its own work.
 - A skill whose work ends in one reply, or whose end state is the reply itself, needs no completion condition.
-- A number that bounds a repetition is a stopping point and may stay (see 3).
 - A procedure stays only where the order matters, that is, where a later step reads the result of an earlier one; the rest is policy.
 - A skill that only calls other skills in turn states the overall goal and what it hands to and receives from each, and leaves the details of the order to them.
 

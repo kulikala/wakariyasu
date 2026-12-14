@@ -28,9 +28,11 @@
 }
 
 @layer base {
-  body { @apply bg-page text-ink; overflow-wrap: anywhere; }
   [v-cloak] { display: none; }
 }
+
+/* Outside a layer, so that the page's colors win over a host that colors body itself, as the artifact skeleton does. */
+body { background-color: var(--color-page); color: var(--color-ink); overflow-wrap: anywhere; }
 
 @layer components {
   .gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }

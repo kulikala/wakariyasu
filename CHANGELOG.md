@@ -9,7 +9,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Changed
 
-- Pages made with the skill `compose-page` no longer leave translationese or unclear places in their text. Pages made earlier are not changed.
+- Pages made with the skill `compose-page` no longer leave translationese or unclear places in their text.
 - Rewriting or shortening a skill with the skill `clarify-skill` no longer drops the skill's rules or their conditions.
 - Skills you write or review with the skill `clarify-skill` state up front what they aim at, what must hold, and when the work is done, and an agent following them neither repeats work without end nor stops too early. The review also lists the rules that a test or a hook would enforce better than text.
 - A review with the skill `review-for-readers` no longer runs on without end, and the points it could not settle are listed in the agent's reply.

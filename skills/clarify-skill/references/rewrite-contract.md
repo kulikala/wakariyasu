@@ -1,6 +1,6 @@
 # What a rewrite of a skill guarantees
 
-The caller uses a rewritten skill in place of the previous version without rereading that version. The rewrite is ready to return when every condition under "What holds" is met and the evidence under "Evidence to return" shows how each was checked. How you meet and check them is yours to choose. A new skill has no previous version, so for it only the conditions that do not refer to a previous version apply.
+The caller uses a rewritten skill in place of the previous version without rereading that version. The rewrite is ready to return when every condition under "What holds" is met and the evidence under "Evidence to return" shows how each was checked. How you meet and check them is yours to choose.
 
 ## What holds
 

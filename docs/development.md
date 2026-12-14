@@ -203,6 +203,6 @@ When the release names a new version of a page package, publish that package and
 1. Write a section for the new version in `CHANGELOG.md` (and in `CHANGELOG.ja.md`), following `skills/writing-rules/references/changelog.md`. A change that alters the agent's behavior raises the minor version; a change only to the README or checks raises the patch version.
 2. Set `version` in `.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json` to the same value.
 3. Pass `dev/test` and `claude plugin validate .`. When the release names a new version of a page package, `dev/test` passes only after that package is published and its hashes are recorded (steps 3 to 5 of publishing a changed package).
-4. Commit, tag the commit as `v<version>` (for example `v1.6.0`), and push. Create a release with the same tag on GitHub (for example with `gh release create`), and put the new version's section of `CHANGELOG.md` in its body.
+4. Commit, tag the commit as `v<version>` with an annotated tag whose message is the tag name (`git tag -a v<version> -m v<version>`), and push. Create a release with the same tag on GitHub (for example with `gh release create`), and put the new version's section of `CHANGELOG.md` in its body.
 
 People who have it installed run `/plugin marketplace update wakariyasu` and then `/plugin update wakariyasu@wakariyasu` to switch to the new version. Claude Code copies a plugin for each version and loads from that copy, so a changed body is not loaded unless the version is raised.

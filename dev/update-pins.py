@@ -13,6 +13,10 @@ Then it runs dev/build, which copies shared/package.json into the skills, and `n
 package-lock.json. Publishing the packages and recording the hashes of the files the pages load
 (dev/pin-page-scripts.py) stay manual, because publishing needs two-factor authentication; the script prints those
 steps. A move to a new major version is marked in the list of changes. With --dry-run it only prints the changes.
+
+It also asks the npm advisory database about every recorded library version and, where the version changes, about
+the new one, and prints whether a recorded version has a known vulnerability and whether the new version is free of
+it, so that a release that keeps the recorded versions knows what it keeps.
 """
 import argparse
 import json
@@ -43,6 +47,37 @@ def latest(spec):
     return version
 
 
+def advisories(name, version):
+    request = urllib.request.Request('https://registry.npmjs.org/-/npm/v1/security/advisories/bulk',
+                                     data=json.dumps({name: [version]}).encode(), headers={'content-type': 'application/json'})
+    with urllib.request.urlopen(request, timeout=30) as response:
+        return json.load(response).get(name, [])
+
+
+def describe(found):
+    return '; '.join(f"{a['severity']} {a['url']} {a['title']}" for a in found)
+
+
+def audit(pairs):
+    lines = []
+    for name, old, new in sorted(pairs):
+        found = advisories(name, old)
+        if not found:
+            continue
+        line = f'{name} {old}: {describe(found)}'
+        if new == old:
+            line += '\n  no newer version within the recorded range'
+        else:
+            left = advisories(name, new)
+            line += f'\n  {new}: ' + (f'still affected: {describe(left)}' if left else 'free of known vulnerabilities')
+        lines.append(line)
+    if lines:
+        print('Known vulnerabilities in the recorded versions (npm advisory database):')
+        print('\n'.join(lines))
+    else:
+        print('update-pins: no known vulnerability in the recorded versions')
+
+
 def major(version):
     return version.split('.')[0]
 
@@ -57,12 +92,13 @@ def note(changes, where, name, old, new):
         changes.append(f'{where}: {name} {old} -> {new}' + (NEW_MAJOR if major(old) != major(new) else ''))
 
 
-def update_packages(changes, writes):
+def update_packages(changes, writes, pairs):
     for name in PAGE_PACKAGES:
         path = ROOT / 'packages' / name / 'package.json'
         data = json.loads(path.read_text(encoding='utf-8'))
         deps = data.get('dependencies', {})
         new = {dep: latest(dep) for dep in deps}
+        pairs.update((dep, deps[dep], new[dep]) for dep in deps)
         if new == deps:
             continue
         for dep in deps:
@@ -77,7 +113,7 @@ def update_packages(changes, writes):
         writes[path] = json.dumps(data, indent=2, ensure_ascii=False) + '\n'
 
 
-def update_shared(changes, writes):
+def update_shared(changes, writes, pairs):
     data = json.loads(SHARED.read_text(encoding='utf-8'))
     pinned = data['dependencies']
     new = dict(pinned)
@@ -93,6 +129,7 @@ def update_shared(changes, writes):
     new['vue'] = imported.group(1) if imported else latest(f"vue@{major(pinned['vue'])}")
     for name in pinned:
         note(changes, SHARED.relative_to(ROOT), name, pinned[name], new[name])
+    pairs.update((name, pinned[name], new[name]) for name in pinned if not name.startswith('@wakariyasu/'))
     if new != pinned:
         data['dependencies'] = new
         writes[SHARED] = json.dumps(data, indent=2, ensure_ascii=False) + '\n'
@@ -102,9 +139,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument('--dry-run', action='store_true', help='print the changes without writing them')
     args = parser.parse_args()
-    changes, writes = [], {}
-    update_packages(changes, writes)
-    update_shared(changes, writes)
+    changes, writes, pairs = [], {}, set()
+    update_packages(changes, writes, pairs)
+    update_shared(changes, writes, pairs)
+    audit(pairs)
     if not changes:
         print('update-pins: every recorded version is the latest')
         return

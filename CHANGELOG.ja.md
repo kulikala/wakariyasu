@@ -5,6 +5,13 @@
 バージョンの番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
 規則やスキルの書き方が変わり、エージェントの振る舞いが変わる変更は、マイナーバージョンを上げます。
 
+## [1.18.0] - 2026-12-15
+
+### 変更
+
+- スキル `clarify-skill` で見直したり書き直したりしたスキルが短くなった。スキルの目標からエージェントが自分で判断できる細かい手順は削られ、残る細部には見直しの結果に理由が示される。
+- スキル `clarify-skill` で書き直したスキルには、目標・守ること・完了の条件が書かれる。見直しのあとで残すように頼んだ箇所は、以後の wakariyasu での見直しと書き直しでも変わらない。
+
 ## [1.17.0] - 2026-12-14
 
 ### 修正
@@ -400,6 +407,7 @@
 - スキル `session-status`・`explain-clearly`・`remove-meta-narrative`・`review-for-readers`。
 - 規則がどのセッションでも始めから効く。ほかのエージェントには `AGENTS.snippet.md` で渡せる。
 
+[1.18.0]: https://github.com/kulikala/wakariyasu/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/kulikala/wakariyasu/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/kulikala/wakariyasu/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/kulikala/wakariyasu/compare/v1.14.0...v1.15.0

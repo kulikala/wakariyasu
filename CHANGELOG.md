@@ -5,6 +5,13 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [1.18.0] - 2026-12-15
+
+### Changed
+
+- Skills reviewed or rewritten with the skill `clarify-skill` come out shorter: detailed steps that an agent can work out from the skill's goal are cut, and the review gives the reason for each detail that stays.
+- A skill rewritten with `clarify-skill` states its goal, what must hold, and when the work is done. Places you asked to keep after a review stay unchanged in later reviews and rewrites with wakariyasu.
+
 ## [1.17.0] - 2026-12-14
 
 ### Fixed
@@ -400,6 +407,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - The rules apply from the start of every session, and `AGENTS.snippet.md` brings them to other agents.
 
+[1.18.0]: https://github.com/kulikala/wakariyasu/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/kulikala/wakariyasu/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/kulikala/wakariyasu/compare/v1.15.0...v1.16.0
 [1.15.0]: https://github.com/kulikala/wakariyasu/compare/v1.14.0...v1.15.0

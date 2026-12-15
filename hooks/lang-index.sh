@@ -29,5 +29,5 @@ printf '.\n\n'
 printf 'For a language that has no template, run `python3 -B %s/scripts/asking-skeleton --init <code> -o <file>` (and `python3 -B %s/scripts/skeleton.py --init <code> -o <file>` for a status report), translate the values in the file and keep the words in braces, then pass the file with `--labels` to the same script, or to `build.py` when you build a page. The script prints the template or builds the page, and stops on a missing key or a dropped word in braces.\n' "$W" "$S"
 printf '\n## Other files\n\n'
 printf -- '- Rules: %s/rules/\n' "$W"
-printf -- '- References: %s/references/ (writing-instructions.md, readme.md, changelog.md and agreed-constraints.md are not loaded; the rule writing-documents.md says when to read them)\n' "$W"
+printf -- '- References: %s/references/ (writing-instructions.md, readme.md, changelog.md and agreements.md are not loaded; the rule writing-documents.md says when to read them)\n' "$W"
 printf -- '- check-terms skill (a checker, and phrase lists per language in lang/<code>/): %s/\n' "$T"

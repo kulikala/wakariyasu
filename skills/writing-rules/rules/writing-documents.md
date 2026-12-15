@@ -31,13 +31,15 @@ When you are unsure which kind applies, ask whether someone who knows nothing of
   - Documents that agents read and act on (skills, rules, prompts): `writing-instructions.md`
   - The top-level README of a repository that publishes a tool externally: `readme.md`
   - The changelog of a published tool: `changelog.md`
-  - A record of constraints agreed with the user: `agreed-constraints.md`
+  - A record of agreements, which lists places in instructions that the user decided reviews leave as they are: `agreements.md`
 
 ## When you finish writing
 
 Finish a document every time you present it to a person or an agent, prototypes and drafts included. For a partly revised document, finish the revised parts, the parts that refer to them, and the parts that state the same matter.
 
 In the reply that presents the document, state which finishing steps you took and which you did not take, with the reasons, so that the user can ask for the skipped ones.
+
+When a record of agreements covers the instructions you finish, read it first; every finishing step leaves the places it lists as they are.
 
 The finishing steps are as follows.
 

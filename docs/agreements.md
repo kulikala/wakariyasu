@@ -1,21 +1,21 @@
-# Constraints agreed with the author
+# Agreements with the author
 
-This is wakariyasu's record of constraints agreed with the user; the user here is the author who maintains wakariyasu. It lists the places in the skills and rules where the author fixed a wording, a format, a list or a prohibition instead of leaving it to the agent. A review does not flag a constraint listed here as over-constraining or as a list of examples. To change one, first agree on it with the author, and update its entry in the same change.
+This is wakariyasu's record of agreements; the user here is the author who maintains wakariyasu. It lists the places in the skills and rules where the author fixed a wording, a format, a list or a prohibition instead of leaving it to the agent. A review or rewrite, with any skill, leaves a place listed here as it is, and does not flag it as over-constraining or as a list of examples. The agents that use the skills do not read this record; what they must know is in the skills. To change a listed place, first agree on it with the author, and update its entry in the same change.
 
-An entry belongs here only when the author explicitly specified the constraint and a review would otherwise flag it. A rule that only states a purpose and leaves the means to the agent needs no entry; when a rule does both, the entry covers only the fixed part. What the agent chose and the author did not object to needs no entry either, and neither does a format that other tools already read in that exact form. Each entry gives the place of the constraint (Subject), the constraint in force (Constraint), and the date and what the author specified (Agreement), without the exchange that led to it. An entry is removed when the author withdraws its constraint or its place no longer exists.
+An entry belongs here only when the author explicitly specified the fixed part and a review would otherwise flag it. A rule that only states a purpose and leaves the means to the agent needs no entry; when a rule does both, the entry covers only the fixed part. What the agent chose and the author did not object to needs no entry either, and neither does a format that other tools already read in that exact form. Each entry gives the place (Subject), what stays (Kept), and the date and what the author specified (Agreement), without the exchange that led to it. An entry is removed when the author withdraws the agreement or its place no longer exists.
 
 ## summarize-session
 
 ### The four items of feedback extraction
 
 - Subject: the "Feedback extraction" section of `skills/summarize-session/SKILL.md`
-- Constraint: for each piece of feedback summarized, write all four of the point, the intent, the background and target, and the response policy. None of the four is omitted.
+- Kept: for each piece of feedback summarized, write all four of the point, the intent, the background and target, and the response policy. None of the four is omitted.
 - Agreement: on 2026-11-06, the author specified the four items as the structure of feedback extraction.
 
 ### Handling the source records a document was made from
 
 - Subject: the "Structuring the document" section of `skills/summarize-session/SKILL.md`
-- Constraint: what the document was made from is written only when the reader needs it, in a section separate from the body.
+- Kept: what the document was made from is written only when the reader needs it, in a section separate from the body.
 - Agreement: on 2026-11-06, the author specified that what the document was made from is written only when the reader needs it, in a section separate from the body.
 
 ## extract-insights
@@ -23,34 +23,48 @@ An entry belongs here only when the author explicitly specified the constraint a
 ### The form of one insight
 
 - Subject: the "Writing an insight" section of `skills/extract-insights/SKILL.md`
-- Constraint: write each insight as one sentence of insight plus its kind, background, supplement, certainty and source. None of them is omitted.
+- Kept: write each insight as one sentence of insight plus its kind, background, supplement, certainty and source. None of them is omitted.
 - Agreement: on 2026-11-25, the author specified this as the form of the insights document.
+
+## clarify-skill
+
+### The contract and the record of agreements
+
+- Subject: the "Purpose of the review" section of `skills/clarify-skill/SKILL.md`, and `skills/writing-rules/references/agreements.md`
+- Kept: the skill's contract and the record of agreements are defined apart. The contract is written in the skill and read by the agent that uses the skill. The record is kept outside the skill, read only by whoever reviews or rewrites it, and lists places that reviews by any wakariyasu skill leave as they are; it adds nothing to what the skill tells its agent. An answer that supplies a missing part of the contract goes into the skill, not into the record.
+- Agreement: on 2026-12-15, the author specified that the contract is what belongs in the skill itself, and that the record of agreements is the document that keeps the places wakariyasu leaves alone when it is applied to a skill.
+
+### Removing over-constraint as the main aim
+
+- Subject: the "Purpose of the review" and "What a rewrite removes and keeps" sections of `skills/clarify-skill/SKILL.md`
+- Kept: an instruction over-constrains when a capable agent that knows the goal and the purpose would reach a result that meets the goal without it, and removing over-constraint is the review's main aim.
+- Agreement: on 2026-12-15, the author specified that what a current agent does well without detailed, concrete instructions is over-constraint, and that the aim is to remove as much of it as possible.
 
 ## compose-page
 
 ### Light and dark display
 
 - Subject: the "Settled and unsettled, options, and controls" section of `skills/compose-page/SKILL.md`, and `skills/compose-page/references/single-file-page.md`
-- Constraint: the page provides both a light and a dark display, and shows whichever the reader's device display setting selects.
+- Kept: the page provides both a light and a dark display, and shows whichever the reader's device display setting selects.
 - Agreement: on 2026-11-22, the author specified that the page support both light mode and dark mode and follow the device display setting.
 
 ### No instructions to check the display
 
 - Subject: SKILL.md and the references of `skills/compose-page/`
-- Constraint: do not write an instruction that has the agent check how the page it made displays, nor an instruction that has it write in the reply that it could not check. Whether to check is left to the agent.
+- Kept: do not write an instruction that has the agent check how the page it made displays, nor an instruction that has it write in the reply that it could not check. Whether to check is left to the agent.
 - Agreement: on 2026-11-22, the author specified that no instruction for the agent to check is to be written, and whether to check is left to the agent.
 
 ### Starting point for a page built as one HTML file
 
 - Subject: `skills/compose-page/references/single-file-page.md` and the template `skills/compose-page/assets/single-file-page.html`
-- Constraint: when the environment or project does not fix the page's code, the agent starts from a single-HTML-file template in the skill. The template uses Vue 3, Tailwind CSS v4 and Lucide, loaded from `@lucide/vue`. Library versions are neither written by hand in the template nor chosen by the agent: a script decides them before a release, within the template's major versions and with the `@wakariyasu/` packages at the versions of their source, and a script fills them in when the agent makes a page. The template specifies no font, and names no particular icon and no color value; the agent chooses icons and colors from the content of the page. For an artifact, the page leaves out the document skeleton (DOCTYPE, `html`, `head`, `body`), which the publishing step adds.
+- Kept: when the environment or project does not fix the page's code, the agent starts from a single-HTML-file template in the skill. The template uses Vue 3, Tailwind CSS v4 and Lucide, loaded from `@lucide/vue`. Library versions are neither written by hand in the template nor chosen by the agent: a script decides them before a release, within the template's major versions and with the `@wakariyasu/` packages at the versions of their source, and a script fills them in when the agent makes a page. The template specifies no font, and names no particular icon and no color value; the agent chooses icons and colors from the content of the page. For an artifact, the page leaves out the document skeleton (DOCTYPE, `html`, `head`, `body`), which the publishing step adds.
 - Agreement: on 2026-11-25, the author specified that the template be based on the author's own template, that it leave out the document skeleton for artifacts, specify no font, keep the libraries within their major versions, load Lucide from `@lucide/vue`, and name no particular icons or colors.
 - Agreement: on 2026-12-03, the author specified that a script decide the versions before a release, that a script fill them in when the agent makes a page, and that the `@wakariyasu/` packages use the versions of their source.
 
 ### The order of places to show a page
 
 - Subject: the "Where to show the page" section of `skills/compose-page/SKILL.md`
-- Constraint: a page is shown inside the conversation by a tool that draws HTML there when the environment has one, otherwise at a link such as an artifact, otherwise as text in the reply. A page drawn inside the conversation counts as a page for `compose-page`.
+- Kept: a page is shown inside the conversation by a tool that draws HTML there when the environment has one, otherwise at a link such as an artifact, otherwise as text in the reply. A page drawn inside the conversation counts as a page for `compose-page`.
 - Agreement: on 2026-12-05, the author specified the order: drawn inside the conversation, then at a link such as an artifact, then text.
 
 ## session-status
@@ -58,13 +72,13 @@ An entry belongs here only when the author explicitly specified the constraint a
 ### Tags by effort on tasks
 
 - Subject: the paragraph on efforts in the "Structure of the report" section of `skills/session-status/SKILL.md`
-- Constraint: in a report written as text, when the tasks belong to more than one effort, every task carries a tag that names its effort. Tasks differ in effort when the request they serve, the deliverable, or the repository or project differs. A tag never names a state or a kind of step, such as checking or waiting for a push.
+- Kept: in a report written as text, when the tasks belong to more than one effort, every task carries a tag that names its effort. Tasks differ in effort when the request they serve, the deliverable, or the repository or project differs. A tag never names a state or a kind of step, such as checking or waiting for a push.
 - Agreement: on 2026-12-04, the author specified tags by effort, and that checking and waiting for a push are not tags.
 
 ### The page as the default for a report the user reads
 
 - Subject: the "Where the report goes" section of `skills/session-status/SKILL.md`
-- Constraint: a report the user reads is shown as a page when a page can be published; a report another agent or an automated mechanism asked for is written as text. Each report goes to exactly one place: a page drawn in the conversation, a page at a link, or text in the reply. The reply beside a page carries no part of the report. A page at a link is updated whenever what the report shows changes, without waiting for a request.
+- Kept: a report the user reads is shown as a page when a page can be published; a report another agent or an automated mechanism asked for is written as text. Each report goes to exactly one place: a page drawn in the conversation, a page at a link, or text in the reply. The reply beside a page carries no part of the report. A page at a link is updated whenever what the report shows changes, without waiting for a request.
 - Agreement: on 2026-12-04, the author specified the page as the default only when the user reads the report.
 - Agreement: on 2026-12-05, the author specified that the page is drawn inside the conversation when the environment allows it.
 - Agreement: on 2026-12-08, the author specified that a report goes to exactly one place, that the reply beside a page carries no part of it, and that a page at a link is updated each time the session's status changes.
@@ -72,7 +86,7 @@ An entry belongs here only when the author explicitly specified the constraint a
 ### Processes and the names of their steps
 
 - Subject: the "Processes" section of `skills/session-status/references/status-page.md`, and the session-status section of `skills/writing-rules/lang/ja/skills.md`
-- Constraint: the agent gives a process whenever several tasks follow one another or a sequence of stages has become visible, and leaves it out for a one-off request. A step's name is a short label, not a descriptive sentence, and carries no number, because the page numbers the steps; more about the step goes in its short line under the name or in its description. The grammatical form of a step's name in a given language is set in the session-status section of that language's pack; in Japanese, a name ends in a noun, not in a verb or an auxiliary verb.
+- Kept: the agent gives a process whenever several tasks follow one another or a sequence of stages has become visible, and leaves it out for a one-off request. A step's name is a short label, not a descriptive sentence, and carries no number, because the page numbers the steps; more about the step goes in its short line under the name or in its description. The grammatical form of a step's name in a given language is set in the session-status section of that language's pack; in Japanese, a name ends in a noun, not in a verb or an auxiliary verb.
 - Agreement: on 2026-12-08, the author specified that processes be built and shown proactively once tasks chain or a sequence becomes visible, that step names be concise rather than descriptive, with supplements in the description, that names in Japanese take the form the Japanese pack sets, and that names not include numbers.
 
 ## writing-rules
@@ -80,11 +94,11 @@ An entry belongs here only when the author explicitly specified the constraint a
 ### No length limit for replies
 
 - Subject: the "Choose what to write" section of `skills/writing-rules/rules/writing-to-user.md`
-- Constraint: a reply has no fixed length limit, and the record of the work is shown only when the user asks for it.
+- Kept: a reply has no fixed length limit, and the record of the work is shown only when the user asks for it.
 - Agreement: on 2026-12-04, the author specified that replies have no length limit and show the record of the work only when the user asks for it.
 
 ### Asking about the next step, not the final outcome
 
 - Subject: the section "Ask only what the user must decide, in a form they can answer without the history" of `skills/writing-rules/rules/writing-to-user.md`
-- Constraint: the agent does not ask for a yes or no on a final action with an effect outside the session while the decisions before it are open; it asks about the next decision. After a request to lay out, report or prepare, it reports the state once, and raises it again only when the state changes or the user asks.
+- Kept: the agent does not ask for a yes or no on a final action with an effect outside the session while the decisions before it are open; it asks about the next decision. After a request to lay out, report or prepare, it reports the state once, and raises it again only when the state changes or the user asks.
 - Agreement: on 2026-12-04, the author specified that the agent ask about the next decision, not for approval of the final outcome, and not raise it again in later replies.

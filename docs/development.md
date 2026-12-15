@@ -38,7 +38,7 @@ package.json                     The npm workspace of the page packages and thei
 .github/workflows/publish.yml    GitHub Actions configuration that publishes one page package to npm with provenance, run by hand (see "Page packages")
 evals/                           Cases for claude plugin eval that measure whether skills are called
 docs/                            Development guides
-docs/agreements.md               Constraints agreed with the author (written as skills/writing-rules/references/agreed-constraints.md says)
+docs/agreements.md               Agreements with the author (written as skills/writing-rules/references/agreements.md says)
 CHANGELOG.md                     Changes for each version (CHANGELOG.ja.md is the Japanese version)
 ```
 

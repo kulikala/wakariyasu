@@ -4,9 +4,8 @@ When one place matches two or more checkpoints, record every number in the findi
 
 ## 1. Contract
 
-- The contract is read from the opening however it is laid out; it has no fixed headings (see 8).
 - A completion condition stated in the section where the work ends (finishing, handing over, the form of the result) counts as readable; the opening need not repeat it.
-- The constraints include the name and shape of output that others read, the authoritative sources, the constraints in the record of constraints agreed with the user, what must be avoided, and each rule that came from an observed failure or a person's correction.
+- The constraints include the name and shape of output that others read, the authoritative sources, and what must be avoided because it cannot be undone or affects other people's work.
 - A part of the contract that the skill does not have (a goal, a constraint, a completion condition or its stopping condition) is a decision about the skill's domain: the findings name it and the caller supplies it. Neither a review nor a rewrite invents one.
 - The completion condition and what shows it are stated as conditions; meeting them does not require adding a step that orders the agent to check its own work.
 - A skill whose work ends in one reply, or whose end state is the reply itself, needs no completion condition.
@@ -21,23 +20,16 @@ When one place matches two or more checkpoints, record every number in the findi
 
 ## 3. Degree of constraint
 
-Constraints, which stay:
+How the reasons to keep a detail (SKILL.md, "What a rewrite removes and keeps") apply:
 
-- A number, when removing it causes trouble (a format others read), or when it is a stopping point for repeated work and carries its purpose.
-- A prohibition, for what cannot be undone, what involves other people's work or originals, and what a person's feedback prohibited.
-- Rules that a tool computes. They are authoritative in the tool's entry or code; the skill shows only that the tool decides them.
-- In a skill whose job is to run a tool: when and why to run it, the arguments that depend on its domain, how to read the results (who gets what back for each warning), and what is decided outside the tool.
-
-Means that stay:
-
-- A pitfall, stated as which action leads to which result, together with what is to be avoided.
-- The facts needed to choose a means (what is shared, what can change), when the means itself is removed.
-- A tool guide entry for tools bundled with the skill (`scripts/`); the skill does not copy their usage. A reference that is itself the guide to the bundled tools states what each tool does and what to do with its results, and leaves exact messages to the tool.
+- A number stays when others read it in that form, or when it is the stopping point of repeated work and carries its purpose.
+- A rule that a tool computes is authoritative in the tool's entry or code; the skill shows only that the tool decides it.
+- In a skill whose job is to run a tool, what stays is when and why to run it, the arguments that depend on its domain, how to read the results (who gets what back for each warning), and what is decided outside the tool.
+- For tools bundled with the skill (`scripts/`), the tool guide entry stays and the skill does not copy their usage. A reference that is itself the guide to the bundled tools states what each tool does and what to do with its results, and leaves exact messages to the tool.
 
 When judging:
 
 - A script that searches a skill for copied tool usage may look only at executable locations, so look for copied options and call forms yourself.
-- Example phrasings of requests in a description are judged under 14.
 
 ## 4. Needless sentences
 
@@ -47,19 +39,14 @@ When judging:
 ## 5. Starting conditions
 
 - Finding and reading materials is the skill's own job (a minutes skill finds the transcript). Preparing a prerequisite deliverable that another skill produces (a missing deliverable to review) is not.
-- Checking that prerequisites are met stays in the skill; preparing them is the caller's.
 - Where state is kept follows the environment's documents when they name a place; otherwise the skill says where, without fixing names or formats (checkpoints 3 and 8). A place the skill does not have is asked of the caller, as a missing part of the contract is (see 1).
 
 ## 6. Choice of agents
 
-- Criteria for choosing: the amount (number of targets, length of materials), whether an independent view is needed, whether heavy reasoning is needed, the available runtime, and the usage quota.
 - Quality rules stay with what each is for (a review not pulled along by the context in which the work was done).
-- An agent that cannot write files returns its result in the body of its reply.
 
 ## 7. Handing over context
 
-- The contract handed over: the goal, the constraints (the rules to apply, how to treat terms, where writing is allowed, the form of output), and what shows that the work is done.
-- Shared facts: where the authoritative material is, and the list of targets.
 - Withheld: the author's judgment, earlier conclusions, and expected findings, so that the agent finds them independently. The skill states why.
 - A checkpoint added in an earlier review is handed over as a checkpoint, not as a conclusion.
 
@@ -81,13 +68,11 @@ Where content goes:
 | Origins of rules (original wording and date of feedback, how a rule was decided) and records of events | Records outside the skill (change history, design documents, feedback records) |
 
 - For a rule that belongs in a mechanism the environment does not have, the fix plan proposes the mechanism to the caller.
-- There is no fixed section template; a section or sentence created to fill one matches checkpoint 4.
 - A term defined in this skill that other skills also use belongs in the environment's documents.
 - A document in the same repository is pointed to by relative location. A name is used only when the role does not lead to the target.
 
 ## 9. Freshness of facts
 
-- A stale fact in one place does not show up as an overlap; check locations, file names, tool behavior, and names that tools read against the current folders, documents, and tool code.
 - When an old and a new flow sit side by side, the flow mainly used now (by deliverables made and recent use) is the body.
 - A stated count of items or steps goes stale; a count stays only when it is itself the rule.
 - While a migration is in progress, the old flow goes to references, limited to when old deliverables are handled.
@@ -109,7 +94,6 @@ Where content goes:
 
 ## 14. How the skill gets invoked
 
-- A description made only of request sentences narrows the situations to those sentences.
 - An instruction from an automated caller that overrides the procedure by step number breaks when the steps change; state the situation on the skill's side.
 - Confirmation with the user means nothing to a subagent; name the party to confirm with as a caller that is not necessarily a person.
 - Deliverables and terms that users usually use can stand in a description as words that express situations.
@@ -118,12 +102,10 @@ Where content goes:
 
 - Referrers hide in imports and path computations in code, evaluation scenarios, generated guides and indexes, and table columns that hold section numbers (a feedback record column stating which section a feedback matches).
 - A referrer in another repository (including another team's) keeps the old name, and the findings carry a proposed fix.
-- A section name or number that is an agreement changes only together with its referrers.
 
 ## 16. Wording
 
 - Apply the section for clarify-skill in the `skills.md` of the language pack for the language the target is written in, if any. The language packs are in the `lang/` folder of the `writing-rules` skill.
-- Rules for how output is written (style or form of documents the skill produces) are domain rules; keep them as they are.
 
 ## 17. Format
 

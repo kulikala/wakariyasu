@@ -5,6 +5,16 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [1.18.1] - 2026-12-16
+
+### Changed
+
+- The pages made with the skills `session-status`, `show-changes` and `compose-page` now read newer versions of the libraries they use, and none of those versions has a known vulnerability. You need to do nothing.
+
+### Fixed
+
+- The status page (skill `session-status`) always uses its own colors, dark mode included, when opened as a Claude artifact.
+
 ## [1.18.0] - 2026-12-15
 
 ### Changed
@@ -407,6 +417,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - The rules apply from the start of every session, and `AGENTS.snippet.md` brings them to other agents.
 
+[1.18.1]: https://github.com/kulikala/wakariyasu/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/kulikala/wakariyasu/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/kulikala/wakariyasu/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/kulikala/wakariyasu/compare/v1.15.0...v1.16.0

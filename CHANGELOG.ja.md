@@ -5,6 +5,16 @@
 バージョンの番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
 規則やスキルの書き方が変わり、エージェントの振る舞いが変わる変更は、マイナーバージョンを上げます。
 
+## [1.18.1] - 2026-12-16
+
+### 変更
+
+- スキル `session-status`・`show-changes`・`compose-page` で作るページが読むライブラリを、新しいバージョンにした。更新後のバージョンに既知の脆弱性はなく、利用者がすることはない。
+
+### 修正
+
+- スキル `session-status` で作る状況のページを Claude の artifact として開いたときも、ダーク表示を含め、常にページ自身の配色で表示される。
+
 ## [1.18.0] - 2026-12-15
 
 ### 変更
@@ -407,6 +417,7 @@
 - スキル `session-status`・`explain-clearly`・`remove-meta-narrative`・`review-for-readers`。
 - 規則がどのセッションでも始めから効く。ほかのエージェントには `AGENTS.snippet.md` で渡せる。
 
+[1.18.1]: https://github.com/kulikala/wakariyasu/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/kulikala/wakariyasu/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/kulikala/wakariyasu/compare/v1.16.0...v1.17.0
 [1.16.0]: https://github.com/kulikala/wakariyasu/compare/v1.15.0...v1.16.0

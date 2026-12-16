@@ -7,7 +7,8 @@ It changes, in place:
   the URL in its README), because a published package keeps the dependencies it was published with;
 - shared/package.json, the versions a release guarantees: the @wakariyasu/ packages at the versions in packages/,
   utfpack at its latest version, @lucide/vue and @tailwindcss/browser at their latest version within the major version
-  recorded there, and Vue at the version that this @lucide/vue imports, so that a page and its icons share one Vue.
+  recorded there, Vue at the version that this @lucide/vue imports, so that a page and its icons share one Vue, and
+  lucide and marked at the versions packages/session-status names, because the template loads its parts.
 
 Then it runs dev/build, which copies shared/package.json into the skills, and `npm install`, which updates
 package-lock.json. Publishing the packages and recording the hashes of the files the pages load
@@ -121,6 +122,11 @@ def update_shared(changes, writes, pairs):
         if name.startswith('@wakariyasu/'):
             path = ROOT / 'packages' / name.split('/')[1] / 'package.json'
             new[name] = json.loads(writes.get(path) or path.read_text(encoding='utf-8'))['version']
+    status = ROOT / 'packages' / 'session-status' / 'package.json'
+    status_dependencies = json.loads(writes.get(status) or status.read_text(encoding='utf-8'))['dependencies']
+    # The template loads the parts of session-status, so it resolves their libraries to the versions that package names.
+    for name in ('lucide', 'marked'):
+        new[name] = status_dependencies[name]
     new['utfpack'] = latest('utfpack')
     new['@lucide/vue'] = latest(f"@lucide/vue@{major(pinned['@lucide/vue'])}")
     new['@tailwindcss/browser'] = latest(f"@tailwindcss/browser@{major(pinned['@tailwindcss/browser'])}")

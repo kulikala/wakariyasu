@@ -5,6 +5,24 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [1.19.0] - 2026-12-17
+
+### Added
+
+- On the status page (skill `session-status`), you can now write a message to the agent on almost every part of the page: the goal, the latest instruction, the status, each deadline, each deliverable, each task and step, and each extra section that the agent writes for content with no standard place.
+- Clicking an item on the status page opens its message field. The messages are included when you copy your answers from the page.
+- Deadlines on the status page show a short title, and the agent can add an explanation under it.
+
+### Changed
+
+- Clicking a deliverable on the status page no longer opens it; it opens the deliverable's message field. Open the deliverable with the link icon beside its name.
+
+### Fixed
+
+- On the status page, a wide table in an extra section scrolls sideways inside the table instead of widening the page.
+- Pages made with the skill `compose-page` that include parts of the status page, such as a task table or decision questions, keep their own look for lists, headings and buttons.
+- The agent no longer pauses at the end of its work to review documents it only read, and it reviews a document it wrote after changing folders.
+
 ## [1.18.1] - 2026-12-16
 
 ### Changed
@@ -417,6 +435,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - The rules apply from the start of every session, and `AGENTS.snippet.md` brings them to other agents.
 
+[1.19.0]: https://github.com/kulikala/wakariyasu/compare/v1.18.1...v1.19.0
 [1.18.1]: https://github.com/kulikala/wakariyasu/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/kulikala/wakariyasu/compare/v1.17.0...v1.18.0
 [1.17.0]: https://github.com/kulikala/wakariyasu/compare/v1.16.0...v1.17.0

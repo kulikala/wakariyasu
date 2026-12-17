@@ -1,8 +1,8 @@
 {
-  "version": "0.4.4",
+  "version": "0.5.0",
   "imports": {
-    "@wakariyasu/session-status": "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.4.4/dist/index.js",
-    "@wakariyasu/session-status/lang/": "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.4.4/dist/lang/",
+    "@wakariyasu/session-status": "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.5.0/dist/index.js",
+    "@wakariyasu/session-status/lang/": "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.5.0/dist/lang/",
     "@wakariyasu/copy-selection": "https://cdn.jsdelivr.net/npm/@wakariyasu/copy-selection@0.2.1/dist/index.js",
     "@wakariyasu/link-card": "https://cdn.jsdelivr.net/npm/@wakariyasu/link-card@0.1.1/dist/index.js",
     "vue": "https://cdn.jsdelivr.net/npm/vue@3.5.47/dist/vue.runtime.esm-browser.prod.js",
@@ -12,10 +12,10 @@
   "integrity": {
     "https://cdn.jsdelivr.net/npm/@wakariyasu/copy-selection@0.2.1/dist/index.js": "sha384-XSCCVsv1j89ABs1GP/q85qY1W6zmX82FXVUswa+u2mhHJGPMvLti0IOQNspBzWSQ",
     "https://cdn.jsdelivr.net/npm/@wakariyasu/link-card@0.1.1/dist/index.js": "sha384-aqjS8LxeCFENxTIVmFwkzVMTt4cBoHXijnchXc5RHybWtxZEJHGzfp3OW1IKNOH7",
-    "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.4.4/dist/index.js": "sha384-hkWd5FMIP3SZasQ5tZ6jdv3l5t19MMikN8GNAti+EOuafvIjZjyg1fDj6Dv/lcnY",
-    "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.4.4/dist/lang/en.js": "sha384-vwRxDEAAideTpE+5jH6RoeVOvpBk/75xLhXdt0jNKCUUzDPXdhyO841WRNi21g3Y",
-    "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.4.4/dist/lang/ja.js": "sha384-8hitj3H21svSuekLEh+FeMfKxwfpUbFU8anBX1Cy3tMXXoA8elknRnC+J9uI6NPC",
-    "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.4.4/dist/parts.js": "sha384-HGJw2UkUgDNAZjFkQ676OU7iZs4xreqc5B+FHAH6KoZqZE8bpY3oM0x4c9sa7UiL",
+    "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.5.0/dist/index.js": "sha384-NEOVvPKseeDHZWpxMEyrK5eghbr+boFqDSQCyJKeGgO7oQqXXRwFyPIg0fuswLDC",
+    "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.5.0/dist/lang/en.js": "sha384-PCAuCngGLZHhLeB8h1ifOuQ9sFHtYW1Ea0rljPrWHmlO8LsewqLpGxBH2WTt7YIR",
+    "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.5.0/dist/lang/ja.js": "sha384-pysO5WCJFLu8NHjdWB60FBaA0fmlCh4X8XHN7bs19JxrW1W8KWeaOZXd8g5RUmQJ",
+    "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.5.0/dist/parts.js": "sha384-wwP/LO1/g4ujo6MXj27hAkA5WJB51b1h4uOGXYTRDa/HYYgSuHUTPGM1Rsl9C2yL",
     "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/activity.mjs": "sha384-8ANHUWpA9d6D2aV6WrgOH3X/Kfytj13f1SNnWTs2wEXK8ax/3841WdwEXugeawmm",
     "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/app-window.mjs": "sha384-Z97y91vEFGnLoG8fBIZduasUeULxykAHHokFQGfkra0t6O16IyUqo1EJjfLnNXpL",
     "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/arrow-right.mjs": "sha384-FN53Y7Hm5KcGx6wzTKoiovMXTC5I4kxHxzn+rXGzG2k7xxyVoA5yY9Pdu0PSp70U",
@@ -23,6 +23,7 @@
     "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/check.mjs": "sha384-3GHo3+cpGUbVRLT0bI8m8la4g3R040jB85ah1zjT9VQq1xAuAGS0pHH5zy8zpI2N",
     "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/copy.mjs": "sha384-8mPqnvc8QieEZhlotFTeNcu98m3Q3+is93mZAeYZyf8x4RJ/SEwaJD+QBT9fdzCR",
     "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/corner-down-right.mjs": "sha384-VJA/P2fj+E707LH6VhURhI7Ve8aKr5G24+wDTU+65ZkFDXozByqxfPfnoYKJWZVq",
+    "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/external-link.mjs": "sha384-Hk0P7v4WIR2EdzO+PUtKwP2vw5hulA7cI6ylpO0YdPj1G3bSqp7mSUBfC8qAwY0Z",
     "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/file-text.mjs": "sha384-oamTiQ4gmmvSXL6GWflSISw9j7HnNwME3NerN8Yk4xNsO6S3El66oPn+nYYu87Ra",
     "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/file.mjs": "sha384-JhPTW5VOWR0PpC9anJx+6LDEh2b9xk3p9fj/EYaDNGBaVU0AisvV+N+/nWtwZ8Aq",
     "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/flag.mjs": "sha384-7a1DmAUGQqVX7bVjSX67+Y/OwFbm1RL3o+cvrHUBmMH5rDE/bhSQPBJgWt8QzeVI",
@@ -47,7 +48,7 @@
     "https://cdn.jsdelivr.net/npm/vue@3.5.47/dist/vue.runtime.esm-browser.prod.js": "sha384-Zmoe+6R4vakiG+iITGsedNsHEVve6S1AC1CYsC1T9furlzEWyn+7Iji0E/PyIsbR"
   },
   "artifact": {
-    "entry": "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.4.4/+esm",
+    "entry": "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.5.0/+esm",
     "integrity": {
       "https://cdn.jsdelivr.net/npm/@vue/reactivity@3.5.47/+esm": "sha384-Sbt/0maVM8llWrl3fVXdIQmPLJ3xoC8W4DjJKPs6V96ZRVv7PzzsrrVeiYQu8Td3",
       "https://cdn.jsdelivr.net/npm/@vue/runtime-core@3.5.47/+esm": "sha384-F+CJ0vkWulEgkQkZ6j3ZEU52Xq107Sc5hRJnI5dhwleoHcLei9ImYfPxm7cnQVbI",
@@ -55,7 +56,7 @@
       "https://cdn.jsdelivr.net/npm/@vue/shared@3.5.47/+esm": "sha384-NNBVQFrLCxFvagdDXJlNtHvpscfacOlqF3lcf8yzYdoc2r2fGPBU5HCE5jmJmOxF",
       "https://cdn.jsdelivr.net/npm/@wakariyasu/copy-selection@0.2.1/+esm": "sha384-h2qWLT2sKMK+RKoMnQhQ+tTxO+GXfqu5qTi8CmekBVGh2XXzHsio7Ba+GqYN6R1+",
       "https://cdn.jsdelivr.net/npm/@wakariyasu/link-card@0.1.1/+esm": "sha384-sIIDyvUM9D//bLiTJ24nzVdxmPoe8kQQkc+EKXmO7lg9srnfqlnpDJDaEFwVjOBM",
-      "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.4.4/+esm": "sha384-fUz+1WjMuww5ml+ae70W8jV7ftCDA3RGlINnBXdADWJynFFBXDcqaVJ+aq8dW3Vk",
+      "https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.5.0/+esm": "sha384-emt1mbFmc1JxM3unf+Qk5BUjJZHEZX8bNnT42PYxMRIpwhQEPuONXVkaY1ANcYB/",
       "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/activity.mjs/+esm": "sha384-VagncJsqJ9PBQsUbRFHo+SceGy2uf6Hv7BlMAXTuM2mUx2BBVNr4YBAZlSS1G03/",
       "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/app-window.mjs/+esm": "sha384-e7D9J2FAJW8j2oyVsyeCeBfyLS7aRw8h36f3lWBbMhibHLliLZz4LkC0fhehw9rt",
       "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/arrow-right.mjs/+esm": "sha384-DSE1EVWGoEi33neCiotYH6t+JctczNXKQAe5ZFYY4DxQ7zPX1J303yc/q6kLlYPA",
@@ -63,6 +64,7 @@
       "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/check.mjs/+esm": "sha384-iWJMrUKKhMCl/M0b2VTa3zAgnutD6zZD/V6JWd++3UaB9QFwd8RW7oRQSMR1gNLB",
       "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/copy.mjs/+esm": "sha384-YNNQCtsdbHMC+glIRTPDeJI6HC8kXTV6qWqm8fnGrnVMw9LzYA9yu90K+9i4FNvP",
       "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/corner-down-right.mjs/+esm": "sha384-M/TV4hdRnQkR5PqgTTpw7V+q0wPuWNSiLjIzEddjLxT1EHjqcQ7elsTgbfsQqdCx",
+      "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/external-link.mjs/+esm": "sha384-JEtDPN4gMAeHsaAx1eMfguiwuPjHwthKH+m95ygiMgrpNZniSKnKUlgY8jEi/UfM",
       "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/file-text.mjs/+esm": "sha384-B47UU+0ye2pn4/nvaj/Fxeuq75t7i4ziN8jNs2wJJVrbkRPTxI06WfJlWhAUU88/",
       "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/file.mjs/+esm": "sha384-KKepzcvGR3Mp2cLXEIwgNSvX7w26L/wf1epZIM81gKhdgWCDwc2GiN5nAZ3JEigJ",
       "https://cdn.jsdelivr.net/npm/lucide@1.92.0/dist/esm/icons/flag.mjs/+esm": "sha384-7KMbfYAAhS5qXB0WIMmKl/0keIyxqmEBMFxP3p9+Edo1uvxNnT5rKutd3GOD5o8m",

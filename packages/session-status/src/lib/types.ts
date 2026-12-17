@@ -110,6 +110,7 @@ export interface CalloutItem {
 export type Callout = CalloutItem | CalloutItem[]
 
 export interface StatusEntry {
+  id?: string
   kind: StatusKind
   text: string
   tag?: string
@@ -167,8 +168,11 @@ export interface Deliverable {
 }
 
 export interface Deadline {
+  id?: string
   date: string
+  // The title: what is due, in a few words. notes holds the explanation.
   text: string
+  notes?: FoldText
   tag?: string
   effort?: string
 }

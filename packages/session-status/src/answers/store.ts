@@ -259,7 +259,7 @@ export interface RestoreResult {
   saved: boolean
 }
 
-export type StatePart = 'decision' | 'task' | 'process' | 'message' | 'sent'
+export type StatePart = 'decision' | 'task' | 'process' | 'message' | 'comment' | 'sent'
 
 // The key of a state entry: the effort's id (or "page" outside an effort), the kind of part, and the item's id (D-1).
 export function stateKey (scope: string | null | undefined, part: StatePart, id: string | number): string {

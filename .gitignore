@@ -5,3 +5,4 @@ __pycache__/
 node_modules/
 packages/*/dist/
 packages/*/LICENSE
+packages/session-status/src/preflight.scoped.css

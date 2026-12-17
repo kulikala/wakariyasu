@@ -1,6 +1,7 @@
 // The entry that registers the wk- custom elements (D-3). Importing it registers nothing; call defineElements() after
 // installStyles(). The elements draw without a shadow root, so the page's styles, the copy button of copy-selection and
-// the link card reach them. They share one state with the status page and with components.js through the store (D-4).
+// the link card reach them. Each element carries the attribute data-wk, to which the parts' reset of the browser's
+// styles is limited. They share one state with the status page and with components.js through the store (D-4).
 import { defineComponent, defineCustomElement, h, nextTick, onBeforeUnmount, ref, shallowReactive, shallowRef, watchEffect } from 'vue'
 import type { Component } from 'vue'
 import AnswerSheet from './answers/AnswerSheet.vue'
@@ -350,6 +351,8 @@ function makeElement (spec: ElementSpec): CustomElementConstructor {
         document.addEventListener('DOMContentLoaded', () => { if (this.isConnected) this.connectedCallback() }, { once: true })
         return
       }
+      // The parts' reset of the browser's styles applies to the elements that carry data-wk and to what is inside them.
+      if (!this.hasAttribute('data-wk')) this.setAttribute('data-wk', '')
       readJson(this, spec)
       const isPage = spec.tag === 'wk-page'
       ensureStore(isPage ? ((this as unknown as { data?: StatusReport }).data?.pageId) : undefined)
@@ -410,10 +413,42 @@ const SPECS: ElementSpec[] = [
     }),
     json: 'tasks'
   },
-  { tag: 'wk-goal', component: wrap('WkGoal', GoalSection, { foldable: true, headingId: true }), json: 'text' },
-  { tag: 'wk-instruction', component: wrap('WkInstruction', InstructionSection, { foldable: true, headingId: true }), json: 'text' },
-  { tag: 'wk-status', component: wrap('WkStatus', StatusSection, { foldable: true, headingId: true }), json: 'status' },
-  { tag: 'wk-deliverables', component: wrap('WkDeliverables', Deliverables, { foldable: true, headingId: true, count: props => itemsOf(props, 'items') }), json: 'items' },
+  {
+    tag: 'wk-goal',
+    component: wrap('WkGoal', GoalSection, {
+      foldable: true,
+      headingId: true,
+      // The text is one place for a message, named by the section's id.
+      piece: props => props.text ? { section: { type: 'goal', id: props.sectionId || props.headingId || undefined, heading: props.heading || undefined, text: props.text } as SectionData, scope: props.scope || null } : null,
+      extra: props => ({ sectionId: props.sectionId || props.headingId || '' })
+    }),
+    json: 'text'
+  },
+  {
+    tag: 'wk-instruction',
+    component: wrap('WkInstruction', InstructionSection, {
+      foldable: true,
+      headingId: true,
+      // The text is one place for a message, named by the section's id.
+      piece: props => props.text ? { section: { type: 'instruction', id: props.sectionId || props.headingId || undefined, heading: props.heading || undefined, text: props.text } as SectionData, scope: props.scope || null } : null,
+      extra: props => ({ sectionId: props.sectionId || props.headingId || '' })
+    }),
+    json: 'text'
+  },
+  {
+    tag: 'wk-status',
+    component: wrap('WkStatus', StatusSection, {
+      foldable: true,
+      headingId: true,
+      // The id of a status written as text names its one place for a message.
+      piece: props => props.status && props.status.length
+        ? { section: { type: 'status', id: props.sectionId || props.headingId || undefined, heading: props.heading || undefined, ...(Array.isArray(props.status) ? { items: props.status } : { text: props.status }) } as SectionData, scope: props.scope || null }
+        : null,
+      extra: props => ({ sectionId: props.sectionId || props.headingId || '' })
+    }),
+    json: 'status'
+  },
+  { tag: 'wk-deliverables', component: wrap('WkDeliverables', Deliverables, { foldable: true, headingId: true, count: props => itemsOf(props, 'items'), piece: sectionPiece('deliverables', 'items') }), json: 'items' },
   { tag: 'wk-processes', component: wrap('WkProcesses', ProcessesSection, { foldable: true, headingId: true, count: props => ((props.processes || []) as { steps?: unknown[] }[]).reduce((n, p) => n + (p.steps || []).length, 0), piece: sectionPiece('processes', 'processes') }), json: 'processes' },
   {
     tag: 'wk-tasks',
@@ -453,7 +488,17 @@ const SPECS: ElementSpec[] = [
     component: wrap('WkEffort', Effort, { slot: true, extra: props => ({ pageDeadlines: props.pageDeadlines.length ? props.pageDeadlines : piecePageDeadlines() }), piece: props => props.effort ? { effort: props.effort as EffortData } : null }),
     json: 'effort'
   },
-  { tag: 'wk-custom', component: wrap('WkCustom', Custom, { foldable: true, headingId: true }), spread: true },
+  {
+    tag: 'wk-custom',
+    component: wrap('WkCustom', Custom, {
+      foldable: true,
+      headingId: true,
+      // A custom section takes a message only when it has a heading, which names it in the answer text.
+      piece: props => props.heading ? { section: { type: 'custom', id: props.commentId || props.headingId || undefined, heading: props.heading } as SectionData, scope: props.scope || null } : null,
+      extra: props => ({ commentId: props.commentId || props.headingId || props.heading || '' })
+    }),
+    spread: true
+  },
   { tag: 'wk-callout', component: wrap('WkCallout', Callout), json: 'text' },
   { tag: 'wk-date-chip', component: wrap('WkDateChip', DateChip) },
   { tag: 'wk-tag', component: Tag },

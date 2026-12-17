@@ -28,12 +28,20 @@
           <span>{{ bucketLabel(g.bucket) }}</span><span class="text-xs font-normal text-muted">{{ countText(g.items.length) }}</span>
         </h3>
         <div class="flex flex-col">
-          <div v-for="(item, i) in g.items" :key="i" class="read-card -mx-1.5 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-0.5 rounded-md border-t border-dashed border-line px-1.5 py-1.5 text-[0.9rem] first:border-t-0 hover:bg-[color-mix(in_oklab,var(--color-accent)_6%,transparent)]">
+          <div v-for="(item, i) in g.items" :key="i" class="wk-note-host read-card -mx-1.5 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-1 rounded-md border-t border-dashed border-line px-1.5 py-1.5 text-[0.9rem] first:border-t-0 hover:bg-[color-mix(in_oklab,var(--color-accent)_6%,transparent)]" :class="[comments.canWrite.value ? 'cursor-pointer' : '', comments.isOpen(placeOf(item).key) ? 'is-open' : '']" @click="comments.clickItem($event, placeOf(item).key)">
             <DateChip :date="item.date" :today="todayValue" :L="L" />
-            <span class="min-w-0 break-words">{{ item.text }}</span>
+            <span class="min-w-0 break-words font-semibold">{{ item.text }}</span>
+            <div v-if="item.notes" class="col-start-2 text-[0.84rem] leading-relaxed text-muted">
+              <Fold v-if="isFoldedText(item.notes)" :summary="item.notes.summary" :text="item.notes.text" />
+              <RichText v-else :text="item.notes" />
+            </div>
             <span v-if="severalEfforts && effortName(item)" class="col-start-2 flex items-center gap-1.5 text-xs text-muted">
               <span class="inline-block size-2.5 flex-none rounded-[3px]" :style="{ background: effortSwatch(item) }" aria-hidden="true"></span><span>{{ effortLabel(item) }}</span>
             </span>
+            <div v-if="comments.canWrite.value" class="col-start-2 flex flex-col items-start gap-1.5">
+              <CommentButton :comments="comments" :at="placeOf(item).key" :controls="fieldId('board', g.bucket, i)" :item-label="item.text" :L="L" />
+              <CommentField class="w-full" :comments="comments" :at="placeOf(item).key" :id="fieldId('board', g.bucket, i)" :label="fill(L.messageLabel || '{item}', { item: item.text })" :placeholder="L.messagePlaceholder" />
+            </div>
           </div>
         </div>
       </div>
@@ -52,9 +60,19 @@
           <tr>
             <th scope="colgroup" :colspan="severalEfforts ? 3 : 2" class="border-t border-line bg-[color-mix(in_oklab,var(--color-sunk)_60%,var(--color-panel))] px-3 py-1 text-[0.75rem] font-bold tracking-[0.08em]" :class="g.bucket === 'past' ? 'text-problem' : 'text-muted'">{{ fill(L.deadlineGroup || '{bucket} ({n})', { bucket: bucketLabel(g.bucket), n: g.items.length }) }}</th>
           </tr>
-          <tr v-for="(item, i) in g.items" :key="i" class="read-row border-t border-line align-top hover:bg-[color-mix(in_oklab,var(--color-accent)_6%,transparent)]">
+          <tr v-for="(item, i) in g.items" :key="i" class="wk-note-host read-row border-t border-line align-top hover:bg-[color-mix(in_oklab,var(--color-accent)_6%,transparent)]" :class="comments.isOpen(placeOf(item).key) ? 'is-open' : ''" @click="comments.clickItem($event, placeOf(item).key)">
             <td class="whitespace-nowrap px-3 py-2" :class="g.bucket === 'past' ? 'shadow-[inset_3px_0_0_var(--color-problem)]' : ''"><DateChip :date="item.date" :today="todayValue" :L="L" /></td>
-            <td class="min-w-[14rem] px-3 py-2"><span class="block break-words">{{ item.text }}</span></td>
+            <td class="min-w-[14rem] px-3 py-2">
+              <div class="flex flex-col items-start gap-1">
+                <span class="block break-words font-semibold">{{ item.text }}</span>
+                <div v-if="item.notes" class="w-full text-[0.84rem] leading-relaxed text-muted">
+                  <Fold v-if="isFoldedText(item.notes)" :summary="item.notes.summary" :text="item.notes.text" />
+                  <RichText v-else :text="item.notes" />
+                </div>
+                <CommentButton :comments="comments" :at="placeOf(item).key" :controls="fieldId('list', g.bucket, i)" :item-label="item.text" :L="L" />
+                <CommentField class="w-full" :comments="comments" :at="placeOf(item).key" :id="fieldId('list', g.bucket, i)" :label="fill(L.messageLabel || '{item}', { item: item.text })" :placeholder="L.messagePlaceholder" />
+              </div>
+            </td>
             <td v-if="severalEfforts" class="whitespace-nowrap px-3 py-2"><span v-if="effortName(item)" class="inline-flex items-center gap-1.5"><span class="inline-block size-2.5 flex-none rounded-[3px]" :style="{ background: effortSwatch(item) }" aria-hidden="true"></span><span>{{ effortLabel(item) }}</span></span></td>
           </tr>
         </tbody>
@@ -117,7 +135,7 @@
                 <span class="wk-tl-mark absolute z-[1] size-3.5 border-2 border-panel" :class="c.over < 0 ? 'is-over' : ''" :style="markStyle(c)" aria-hidden="true"></span>
                 <div class="wk-tl-card read-card absolute z-[2] flex flex-col whitespace-nowrap rounded-lg border border-l-[3px] px-2.5 py-1 text-[0.78rem] leading-[1.35]" :class="c.over < 0 ? 'is-over' : ''" :style="cardStyle(c)">
                   <span class="flex gap-2 text-[0.7rem] tabular-nums text-muted">{{ shortDate(c.item.date) }}<b class="wk-tl-when font-semibold">{{ relative(c.over) }}</b></span>
-                  <span class="overflow-hidden text-ellipsis font-semibold">{{ c.item.text }}</span>
+                  <span class="overflow-hidden text-ellipsis font-semibold" :title="c.item.notes ? c.item.text + '\n' + plainNotes(c.item.notes) : undefined">{{ c.item.text }}</span>
                 </div>
               </template>
             </div>
@@ -129,8 +147,15 @@
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, useId, watch } from 'vue'
 import DateChip from '../ui/DateChip.vue'
+import Fold from '../ui/Fold.vue'
+import RichText from '../ui/RichText.vue'
+import CommentButton from '../answers/CommentButton.vue'
+import CommentField from '../answers/CommentField.vue'
+import { useComments } from '../answers/useComments.ts'
+import { deadlinePlace } from '../answers/comments.ts'
+import { isFoldedText } from '../lib/parts.ts'
 import SectionHeading from '../ui/SectionHeading.vue'
 import { fill } from '../lib/blocks.ts'
 import { pickList } from '../lib/options.ts'
@@ -139,7 +164,7 @@ import { collectDeadlines, groupDeadlines, hasSeveralEfforts, initialScroll, isW
 import type { DeadlineBucket, LaneCard, TimelineLane } from '../lib/deadlines.ts'
 import { effortHue as hueOf } from '../lib/states.ts'
 import calendar from 'lucide/dist/esm/icons/calendar.mjs'
-import type { Deadline, Effort } from '../lib/types.ts'
+import type { Deadline, Effort, FoldText } from '../lib/types.ts'
 
 type View = 'board' | 'timeline' | 'list'
 
@@ -162,6 +187,10 @@ const props = withDefaults(defineProps<{
   views?: string
   // The timeline shows no legend.
   noLegend?: boolean
+  // The effort the section belongs to, or null for a page section; a gathered deadline belongs to its own effort.
+  scope?: string | null
+  // The messages attribute of a part placed on its own; the store decides whether the message fields show (I-28).
+  messages?: boolean
 }>(), {
   items: () => [],
   efforts: () => [],
@@ -174,7 +203,9 @@ const props = withDefaults(defineProps<{
   showEffort: undefined,
   hue: undefined,
   views: '',
-  noLegend: false
+  noLegend: false,
+  scope: null,
+  messages: undefined
 })
 
 const VIEWS: View[] = ['board', 'timeline', 'list']
@@ -182,6 +213,13 @@ const COL = 40
 // The days kept after the last deadline, so that the card beside it fits.
 const TAIL = 7
 const LANE_ROW = 44
+
+// A message on a deadline is kept under the deadline's place (comments.ts), so the board and the list show the same one.
+const comments = useComments({ messages: () => props.messages })
+const uid = useId()
+const placeOf = (item: Deadline) => deadlinePlace(item, props.scope)
+const fieldId = (view: string, bucket: string, i: number): string => `${uid}-deadline-${view}-${bucket}-${i}`
+const plainNotes = (notes: FoldText): string => typeof notes === 'string' ? notes : notes.summary
 
 const offered = computed<View[]>(() => pickList(props.views, VIEWS))
 const current = ref<View>(offered.value.includes(props.view) ? props.view : offered.value[0])

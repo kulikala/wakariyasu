@@ -286,7 +286,8 @@ def check_status_items(items, where):
         iw = f'{where}[{i}]'
         if not isinstance(item, dict):
             raise ReportError(f'{iw} must be an object')
-        check_keys(item, {'kind', 'text', 'tag'}, iw)
+        check_keys(item, {'id', 'kind', 'text', 'tag'}, iw)
+        text(item.get('id'), f'{iw}.id', required='id' in item)
         if item.get('kind') not in STATUS_KINDS:
             raise ReportError(f'{iw}.kind must be one of {", ".join(STATUS_KINDS)}')
         text(item.get('text'), f'{iw}.text', required=True)
@@ -470,14 +471,16 @@ def check_section(section, where, page, effort_ids, decision_ids, decision_numbe
         items = section.get('items')
         if not isinstance(items, list):
             raise ReportError(f'{where}.items must be a list')
-        allowed = {'date', 'text', 'tag', 'effort'} if page else {'date', 'text', 'tag'}
+        allowed = {'id', 'date', 'text', 'notes', 'tag', 'effort'} if page else {'id', 'date', 'text', 'notes', 'tag'}
         for i, item in enumerate(items):
             iw = f'{where}.items[{i}]'
             if not isinstance(item, dict):
                 raise ReportError(f'{iw} must be an object')
             check_keys(item, allowed, iw)
             text(item.get('date'), f'{iw}.date', required=True)
+            text(item.get('id'), f'{iw}.id', required='id' in item)
             text(item.get('text'), f'{iw}.text', required=True)
+            check_fold_text(item.get('notes'), f'{iw}.notes')
             text(item.get('tag'), f'{iw}.tag', required='tag' in item)
             text(item.get('effort'), f'{iw}.effort', required='effort' in item)
             if 'effort' in item and item['effort'] not in effort_ids:

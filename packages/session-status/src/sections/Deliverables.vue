@@ -2,29 +2,30 @@
   <section v-if="items.length" class="flex flex-col gap-3" :aria-labelledby="hideHeading ? undefined : headingId" :aria-label="hideHeading ? label : undefined">
     <SectionHeading :id="headingId" :icon="packageIcon" :label="label" :hidden="hideHeading" />
     <div :class="layout === 'grid' ? 'grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))]' : 'flex flex-col overflow-hidden rounded-xl border border-line bg-panel'">
-      <component
-        :is="item.href ? 'a' : 'div'"
-        v-for="(item, i) in items"
-        :key="i"
-        :href="item.href || undefined"
-        class="read-row before:hidden! grid items-center gap-x-3 gap-y-1 px-3.5 py-2.5 text-inherit no-underline"
-        :class="[item.href ? 'focus-visible:outline-2 focus-visible:outline-accent' : '', layout === 'grid' ? 'grid-cols-[2.25rem_minmax(0,1fr)] rounded-xl border border-line bg-panel py-3' : 'grid-cols-[2rem_minmax(0,1fr)] border-t border-line first:border-t-0 ' + (noKind ? 'sm:grid-cols-[2.25rem_minmax(0,1fr)]' : 'sm:grid-cols-[2.25rem_minmax(0,1fr)_auto]')]"
-      >
-        <span class="wk-kind-icon flex size-8 items-center justify-center rounded-lg sm:size-9" :style="{ '--wk-kind-hue': kindInfo(item.kind).hue }" aria-hidden="true">
-          <Icon :node="kindIcon(item.kind)" :size="18" />
-        </span>
-        <span class="flex min-w-0 flex-col gap-0.5">
-          <span class="font-semibold">{{ item.name }}</span>
-          <span v-if="item.sub || item.tag" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-normal text-muted">
-            <span v-if="!noKind" :class="layout === 'grid' ? 'basis-full' : 'sm:hidden'" aria-hidden="true">{{ kindText(item.kind) }}<template v-if="item.sub && layout !== 'grid'"> ·</template></span>
-            <span v-if="item.sub" class="min-w-0 break-words">{{ item.sub }}</span>
-            <Tag v-if="item.tag" :name="item.tag" kind="plain" />
+      <div v-for="(item, i) in items" :key="i" class="wk-note-host flex flex-col" @click="comments.clickItem($event, deliverablePlace(item, scope).key)" :class="layout === 'grid' ? 'rounded-xl border border-line bg-panel' : 'border-t border-line first:border-t-0'">
+        <component
+          :is="linkRow(item) ? 'a' : 'div'"
+          :href="linkRow(item) ? item.href : undefined"
+          class="read-row before:hidden! grid items-center gap-x-3 gap-y-1 px-3.5 py-2.5 text-inherit no-underline"
+          :class="[linkRow(item) ? 'focus-visible:outline-2 focus-visible:outline-accent' : '', comments.canWrite.value && !noKind && layout !== 'grid' ? 'sm:pr-10' : '', layout === 'grid' ? 'grid-cols-[2.25rem_minmax(0,1fr)] py-3' : 'grid-cols-[2rem_minmax(0,1fr)] ' + (noKind ? 'sm:grid-cols-[2.25rem_minmax(0,1fr)]' : 'sm:grid-cols-[2.25rem_minmax(0,1fr)_auto]')]"
+        >
+          <span class="wk-kind-icon flex size-8 items-center justify-center rounded-lg sm:size-9" :style="{ '--wk-kind-hue': kindInfo(item.kind).hue }" aria-hidden="true">
+            <Icon :node="kindIcon(item.kind)" :size="18" />
           </span>
-          <span v-else-if="!noKind" class="text-xs font-normal text-muted" :class="layout === 'grid' ? '' : 'sm:hidden'" aria-hidden="true">{{ kindText(item.kind) }}</span>
-          <span class="sr-only">{{ kindText(item.kind) }}</span>
-        </span>
-        <span v-if="!noKind && layout !== 'grid'" class="hidden whitespace-nowrap text-[0.72rem] text-muted sm:block" aria-hidden="true">{{ kindText(item.kind) }}</span>
-      </component>
+          <span class="flex min-w-0 flex-col gap-0.5">
+            <span class="flex min-w-0 flex-wrap items-center gap-x-1.5"><span class="font-semibold">{{ item.name }}</span><a v-if="item.href && !linkRow(item)" :href="item.href" class="wk-open-link inline-flex size-6 items-center justify-center rounded-md text-accent focus-visible:outline-2 focus-visible:outline-accent" :aria-label="fill(L.deliverableOpen || '{item}', { item: item.name })" :title="fill(L.deliverableOpen || '{item}', { item: item.name })"><Icon :node="externalLink" :size="14" /></a></span>
+            <span v-if="item.sub || item.tag" class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-normal text-muted">
+              <span v-if="!noKind" :class="layout === 'grid' ? 'basis-full' : 'sm:hidden'" aria-hidden="true">{{ kindText(item.kind) }}<template v-if="item.sub && layout !== 'grid'"> ·</template></span>
+              <span v-if="item.sub" class="min-w-0 break-words">{{ item.sub }}</span>
+              <Tag v-if="item.tag" :name="item.tag" kind="plain" />
+            </span>
+            <span v-else-if="!noKind" class="text-xs font-normal text-muted" :class="layout === 'grid' ? '' : 'sm:hidden'" aria-hidden="true">{{ kindText(item.kind) }}</span>
+            <span class="sr-only">{{ kindText(item.kind) }}</span>
+          </span>
+          <span v-if="!noKind && layout !== 'grid'" class="hidden whitespace-nowrap text-[0.72rem] text-muted sm:block" aria-hidden="true">{{ kindText(item.kind) }}</span>
+        </component>
+        <div v-if="comments.canWrite.value" class="px-3.5" :class="[layout === 'grid' ? 'pl-[3.875rem]' : 'pl-[3.375rem] sm:pl-[3.625rem]', comments.isOpen(deliverablePlace(item, scope).key) || comments.has(deliverablePlace(item, scope).key) ? 'pb-2.5' : '']"><CommentSpot :comments="comments" :place="deliverablePlace(item, scope)" :L="L" /></div>
+      </div>
     </div>
   </section>
 </template>
@@ -34,6 +35,11 @@ import { computed } from 'vue'
 import Icon from '../ui/Icon.vue'
 import SectionHeading from '../ui/SectionHeading.vue'
 import Tag from '../ui/Tag.vue'
+import CommentSpot from '../answers/CommentSpot.vue'
+import { useComments } from '../answers/useComments.ts'
+import { deliverablePlace } from '../answers/comments.ts'
+import { fill } from '../lib/blocks.ts'
+import externalLink from 'lucide/dist/esm/icons/external-link.mjs'
 import packageIcon from 'lucide/dist/esm/icons/package.mjs'
 import appWindow from 'lucide/dist/esm/icons/app-window.mjs'
 import linkIcon from 'lucide/dist/esm/icons/link.mjs'
@@ -47,15 +53,19 @@ import type { Deliverable, IconNode } from '../lib/types.ts'
 
 // list: rows in one frame. grid: one card per item, side by side where the width allows. noKind: the word for the
 // kind does not show; the icon still tells the kinds apart.
-const props = withDefaults(defineProps<{ items?: Deliverable[]; hideHeading?: boolean; L?: Record<string, string>; id?: string; heading?: string; layout?: 'list' | 'grid'; noKind?: boolean }>(), {
+// scope is the effort the section belongs to; messages is the attribute of a part placed on its own.
+const props = withDefaults(defineProps<{ items?: Deliverable[]; hideHeading?: boolean; L?: Record<string, string>; id?: string; heading?: string; layout?: 'list' | 'grid'; noKind?: boolean; scope?: string | null; messages?: boolean }>(), {
   items: () => [],
   hideHeading: false,
   L: () => ({}),
   id: '',
   heading: '',
   layout: 'list',
-  noKind: false
+  noKind: false,
+  scope: null,
+  messages: undefined
 })
+const comments = useComments({ messages: () => props.messages })
 
 const headingId = computed(() => props.id || 'h-deliverables')
 const label = computed(() => props.heading || props.L.deliverables || '')
@@ -93,4 +103,7 @@ function kindText (kind: string): string {
   const info = kindInfo(kind)
   return props.L[info.label] || kind
 }
+// While the reader can write messages, a click on the item opens its message field, so the item's link is the icon after
+// its name. Without messages the whole row is the link.
+const linkRow = (item: Deliverable): boolean => Boolean(item.href) && !comments.canWrite.value
 </script>

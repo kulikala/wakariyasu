@@ -1,0 +1,6 @@
+/* The styles only the status page uses: Tailwind's reset of the whole document, and the page's colors on body. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/preflight.css" layer(base);
+
+/* Outside a layer, so that the page's colors win over a host that colors body itself, as the artifact skeleton does. */
+body { background-color: var(--color-page); color: var(--color-ink); overflow-wrap: anywhere; }

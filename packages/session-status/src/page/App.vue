@@ -26,6 +26,7 @@ import Effort from './Effort.vue'
 import EffortsIndex from './EffortsIndex.vue'
 import PageHeader from './PageHeader.vue'
 import ReplyTray from '../answers/ReplyTray.vue'
+import { reportPlaces } from '../answers/comments.ts'
 import type { ReportTask, SectionData, StatusReport } from '../lib/types.ts'
 import { countOf, foldedSection, sectionBody, sectionEntries } from '../sections/render.ts'
 import type { SectionEntry } from '../sections/render.ts'
@@ -87,7 +88,8 @@ for (const { section, scope } of scoped) {
     for (const decision of section.decisions) headerDecisions.push({ key: decisionKey(scope, decisionId(decision)), number: decision.number, question: decision.question, effort: scope ? effortLabel.get(scope) || '' : '' })
   }
 }
-const hasTray = hasItems
+// The tray carries the answers back, so it shows whenever the page has anything the reader can answer or write a message on.
+const hasTray = hasItems || reportPlaces({ sections, efforts }).length > 0
 
 const overall = computed<string>({
   get () {

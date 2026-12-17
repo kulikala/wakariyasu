@@ -38,12 +38,12 @@ A section is an object with `type` and the keys of that type. Every section may 
 |---|---|---|
 | `goal` | What the work as a whole is doing, and why | `text` |
 | `instruction` | What the latest request asked for, and why | `text` |
-| `status` | Where things stand now: what finished, what is running or stopped, what comes next | `text`, or `items` (each with `kind`, the status of the point: `done`, `running`, `blocked` or `next`; `text`; and `tag`). Write one point in each item, without a label that names its kind. |
+| `status` | Where things stand now: what finished, what is running or stopped, what comes next | `text`, or `items` (each with `kind`, the status of the point: `done`, `running`, `blocked` or `next`; `text`; `id`; and `tag`). Write one point in each item, without a label that names its kind. |
 | `deliverables` | What the work produced, for the user to open | `items`, each with `kind` (the sort of thing it is, such as an artifact, a file or a pull request) and `name` (both required), `sub`, `href` and `tag` |
 | `processes` | The stages of the work from start to end, with their states | `processes`, each with `tag` and `steps` (see "Processes") |
 | `tasks` | The work, with a state for each task | `tasks`, each with `task` and `state` (required), `id`, `tag`, `decision` (the number of a decision in the page that it waits for; only with `waiting_decision`) and `notes` |
 | `decisions` | What the user must decide | `decisions` (see "Decisions") |
-| `deadlines` | Dates the user or the work is bound to | `items`, each with `date` (a day, year-month-day), `text`, `tag` and, in a page section only, `effort` |
+| `deadlines` | Dates the user or the work is bound to | `items`, each with `date` (a day, year-month-day) and `text` (required), `notes`, `id`, `tag` and, in a page section only, `effort`. `text` is the title, a few words that name what is due; `notes` holds the explanation, drawn under the title |
 | `custom` | What the reader needs and no other type has a place for | `heading` (required), and one of `markdown`, `html`, `callout` |
 | `effortsIndex` | One row for each effort: state, the tasks by state, the next deadline, and the number of decisions waiting. The page computes the values. | none; page sections only |
 | `efforts` | The place where the efforts are drawn, in the order of `efforts` | none; page sections only |
@@ -64,6 +64,17 @@ Put in the page's own sections what concerns the page as a whole (an overview, t
 
 A `tag` is a short label on an item of a status, task, process, deliverable or deadline, showing which items belong together: a stream of work inside an effort, a kind of deliverable, a project. Spell a tag the same way everywhere. A tag carries no color; the color belongs to an effort, which an item of a page section names with `effort`.
 
+### Messages on items
+
+The user can write a message to you on any part of the page: the goal, the instruction, a `status` section with `text` (one message for the whole text) or each of its `items`, and each task, process step, deadline, deliverable and custom section. The messages come back to you in the text the user copies from the page.
+
+Until the user copies them, the page keeps the messages in the user's browser, each under a key that names its place:
+
+- a `goal`, `instruction`, or `status` section with `text`: the section's `id`, or else its `type`;
+- a custom section: its `id`, or else its `heading`;
+- a task, process step, deadline or status item: its `id`, or else the values of its text keys (`task` of a task, `step` of a step, `date` and `text` of a deadline, `kind` and `text` of a status item);
+- a deliverable, which has no `id` key: its `name` and `href` together.
+
 ### Deadlines
 
 A `deadlines` section may sit in an effort or in the page; put each deadline where its reader will look, and write a date in one place only. In an effort, the items are that effort's deadlines. In the page, an item with `effort` (the `id` of an effort) is that effort's deadline too, and a page `deadlines` section with no items gathers the deadlines of all efforts. The header of an effort and the index show the deadlines from both places: the oldest overdue one, or else the next one, with a link to the rest.
@@ -75,7 +86,7 @@ A process shows the stages of an effort from start to end, done and to come as f
 Give a process whenever the work goes beyond a single request: several tasks follow one another, or a sequence of stages has become visible. Leave it out for a one-off request, where a process would only repeat the task. An effort may hold several processes, each with its `tag` and `steps` in order. Each step has these keys:
 
 - `step` (required): the stage's name, a short label that the user takes in at a glance. The page numbers the steps, so the name carries no number.
-- `id`: keeps the user's note on the step through updates (see "Items you give an id").
+- `id`: keeps the user's message on the step through updates (see "Items you give an id").
 - `state` (required), as in `tasks`.
 - `notes`: one short line under the name, for what the user should see without opening the step.
 - `detail`: a description of any length, in the text format above, shown when the user opens the step. Write what the user needs to understand the stage or to comment on it.
@@ -91,7 +102,7 @@ A decision belongs to an effort by being placed in a `decisions` section of that
 
 ### Items you give an id
 
-Give a task or process step an `id` when you expect to reword it; without one the user's note is keyed by the item's text and is lost when the text changes.
+Give a task, process step, deadline or status item an `id` when you expect to reword it. Without one, the user's message on it is kept under its text keys (see "Messages on items") and is lost when you change them. A custom section without an `id` likewise loses its message when you change its `heading`.
 
 ### Custom sections
 
@@ -142,7 +153,7 @@ The user pastes a text that begins with a heading naming the page, a line with t
 
 - A decision with an answer gives the decision's number and question, the effort it belongs to (when it belongs to one), the chosen options, and the user's message. A decision with neither is left out of the text and is still open. If an answer names a letter that is not an option of its question, or the text does not match the questions you asked, ask the user what they meant.
 - The instructions to efforts give, for each effort, the instruction and the effort's state on the page when the answers were copied. Act on it as the table below says, and write the new state of the effort in the next update.
-- The messages on tasks and process steps are listed under each effort with their item; the message at the end is the user's word on the whole report.
+- The messages on the parts of the page (the goal, the instruction, status, tasks, process steps, deadlines, deliverables and custom sections) are listed with their part, those of an effort under the effort; the message at the end is the user's word on the whole report.
 - A line that cancels an instruction (an instruction cancelled, with the effort's state when the answers were copied) tells you the user withdrew an instruction they sent before. Do not carry it out. If you changed the effort's state after that, as the instruction asks, you have already carried it out; leave the work as it is, and say so in the next update. An instruction that leaves the state unchanged (report status) cannot be told this way, so treat it as carried out only if you did it.
 
 ### What to do for each instruction

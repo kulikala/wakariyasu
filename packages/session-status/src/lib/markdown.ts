@@ -27,10 +27,17 @@ renderer.heading = function (this: Renderer, token: Tokens.Heading): string {
   return `<h${level}>${this.parser.parseInline(token.tokens)}</h${level}>\n`
 }
 
+// A table may be wider than the text: it takes the section's full width, and each column needs room for a few words, so
+// on a narrow screen a table of many columns scrolls sideways inside its frame instead of squeezing its words. The frame
+// takes the focus, so that a keyboard can scroll it, and is named by the table's column headings.
+export const TABLE_COLUMN_REM = 8
+
 renderer.table = function (this: Renderer, token: Tokens.Table): string {
   const html = Renderer.prototype.table.call(this, token) as string
   const rows = html.replace(/<tbody>([\s\S]*?)<\/tbody>/, (_all, body: string) => `<tbody>${body.replace(/<tr>/g, '<tr class="read-row">')}</tbody>`)
-  return `<div class="overflow-x-auto rounded-[10px] border border-line bg-panel">${rows}</div>`
+  const sized = rows.replace('<table>', `<table style="min-width: ${token.header.length * TABLE_COLUMN_REM}rem">`)
+  const name = token.header.map(cell => cell.text.replace(/[*_`]/g, '')).join(' / ').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c] as string))
+  return `<div class="md-table overflow-x-auto rounded-[10px] border border-line bg-panel focus-visible:outline-2 focus-visible:outline-accent" tabindex="0" role="region" aria-label="${name}">${sized}</div>`
 }
 
 const marked = new Marked({ gfm: true, renderer })

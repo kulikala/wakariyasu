@@ -40,7 +40,7 @@ A page that cannot use an import map provides every word in `labels` without `pa
 
 The parts of the status page can be used one at a time in any page, as HTML elements (`wk-…`) or as Vue components. Both read and write the same saved answers (see "What the page saves"), and both take the words of the page from a language module such as `@wakariyasu/session-status/lang/en.js`. Resolve the package's imports with the import map above, or let a bundler resolve them from the package's `dependencies`.
 
-`@wakariyasu/session-status/components` exports `installStyles()`, which puts the parts' stylesheet into the document once, and `styles`, the same CSS as a string. Call `installStyles()` before the parts draw, whichever way you use them.
+`@wakariyasu/session-status/components` exports `installStyles()`, which puts the parts' stylesheet into the document once, and `styles`, the same CSS as a string. Call `installStyles()` before the parts draw, whichever way you use them. The stylesheet resets the browser's default styles only inside elements with the attribute `data-wk`, so the rest of the page keeps its own styles. The `wk-` elements add `data-wk` themselves; a Vue app that uses the components adds `data-wk` to the element it mounts them in.
 
 The keys of the report and the shape of the data of each part are in [the reference of the skill](https://github.com/kulikala/wakariyasu/blob/main/skills/session-status/references/status-page.md).
 

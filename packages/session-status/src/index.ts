@@ -3,9 +3,17 @@ import { StatusPage, installStyles } from './components.ts'
 import installCopySelection from '@wakariyasu/copy-selection'
 import installLinkCard from '@wakariyasu/link-card'
 import { getStore } from './answers/store.ts'
+import pageCss from './page.css?inline'
 import type { StatusReport, WakariyasuPage } from './lib/types.ts'
 
 installStyles()
+// The status page is the whole document, so it also takes the reset of every element and the colors of body.
+if (!document.getElementById('wakariyasu-session-status-page-styles')) {
+  const style = document.createElement('style')
+  style.id = 'wakariyasu-session-status-page-styles'
+  style.textContent = pageCss
+  document.head.append(style)
+}
 
 const page: WakariyasuPage = globalThis.wakariyasuPage || ({} as WakariyasuPage)
 // The page's import map resolves this name to the file of a fixed version and carries its hash. The name is built at

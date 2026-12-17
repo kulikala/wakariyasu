@@ -1,8 +1,10 @@
 import { fill } from '../lib/blocks.ts'
 import { optionGroups } from '../lib/parts.ts'
-import { decisionId, decisionKey, instructionKey, isAnsweredValue, messageKey, processKey, stateKey, taskKey } from './store.ts'
+import { decisionId, decisionKey, instructionKey, isAnsweredValue, messageKey, stateKey } from './store.ts'
+import { COMMENT_KIND_WORDS, reportPlaces } from './comments.ts'
+import type { CommentKind } from './comments.ts'
 import type { PageStore, StateValue } from './store.ts'
-import type { DecisionItem, DecisionOption, Effort, EffortState, SectionData, StatusReport } from '../lib/types.ts'
+import type { DecisionItem, DecisionOption, Effort, EffortState, StatusReport } from '../lib/types.ts'
 
 // The parts of the shared state that the answer text reads. PageStore satisfies it as it is.
 export type AnswerStore = Pick<PageStore, 'get' | 'activeInstruction'>
@@ -43,7 +45,7 @@ interface DecisionRef {
 interface MessageRef {
   scope: string | null
   effort?: Effort
-  kind: 'task' | 'step'
+  kind: CommentKind
   label: string
   message: string
 }
@@ -75,28 +77,11 @@ function decisionsOf (data: StatusReport): DecisionRef[] {
 
 function messageRefs (data: StatusReport, store: AnswerStore): MessageRef[] {
   const out: MessageRef[] = []
-  const collect = (sections: SectionData[], scope: string | null, effort?: Effort): void => {
-    for (const section of sections) {
-      if (section.type === 'tasks') {
-        for (const task of section.tasks) {
-          const value = store.get(taskKey(scope, task.id ?? task.task))
-          const message = typeof value === 'string' ? cleanBlock(value) : ''
-          if (message) out.push({ scope, effort, kind: 'task', label: task.task, message })
-        }
-      }
-      if (section.type === 'processes') {
-        for (const process of section.processes) {
-          for (const step of process.steps) {
-            const value = store.get(processKey(scope, step.id ?? step.step))
-            const message = typeof value === 'string' ? cleanBlock(value) : ''
-            if (message) out.push({ scope, effort, kind: 'step', label: step.step, message })
-          }
-        }
-      }
-    }
+  for (const place of reportPlaces(data)) {
+    const value = store.get(place.key)
+    const message = typeof value === 'string' ? cleanBlock(value) : ''
+    if (message) out.push({ scope: place.scope, effort: place.effort, kind: place.kind, label: place.label, message })
   }
-  collect(data.sections || [], null)
-  for (const effort of data.efforts || []) collect(effort.sections || [], effort.id, effort)
   return out
 }
 
@@ -105,18 +90,9 @@ function messageRefs (data: StatusReport, store: AnswerStore): MessageRef[] {
 export function answerKeys (data: StatusReport): string[] {
   const keys: string[] = []
   for (const { decision, scope } of decisionsOf(data)) keys.push(decisionKey(scope, decisionId(decision)))
-  const addSections = (sections: SectionData[], scope: string | null): void => {
-    for (const section of sections) {
-      if (section.type === 'tasks') for (const task of section.tasks) keys.push(taskKey(scope, task.id ?? task.task))
-      if (section.type === 'processes') for (const process of section.processes) for (const step of process.steps) keys.push(processKey(scope, step.id ?? step.step))
-    }
-  }
   keys.push(messageKey(null, 'page'), SENT_MESSAGES_KEY)
-  addSections(data.sections || [], null)
-  for (const effort of data.efforts || []) {
-    keys.push(instructionKey(effort.id))
-    addSections(effort.sections || [], effort.id)
-  }
+  for (const effort of data.efforts || []) keys.push(instructionKey(effort.id))
+  for (const place of reportPlaces(data)) keys.push(place.key)
   return keys
 }
 
@@ -208,7 +184,8 @@ export function buildAnswerText ({ data, store, L, instructionLabel, stateLabel 
     const lines: string[] = [`## ${word('copyMessages')}`]
     const write = (items: MessageRef[]): void => {
       for (const item of items) {
-        lines.push(`[${word(item.kind === 'task' ? 'copyTaskItem' : 'copyStepItem')}] ${item.label}`)
+        const label = item.label || (item.kind === 'status' ? word('status') : '')
+        lines.push(label ? `[${word(COMMENT_KIND_WORDS[item.kind])}] ${label}` : `[${word(COMMENT_KIND_WORDS[item.kind])}]`)
         lines.push(item.message)
       }
     }
@@ -279,18 +256,9 @@ export function reportStamp (data: StatusReport): string {
   return hash.toString(16) + ':' + text.length
 }
 
-// The keys of the messages a report holds: the message to the agent, and the messages to tasks and process steps.
+// The keys of the messages a report holds: the message to the agent, and the messages on the places that comments.ts lists.
 function messageKeysOf (data: StatusReport): string[] {
-  const keys = [messageKey(null, 'page')]
-  const add = (sections: SectionData[], scope: string | null): void => {
-    for (const section of sections) {
-      if (section.type === 'tasks') for (const task of section.tasks) keys.push(taskKey(scope, task.id ?? task.task))
-      if (section.type === 'processes') for (const process of section.processes) for (const step of process.steps) keys.push(processKey(scope, step.id ?? step.step))
-    }
-  }
-  add(data.sections || [], null)
-  for (const effort of data.efforts || []) add(effort.sections || [], effort.id)
-  return keys
+  return [messageKey(null, 'page'), ...reportPlaces(data).map(place => place.key)]
 }
 
 // Remembers the messages an answer text carried when it was copied, with the edition of the page.

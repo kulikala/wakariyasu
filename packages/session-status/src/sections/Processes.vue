@@ -65,7 +65,8 @@ import messageText from 'lucide/dist/esm/icons/message-square-text.mjs'
 import notebookText from 'lucide/dist/esm/icons/notebook-text.mjs'
 import xIcon from 'lucide/dist/esm/icons/x.mjs'
 import type { ProcessNotes } from '../lib/types.ts'
-import { getStore, processKey } from '../answers/store.ts'
+import { processKey } from '../answers/store.ts'
+import { useComments } from '../answers/useComments.ts'
 
 const props = withDefaults(defineProps<{
   processes?: ProcessLike[]
@@ -87,24 +88,18 @@ const key = (fi: number, si: number): string => fi + '-' + si
 
 // A note is kept in the shared store under the step's key, which the answer text reads. The notes prop is the v2 page's
 // own object (keyed by "<process>-<step>"), kept in step and read only where the store has nothing for the step.
-const store = getStore()
-const canWrite = computed(() => store.showInput(props.messages))
-const version = ref(0)
-onUnmounted(store.subscribe(() => { version.value++ }))
+const comments = useComments({ messages: () => props.messages })
+const canWrite = comments.canWrite
 function storeKeyAt (k: string): string {
   const [fi, si] = k.split('-').map(Number)
   const step = props.processes[fi].steps[si]
   return processKey(props.scope, step.id ?? step.step)
 }
-function noteAt (k: string): string {
-  void version.value
-  const stored = store.get(storeKeyAt(k))
-  return typeof stored === 'string' ? stored : props.notes[k] || ''
-}
+const noteAt = (k: string): string => comments.text(storeKeyAt(k), props.notes[k] || '')
 function setNoteAt (k: string, event: Event): void {
   const text = (event.target as HTMLTextAreaElement).value
   props.notes[k] = text
-  store.set(storeKeyAt(k), text)
+  comments.set(storeKeyAt(k), text)
 }
 const noteOf = (fi: number, si: number): string => noteAt(key(fi, si))
 const hasNote = (fi: number, si: number): boolean => noteOf(fi, si).trim() !== ''
@@ -165,14 +160,14 @@ function measure (): void {
   place.notch = Math.min(Math.max(s.left + s.width / 2 - b.left, 24), b.width - 24)
 }
 
-// A step without a description opens straight into its note; with one, the reader reads first, so focus stays on the step.
+// Opening a step puts the cursor in its note, whether or not the step has a description, as every other item does.
 async function toggle (fi: number, si: number): Promise<void> {
   const k = key(fi, si)
   if (open.value === k) { close(); return }
   open.value = k
   await nextTick()
   measure()
-  if (!props.processes[fi].steps[si].detail) noteEls.get(fi)?.focus()
+  noteEls.get(fi)?.focus()
 }
 
 // The panel stays open while the reader selects text or follows a link in it; the step, the close button and Esc close it.

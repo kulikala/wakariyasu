@@ -29,6 +29,7 @@ dev/test-session-status.py       Test to run after changing build.py, template.h
 packages/                        The page packages published to npm: copy-selection, link-card, show-changes and session-status (see "Page packages")
 dev/test-packages.py             Checks that shared/package.json and the package READMEs name the versions in packages/, that the compose-page template's version placeholders have versions, that the page templates keep their short form, and that the words the packages use exist (dev/test runs it)
 dev/vite-lang-files.js           Writes the labels.json of show-changes and session-status into their packages as the modules dist/lang/<code>.js
+dev/scoped-preflight.js          Vite plugin of the session-status build: writes src/preflight.scoped.css, Tailwind's reset of browser styles limited to elements with data-wk (the wk- parts), so the reset leaves the rest of a page alone
 dev/check-lang-files.py          Checks the built (or, with --published, the published) language files against labels.json (dev/test runs it)
 dev/pin-page-scripts.py          Records what the pages of show-changes and session-status load from jsDelivr (the import map, and the +esm modules for artifacts), with the hash of every file, in the skill's scripts/import-map.json
 dev/update-pins.py               Before a release, decides the library versions of the pages and the compose-page template and records them in shared/package.json
@@ -190,7 +191,11 @@ The version in a page package's `package.json` and the entry for that package in
 The pages and the `compose-page` template load exact versions of their libraries, so a release keeps the versions it was checked with. Before a release, `python3 dev/update-pins.py` decides the versions and records them:
 
 - in the `dependencies` of the page packages, the latest version on npm. It raises a page package's own version when its dependencies changed and npm already has its current version (the script asks npm, so it needs network access);
-- in `shared/package.json`, the `@wakariyasu/` packages at the versions in `packages/`, utfpack at its latest version, `@lucide/vue` and `@tailwindcss/browser` at the latest version within the major version recorded in `shared/package.json`, Vue at the version that this `@lucide/vue` imports, so that a page made from the template and its icons share one Vue, and `lucide` and `marked` at the versions in the `dependencies` of `session-status`, whose parts the template loads.
+- in `shared/package.json`:
+  - the `@wakariyasu/` packages at the versions in `packages/`, and utfpack at its latest version;
+  - `@lucide/vue` and `@tailwindcss/browser` at the latest version within the major version already recorded in `shared/package.json`;
+  - Vue at the version that the `@lucide/vue` recorded in the same run imports, so that a page made from the template and its icons share one Vue;
+  - `lucide` and `marked` at the versions in the `dependencies` of `packages/session-status/package.json`, because the template loads the `wk-` parts of `session-status`, which import those two libraries.
 
 `dev/build` copies `shared/package.json` into `compose-page`, `show-changes` and `session-status` as `package.json`, because an installation receives only the skill folders, and `dev/build --check` (run by `dev/test`) fails when a copy differs. `build.py` reads the versions of its package and of utfpack from the copy, and `skills/compose-page/scripts/page-template` fills the template's version placeholders from it.
 

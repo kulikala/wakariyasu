@@ -26,7 +26,7 @@ test('renderMarkdown handles headings, nested lists, code blocks, links, tables,
   assert.match(html, /<li class="read">one[\s\S]*<li class="read">nested<\/li>/)
   assert.match(html, /<pre><code>code\n<\/code><\/pre>/)
   assert.match(html, /<a href="https:\/\/example.com">link<\/a>/)
-  assert.match(html, /<div class="overflow-x-auto[^"]*">[\s\S]*<tr class="read-row">/)
+  assert.match(html, /<div class="md-table overflow-x-auto[^"]*" tabindex="0" role="region" aria-label="A \/ B"><table style="min-width: 16rem">[\s\S]*<tr class="read-row">/)
   assert.match(html, /<blockquote>/)
 })
 

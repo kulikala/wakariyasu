@@ -2,9 +2,10 @@ import { defineConfig } from 'vite-plus'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import langFiles from '../../dev/vite-lang-files.js'
+import scopedPreflight from '../../dev/scoped-preflight.js'
 
 export default defineConfig({
-  plugins: [vue(), tailwindcss(), langFiles('session-status')],
+  plugins: [scopedPreflight(), vue(), tailwindcss(), langFiles('session-status')],
   build: {
     lib: {
       // index draws the page from the report in the document; components exports the parts without drawing anything;

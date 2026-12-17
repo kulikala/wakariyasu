@@ -80,15 +80,15 @@ export function sectionBody (entry: SectionEntry, hideHeading: boolean, ctx: Sec
   const { section, id } = entry
   const common = { id, hideHeading, L: ctx.L, heading: section.heading }
   switch (section.type) {
-    case 'goal': return h(GoalSection, { ...common, text: section.text })
-    case 'instruction': return h(InstructionSection, { ...common, text: section.text })
-    case 'status': return h(StatusSection, { ...common, status: section.items ?? section.text ?? '' })
-    case 'deliverables': return h(Deliverables, { ...common, items: section.items })
+    case 'goal': return h(GoalSection, { ...common, text: section.text, sectionId: section.id, scope: ctx.scope })
+    case 'instruction': return h(InstructionSection, { ...common, text: section.text, sectionId: section.id, scope: ctx.scope })
+    case 'status': return h(StatusSection, { ...common, status: section.items ?? section.text ?? '', scope: ctx.scope, sectionId: section.id })
+    case 'deliverables': return h(Deliverables, { ...common, items: section.items, scope: ctx.scope })
     case 'processes': return h(ProcessesSection, { ...common, processes: section.processes as never, scope: ctx.scope })
     case 'tasks': return h(TasksSection, { ...common, tasks: section.tasks as never, scope: ctx.scope, onJump: ctx.onJumpToDecision })
     case 'decisions': return h(DecisionsSection, { ...common, decisions: section.decisions as never, scope: ctx.scope, answer: ctx.answer })
-    case 'deadlines': return h(Deadlines, { ...common, items: section.items, efforts: ctx.efforts, today: ctx.today, hue: ctx.hue })
-    case 'custom': return h(Custom, { ...common, icon: section.icon, markdown: section.markdown, html: section.html, callout: section.callout })
+    case 'deadlines': return h(Deadlines, { ...common, items: section.items, efforts: ctx.efforts, today: ctx.today, hue: ctx.hue, scope: ctx.scope })
+    case 'custom': return h(Custom, { ...common, icon: section.icon, markdown: section.markdown, html: section.html, callout: section.callout, commentId: section.id || section.heading, scope: ctx.scope })
     default: return null
   }
 }

@@ -129,13 +129,11 @@ $(cat "$body")"
             cmd="$(printf '%s' "$input" | sed -nE 's/.*"command" *: *"(([^"\\]|\\.)*)".*/\1/p')"
             [ -n "$cmd" ] || exit 0
             cwd="$(printf '%s' "$input" | sed -n 's/.*"cwd" *: *"\([^"]*\)".*/\1/p')"
-            # A command that starts with "cd <dir> &&" (or ";") resolves relative paths from that folder.
-            to="$(printf '%s' "$cmd" | sed -nE 's/^cd +([^ &;|]+) *(&&|;).*/\1/p')"
-            case "$to" in '') ;; '~'*) cwd="$HOME${to#\~}" ;; /*) cwd="$to" ;; *) cwd="${cwd:-.}/$to" ;; esac
+            # written-md.awk prints a relative path from the folder of the last cd before the write, so it resolves from cwd.
             files="$(printf '%s\n' "$cmd" | awk -f "${CLAUDE_PLUGIN_ROOT}/hooks/written-md.awk")"
         fi
         printf '%s\n' "$files" | while IFS= read -r file; do
-            case "$file" in '') continue ;; /*) ;; *) file="${cwd:-.}/$file" ;; esac
+            case "$file" in '') continue ;; /*) ;; '~'*) file="$HOME${file#\~}" ;; *) file="${cwd:-.}/$file" ;; esac
             grep -qxF "$file" "$pending.done" 2>/dev/null && continue
             # Conventional names in capitals only: a reference named changelog.md or readme.md is not one.
             case "$(basename "$file")" in

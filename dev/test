@@ -114,6 +114,13 @@ for pair in "sed -i '' s/a/b/ skills/check-terms/SKILL.md|skills/check-terms/SKI
     grep -qxF "$ROOT/${pair##*|}" "$fin" 2>/dev/null || ng "the Stop hook does not record ${pair##*|} for a command that writes it: ${pair%|*}"
     rm -f "$fin"
 done
+# A relative name resolves from the last cd before the write, and a script's read-only names are not counted.
+track 'cd skills/show-changes \&\& python3 x.py -o /tmp/o.html \&\& cd ../session-status \&\& python3 - <<E\ns=pathlib.Path(\"references/status-page.md\").read_text()\npathlib.Path(\"/tmp/n.md\").write_text(s.replace(\"](SKILL.md#a\",\"x\"))\nE'
+grep -q 'show-changes\|status-page.md\|/SKILL.md' "$fin" 2>/dev/null && ng "the Stop hook records files that a script only reads or links to, or resolves them from the first cd: $(cat "$fin")"
+rm -f "$fin"
+track 'cd skills \&\& cd session-status \&\& sed -i \"\" s/a/b/ SKILL.md'
+grep -qxF "$ROOT/skills/session-status/SKILL.md" "$fin" 2>/dev/null || ng "the Stop hook does not resolve a written file from the last cd before it ($(cat "$fin" 2>/dev/null))"
+rm -f "$fin"
 # A changelog or README written anywhere is recorded too, and the Stop hook names the review for each kind.
 for f in CHANGELOG.md packages/x/README.md; do
     printf '%s' "{\"session_id\":\"test-fin\",\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$ROOT/$f\"}}" | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh finish-track

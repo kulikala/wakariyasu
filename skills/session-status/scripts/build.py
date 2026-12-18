@@ -48,9 +48,15 @@ PACKAGE_VERSION = PINNED[PACKAGE]
 CDN = 'https://cdn.jsdelivr.net/npm/'
 # import-map.json, written by dev/pin-page-scripts.py after the package is published, holds what the page loads: for a
 # page opened as a file, the import map (the file each name resolves to, and the hash of every file); for an artifact,
-# the package's jsDelivr +esm module and the hash of every module it can load. An artifact cannot use an import map: the
-# host loads its own modules before the page, and some browsers (Firefox) then refuse the page's import map.
+# the package's jsDelivr +esm module and the hash of every module it can load. An artifact does not use an import map:
+# the host runs its own scripts before the page's, and Firefox before 162 refuses an import map that comes after a
+# module load has started.
 IMPORT_MAP = HERE / 'import-map.json'
+# What a Claude artifact adds after the title: the promise that the page keeps its side gutters clear of the safe areas,
+# and the padding of the top and bottom safe areas that Claude's own document skeleton gives a page.
+VIEWPORT_FIT = '<meta name="claude:viewport-fit-sides" content="cover">\n'
+SAFE_AREA = ('<style>:root { padding-top: env(safe-area-inset-top, 0px); '
+             'padding-bottom: env(safe-area-inset-bottom, 0px); }</style>\n')
 LOCAL_PACKAGES = HERE.parents[2] / 'packages'
 TEXT_FIELDS = ('goal', 'instruction')
 # The version of the report format. Raise it, and the number in references/status-page.md, whenever a key of the report
@@ -670,11 +676,13 @@ def build_time(now=None):
     return (now or datetime.now().astimezone()).strftime('%Y-%m-%d %H:%M')
 
 
-def make_html(report, template, labels=None, artifact=False, dev_package=None, warnings=None, now=None):
+def make_html(report, template, labels=None, artifact=False, dev_package=None, warnings=None, now=None, fragment=False):
     """Build the page. labels is the complete set of words for the report's language (default: English).
 
     dev_package is a URL prefix that serves the repository's packages/ folder; the page then loads the local builds of
     the package and of @wakariyasu/copy-selection and @wakariyasu/link-card instead of the published version.
+    artifact builds the page for Claude artifacts, which load the libraries without an import map; fragment also
+    leaves out the document skeleton, for a tool that puts what it is given into a document of its own.
     The report is read as version 3: a version 1 or 2 report is read loosely (see loose.py) and upgraded, with warnings.
     warnings, a list, gets a message for each change of the reading.
     asOf is always the time of the build (now, a datetime, for tests), because the time an agent writes is often not
@@ -694,6 +702,7 @@ def make_html(report, template, labels=None, artifact=False, dev_package=None, w
     page_globals = {'lang': lang, 'labels': labels}
     # An artifact page imports the package's +esm module, which cannot resolve the name of the words module; a module
     # script of the page imports it by its pinned URL and hands the words to the package.
+    artifact = artifact or fragment
     preload = artifact and not dev_package
     if pack:
         # The page loads the pack's words and carries only the words that --labels changed.
@@ -713,7 +722,7 @@ def make_html(report, template, labels=None, artifact=False, dev_package=None, w
         modules = {**recorded['artifact'], 'handover': handover(recorded, pack)}
     else:
         modules = {key: recorded_modules()[key] for key in ('imports', 'integrity')}
-    before, after = assemble(template, lang, artifact, modules).split('<!--__PACKED__-->\n')
+    before, after = assemble(template, lang, artifact, modules, fragment).split('<!--__PACKED__-->\n')
     # The report goes in last, so no replacement can touch it.
     return before + packed + after
 
@@ -761,19 +770,22 @@ def module_tags(head, modules):
     return head.replace('<!--__IMPORTMAP__-->\n', links).replace(statement, script)
 
 
-def assemble(template, lang, artifact, modules=None):
+def assemble(template, lang, artifact, modules=None, fragment=False):
     """Put the template's parts into the shape of the destination.
 
     The template holds the head parts (title, module marker, data marker, the package's module script), the marker
-    <!--__BODY__-->, and the body part (#app). A destination that wraps pages in its own document skeleton gets the
-    parts alone, starting with the title and the viewport-fit meta. A plain HTML file gets a complete document.
+    <!--__BODY__-->, and the body part (#app). A page opened as a file and an artifact are complete documents; an
+    artifact also gets the viewport-fit meta and the safe-area padding after the title. A fragment, for a tool that puts
+    what it is given into a document of its own, gets the parts alone, starting with the title and the viewport-fit meta.
     """
     head, body = template.split('<!--__BODY__-->')
     body = body.replace('__LANG__', html.escape(lang, quote=True)).lstrip('\n')
     head = module_tags(head, modules)
-    if artifact:
+    if artifact or fragment:
         title, rest = head.split('</title>\n', 1)
-        return title + '</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n' + rest + body
+        if fragment:
+            return title + '</title>\n' + VIEWPORT_FIT + rest + body
+        head = title + '</title>\n' + VIEWPORT_FIT + SAFE_AREA + rest
     return ('<!DOCTYPE html>\n' + f'<html lang="{html.escape(lang, quote=True)}">\n<head>\n'
             '<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">\n'
             + head + '</head>\n<body>\n' + body + '</body>\n</html>\n')
@@ -783,7 +795,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description='Build the session-status page from a JSON report.')
     parser.add_argument('report', nargs='?', help='the JSON report; - reads standard input')
     parser.add_argument('-o', '--output', help='the HTML output path; - writes to standard output')
-    parser.add_argument('--artifact', action='store_true', help='leave out the DOCTYPE, html, head and body tags (for hosts such as Claude artifacts that add them)')
+    parser.add_argument('--artifact', action='store_true', help='build the page for Claude artifacts: a complete document that loads its modules without an import map')
+    parser.add_argument('--fragment', action='store_true', help='as --artifact, but leave out the DOCTYPE, html, head and body tags (for a tool that puts the page into a document of its own)')
     parser.add_argument('--labels', metavar='FILE', help='a JSON file of the page words: every word for a language that has no pack in lang/, or single words that replace the pack\'s')
     parser.add_argument('--init', metavar='CODE', help='write the English words to translate for this language (with -o), then stop')
     parser.add_argument('--check', action='store_true', help='only validate the report')
@@ -820,7 +833,7 @@ def main(argv=None):
         else:
             # make_html reads the report again; keep only the warnings that reading adds (asOf).
             more = []
-            page = make_html(report, template, labels, args.artifact, args.dev_package, more)
+            page = make_html(report, template, labels, args.artifact, args.dev_package, more, fragment=args.fragment)
             warnings += [w for w in more if w not in warnings]
     except (OSError, json.JSONDecodeError, ReportError, labels_module.LabelsError) as error:
         print(f'build.py: {error}', file=sys.stderr)

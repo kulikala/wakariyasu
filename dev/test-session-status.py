@@ -115,9 +115,15 @@ rejects('a schemaVersion newer than build.py', lambda r: r.update(schemaVersion=
 rejects('a schemaVersion that is not a positive integer', lambda r: r.update(schemaVersion='two'))
 
 artifact = build.make_html(report, template, artifact=True)
-check('artifact starts with the title', artifact.startswith('<title>Docs site migration</title>'))
-check('artifact has no skeleton, charset or viewport', not re.search(r'(?i)<!doctype|<html[\s>]|<head[\s>]|</head>|<body[\s>]|</body>|</html>|charset|name="viewport"', artifact))
-check('artifact keeps the viewport-fit meta right after the title', artifact.startswith('<title>Docs site migration</title>\n<meta name="claude:viewport-fit-sides" content="cover">'))
+check('artifact is a complete document with html lang, charset and viewport',
+      artifact.startswith('<!DOCTYPE html>\n<html lang="en">\n<head>\n<meta charset="UTF-8">') and 'name="viewport"' in artifact
+      and artifact.rstrip().endswith('</body>\n</html>'))
+check('artifact has the viewport-fit meta and the safe-area padding right after the title',
+      '<title>Docs site migration</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n<style>:root { padding-top: env(safe-area-inset-top' in artifact)
+fragment = build.make_html(report, template, fragment=True)
+check('fragment starts with the title and the viewport-fit meta', fragment.startswith('<title>Docs site migration</title>\n<meta name="claude:viewport-fit-sides" content="cover">'))
+check('fragment has no skeleton, charset or viewport', not re.search(r'(?i)<!doctype|<html[\s>]|<head[\s>]|</head>|<body[\s>]|</body>|</html>|charset|name="viewport"', fragment))
+check('fragment loads its modules as an artifact does', 'type="importmap"' not in fragment and 'rel="modulepreload"' in fragment)
 check('plain page has charset, viewport, html lang and body', all(t in page for t in ('<html lang="en">', '<meta charset="UTF-8">', 'name="viewport"', '<head>', '<body>')) and 'claude:viewport-fit-sides' not in page)
 def in_order(text, tokens):
     positions = [text.find(t) for t in tokens]

@@ -34,9 +34,13 @@ PACKAGE_VERSION = PINNED[PACKAGE]
 HIGHLIGHT_LANGUAGES = ('javascript', 'typescript', 'python', 'bash', 'yaml', 'xml', 'css', 'json', 'sql')
 # import-map.json, written by dev/pin-page-scripts.py after the package is published, holds what the page loads: for a
 # page opened as a file, the import map (the file each name resolves to, and the hash of every file); for an artifact,
-# the package's jsDelivr +esm module and the hash of every module it can load. An artifact cannot use an import map: the
-# host loads its own modules before the page, and some browsers (Firefox) then refuse the page's import map.
+# the package's jsDelivr +esm module and the hash of every module it can load. An artifact does not use an import map:
+# the host runs its own scripts before the page's, and Firefox before 162 refuses an import map that comes after a
+# module load has started.
 IMPORT_MAP = Path(__file__).with_name('import-map.json')
+# The padding of the top and bottom safe areas that Claude's own document skeleton gives a page; an artifact carries it.
+SAFE_AREA = ('<style>:root { padding-top: env(safe-area-inset-top, 0px); '
+             'padding-bottom: env(safe-area-inset-bottom, 0px); }</style>\n')
 LOCAL_PACKAGES = Path(__file__).resolve().parents[3] / 'packages'
 
 
@@ -595,12 +599,15 @@ def validate(data):
     return data
 
 
-def make_html(data, template, artifact=False, embed_decoder=False, dev_package=None):
+def make_html(data, template, artifact=False, embed_decoder=False, dev_package=None, fragment=False):
     """Build the page: the import map, the words for the package, the packed data, and the script that imports the package.
 
     dev_package is a URL prefix that serves the repository's packages/ folder; the page then loads the local builds of
     the package and of @wakariyasu/copy-selection instead of the published version.
+    artifact builds the page for Claude artifacts, which load the modules without an import map; fragment also leaves
+    out the document skeleton, for a tool that puts what it is given into a document of its own.
     """
+    artifact = artifact or fragment
     data = validate(data)
     lang = data.get('lang') or 'en'
     words = {**labels_module.english(), **(data.get('labels') or {})}
@@ -648,7 +655,7 @@ def make_html(data, template, artifact=False, embed_decoder=False, dev_package=N
     else:
         modules = {key: recorded_modules()[key] for key in ('imports', 'integrity')}
     # Put the data in last, so no replacement can touch it.
-    before, after = assemble(template, data.get('lang') or 'en', artifact, modules).split('<!--__PACKED__-->\n')
+    before, after = assemble(template, data.get('lang') or 'en', artifact, modules, fragment).split('<!--__PACKED__-->\n')
     return before + data_script + after
 
 
@@ -700,20 +707,22 @@ def module_tags(head, modules):
     return head.replace('<!--__IMPORTMAP__-->\n', links).replace(statement, script)
 
 
-def assemble(template, lang, artifact, modules=None):
+def assemble(template, lang, artifact, modules=None, fragment=False):
     """Put the template's parts into the shape of the destination.
 
     The template holds the head parts (title, module marker, data marker, the package's module script), the marker
-    <!--__BODY__-->, and the body part (#app). A destination that wraps pages in its own document skeleton gets the
-    parts alone, starting with the title. A plain HTML file gets a complete document.
+    <!--__BODY__-->, and the body part (#app). A page opened as a file and an artifact are complete documents; an
+    artifact also gets the safe-area padding and a viewport that covers the safe areas. A fragment, for a tool that puts
+    what it is given into a document of its own, gets the parts alone, starting with the title.
     """
     head, body = template.split('<!--__BODY__-->')
     body = body.replace('__LANG__', html.escape(lang, quote=True)).lstrip('\n')
     head = module_tags(head, modules)
-    if artifact:
+    if fragment:
         return head + body
+    viewport = 'width=device-width, initial-scale=1.0' + (', viewport-fit=cover' if artifact else '')
     return ('<!DOCTYPE html>\n' + f'<html lang="{html.escape(lang, quote=True)}">\n<head>\n'
-            '<meta charset="UTF-8">\n<meta name="viewport" content="width=device-width, initial-scale=1.0">\n'
+            f'<meta charset="UTF-8">\n<meta name="viewport" content="{viewport}">\n' + (SAFE_AREA if artifact else '')
             + head + '</head>\n<body>\n' + body + '</body>\n</html>\n')
 
 
@@ -790,7 +799,8 @@ def main(argv=None):
     parser.add_argument('--init', metavar='CODE', help='write the English words to translate for this language to the -o file, then stop')
     parser.add_argument('--template', type=Path, default=Path(__file__).with_name('template.html'), metavar='PATH', help='the HTML template')
     parser.add_argument('--json-out', metavar='PATH', help='write the diff data as JSON; - writes to standard output')
-    parser.add_argument('--artifact', action='store_true', help='write the HTML without the DOCTYPE, html, head and body tags (for destinations that add a document skeleton)')
+    parser.add_argument('--artifact', action='store_true', help='build the page for Claude artifacts: a complete document that loads its modules without an import map')
+    parser.add_argument('--fragment', action='store_true', help='as --artifact, but write the HTML without the DOCTYPE, html, head and body tags (for a tool that puts the page into a document of its own)')
     parser.add_argument('--embed-decoder', action='store_true', help='put the decoder into the page instead of loading it from the CDN')
     parser.add_argument('--dev-package', metavar='URL', help='for developing the package: a URL that serves the repository\'s packages/ folder; the page loads the local builds instead of the published version')
     parser.add_argument('-o', '--output', metavar='PATH', help='the HTML output path; - writes to standard output')
@@ -854,7 +864,7 @@ def main(argv=None):
         for output in (args.output, args.json_out):
             if output:
                 check_output(output, protected_paths, data_only=bool(args.data))
-        page = make_html(data, template, args.artifact, args.embed_decoder, args.dev_package) if args.output else None
+        page = make_html(data, template, args.artifact, args.embed_decoder, args.dev_package, args.fragment) if args.output else None
         if args.json_out:
             write(args.json_out, json.dumps(data, ensure_ascii=False, indent=2) + '\n')
         if args.output:

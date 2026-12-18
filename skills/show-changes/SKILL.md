@@ -32,8 +32,9 @@ Hand over the page in a form the viewer can open on the spot, in the place that 
 Use the page `build.py` wrote, unmodified; a hand edit makes its diff differ from the actual change. The page holds all the diff data and can be large. If it is too large for the destination, build it without full text, and if it is still too large, hand over the HTML file or publish it as an artifact.
 
 - To draw it in the conversation, build with `--artifact` and give the drawing tool the page as written. The agent writes the whole page out as the tool's input, so draw only a small change, such as a few short files.
-- If a tool can publish a local HTML file as an artifact, publish the file you built, not a copy of its contents. Claude wraps published artifacts in a document skeleton, so build with `--artifact`, which writes the page without its own skeleton.
-- Where no tool publishes files and you write the artifact's contents yourself, use the page as the contents.
+- If a tool can publish a local HTML file as an artifact, publish the file you built, not a copy of its contents. For a Claude artifact, build with `--artifact`.
+- Where no tool publishes files and you write the artifact's contents yourself, use the page you built as the contents.
+- When the instructions of the drawing or publishing tool say that it adds its own document skeleton around what it is given, build with `--fragment` instead of `--artifact`.
 - Where you can neither draw nor publish, save the HTML file and tell the caller where it is. If the caller named no location, save it outside every compared repository or folder; `build.py` stops if the output is inside a compared target.
 - `build.py` overwrites a file of the same name without checking, so do not reuse the name of a page someone has open or has edited.
 - A page published at a link is stored on an external service. If a target is confidential to the user, or likely holds information its owner has not allowed outside, hand over the HTML file instead and leave the location to the caller. A diff-only page holds the changed lines, a few lines around them and the commit subjects; a page with full text also holds the unchanged parts of the changed files.

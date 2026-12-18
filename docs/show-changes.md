@@ -15,11 +15,11 @@ How to build the package, check it in a browser before publishing, and publish i
 python3 -B dev/test-show-changes.py --repo <name> <location> <BASE> <TARGET> [--merge-base <name>] [--sample-dir <folder to save to>]
 ```
 
-From two commits of the repository passed with `--repo`, `dev/test-show-changes.py` builds a diff-only page, a page that includes full text, and a page built with `--artifact`, and checks the HTML text of each. It verifies the following.
+From two commits of the repository passed with `--repo`, `dev/test-show-changes.py` builds a diff-only page, a page that includes full text, a page built with `--artifact` and one built with `--fragment`, and checks the HTML text of each. It verifies the following.
 
-- A page built with `--artifact` starts with `<title>` and has no DOCTYPE, html, head or body tags and no charset or viewport meta. A page built without it is a complete document.
-- The parts come in this order: title, import map, `wakariyasuPage`, inline decoder (only with `--embed-decoder`), data string, the script that imports the package by name, `#app`. A page built with `--artifact` has no import map and does not import the package by name; it comes in this order: title, `<link rel="modulepreload">` links with hashes, `wakariyasuPage`, inline decoder (only with `--embed-decoder`), data string, a module script that imports utfpack's decoder module and the words module of the language in `wakariyasuPage` by the URLs recorded in `scripts/import-map.json`, a script element that loads the package's `+esm` module with its hash, `#app`.
-- `wakariyasuPage` holds the language, the words and the code of the language pack, and no URL. A page built with `--artifact` leaves out the code of the language pack; before the package runs, its module script merges the words of the words module into `labels`, where the words already in `labels` take precedence.
+- A page built with `--fragment` starts with `<title>` and has no DOCTYPE, html, head or body tags and no charset or viewport meta. A page built without it is a complete document; with `--artifact`, it also covers the safe areas of the screen and pads their top and bottom, as the document skeleton of Claude artifacts does.
+- The parts come in this order: title, import map, `wakariyasuPage`, inline decoder (only with `--embed-decoder`), data string, the script that imports the package by name, `#app`. A page built with `--artifact` or `--fragment` has no import map and does not import the package by name; it comes in this order: title, `<link rel="modulepreload">` links with hashes, `wakariyasuPage`, inline decoder (only with `--embed-decoder`), data string, a module script that imports utfpack's decoder module and the words module of the language in `wakariyasuPage` by the URLs recorded in `scripts/import-map.json`, a script element that loads the package's `+esm` module with its hash, `#app`.
+- `wakariyasuPage` holds the language, the words and the code of the language pack, and no URL. A page built with `--artifact` or `--fragment` leaves out the code of the language pack; before the package runs, its module script merges the words of the words module into `labels`, where the words already in `labels` take precedence.
 - The data is the packed string, as is, in a `<script type="text/plain" id="packed">` that the browser does not run, and it holds neither `</script` nor `<!--`, either of which would end the script early. The import map is the one in `scripts/import-map.json`: the file each name resolves to, and the hash of every file the page can load, which the browser checks before running the file. utfpack is described under "Decisions and reasons".
 - Data does not change when written out to JSON and read back.
 - Mistakes fixed in the past have not happened again (`dev/test-show-changes.py` lists the mistakes it checks under `regressions` in its report).
@@ -28,7 +28,7 @@ From two commits of the repository passed with `--repo`, `dev/test-show-changes.
 
 The built page is received on standard output, and the two-folder targets are created in a temporary folder. The built page is saved only when `--sample-dir` (an existing writable folder) is passed. Building a page runs the `utfpack` command through npx, so the test needs Node.js 22 or later, and a network connection the first time npx fetches that version.
 
-How a page behaves in a browser is checked by hand: after changing the package, build it and build pages with `--dev-package` (diff only, with full text, with `--artifact`, and of `--files` targets), then open them in any browser.
+How a page behaves in a browser is checked by hand: after changing the package, build it and build pages with `--dev-package` (diff only, with full text, with `--artifact`, with `--fragment`, and of `--files` targets), then open them in any browser.
 
 ## Decisions and reasons
 

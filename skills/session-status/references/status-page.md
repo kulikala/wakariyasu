@@ -128,14 +128,15 @@ For a report in a language that has a language pack, also apply the section for 
 
 ## Build and hand over the page
 
-Run one of these two commands:
+Run one of these commands:
 
 ```
-python3 -B scripts/build.py <report>.json --artifact -o <page>.html   # to draw in the conversation or publish on a host such as Claude artifacts
+python3 -B scripts/build.py <report>.json --artifact -o <page>.html   # for Claude artifacts and for drawing in the conversation
+python3 -B scripts/build.py <report>.json --fragment -o <page>.html   # instead, when the drawing or publishing tool adds its own document skeleton
 python3 -B scripts/build.py <report>.json -o <page>.html              # to hand over an HTML file
 ```
 
-- `--artifact` leaves out the page's own document skeleton, for a host or a drawing tool that wraps the page in its own, as Claude artifacts do; without it the file opens in a browser as is. Give the tool the built page unedited, so that it matches the report in the JSON file.
+- The three pages carry the same report. A page built without an option or with `--artifact` is a complete document that starts with `<!DOCTYPE html>`; `--fragment` leaves out the DOCTYPE, `html`, `head` and `body` and the charset and viewport meta. `--artifact` and `--fragment` load the code without an import map, because the host runs scripts of its own before the page's, those scripts can start loading modules, and Firefox before version 162 refuses an import map once a module load has started. Use `--fragment` when the instructions of the drawing or publishing tool say that it adds its own document skeleton around what it is given, or tell you to leave those parts out; otherwise use `--artifact`. Give the tool the built page unedited, so that it matches the report in the JSON file; to change its form, build it again.
 - The page loads the code that draws it (the package `@wakariyasu/session-status`, with Vue, marked and Lucide icons) from jsDelivr when it opens, so the user needs a network connection, and a host must allow jsDelivr. Each file it loads is an exact version. The page carries the hash of every such file, and the browser does not run a file that differs from its hash.
 - When the environment offers a way to give a published page a database of its own for each user (Claude artifacts can; look for a tool or capability for declaring one), publish the page with that database declared, under rules that let each user read and write only the folder `data/users/<their own user id>/`. The page saves its drafts in one document in that folder, named after `pageId`. After each publish, read the declaration and the rules back and check that the published version carries both; if either is missing or differs, fix it and publish again before you give the user the link. Without them, as where the environment offers no such database, the page silently keeps drafts in the browser only.
 

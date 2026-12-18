@@ -50,7 +50,7 @@ def command(args, stdin=None):
     return result.stdout
 
 
-def check_page_structure(page, artifact=False, embedded=False):
+def check_page_structure(page, artifact=False, embedded=False, fragment=False):
     """Read the HTML text of a built page: the import map, the words for the package, the data string, the script that imports the package, and a packed string that cannot break out of its script."""
     match = re.search(r'<script type="text/plain" id="packed">(.*?)</script>', page, re.S)
     assert match and page.count('id="packed"') == 1
@@ -102,10 +102,11 @@ def check_page_structure(page, artifact=False, embedded=False):
     positions = [page.find(part) for part in parts]
     assert -1 not in positions and positions == sorted(positions), 'the page parts are out of order'
     skeleton = re.compile(r'(?i)<!doctype|<html[\s>]|<head>|</head>|<body[\s>]|</body>|</html>|charset|name="viewport"')
-    if artifact:
-        assert page.startswith('<title>') and not skeleton.search(page), 'an artifact page is a part of a document'
+    if fragment:
+        assert page.startswith('<title>') and not skeleton.search(page), 'a fragment is a part of a document'
     else:
         assert page.startswith('<!DOCTYPE html>\n<html lang="') and '<meta charset="UTF-8">' in page and 'name="viewport"' in page
+        assert ('viewport-fit=cover' in page and 'safe-area-inset-top' in page) == artifact, 'only an artifact covers the safe areas and pads them'
         assert page.index('<head>') < page.index('<title>') < page.index('</head>') < page.index('<body>') < page.index('<div id="app"') < page.index('</body>') < page.index('</html>')
 
 
@@ -277,6 +278,7 @@ def main():
     artifact = command([*cli, '--data-version', 'for-check', '--artifact', '-o', '-'])
     check_page_structure(artifact, artifact=True)
     check_page_structure(command([*cli, '--data-version', 'for-check', '--lang', 'ja', '--artifact', '-o', '-']), artifact=True)
+    check_page_structure(command([*cli, '--data-version', 'for-check', '--fragment', '-o', '-']), artifact=True, fragment=True)
     report['artifact'] = {}
     embedded = command([*cli, '--data-version', 'for-check', '--embed-decoder', '-o', '-'])
     check_page_structure(embedded, embedded=True)

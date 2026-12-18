@@ -5,6 +5,12 @@
 バージョンの番号は [セマンティック バージョニング](https://semver.org/lang/ja/) に従います。
 規則やスキルの書き方が変わり、エージェントの振る舞いが変わる変更は、マイナーバージョンを上げます。
 
+## [1.20.0] - 2026-12-18
+
+### 変更
+
+- スキル `show-changes`・`session-status`・`compose-page` で作る Claude のアーティファクトのページは、アーティファクトが求める完全な HTML 文書になり、Claude が外枠を補わなくても済む。見た目と動きはどのブラウザでも今までと同じで、すでに作ったページもそのまま使える。利用者がすることはない。
+
 ## [1.19.0] - 2026-12-17
 
 ### 追加
@@ -435,6 +441,7 @@
 - スキル `session-status`・`explain-clearly`・`remove-meta-narrative`・`review-for-readers`。
 - 規則がどのセッションでも始めから効く。ほかのエージェントには `AGENTS.snippet.md` で渡せる。
 
+[1.20.0]: https://github.com/kulikala/wakariyasu/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/kulikala/wakariyasu/compare/v1.18.1...v1.19.0
 [1.18.1]: https://github.com/kulikala/wakariyasu/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/kulikala/wakariyasu/compare/v1.17.0...v1.18.0

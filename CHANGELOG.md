@@ -5,6 +5,12 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [1.20.0] - 2026-12-18
+
+### Changed
+
+- Pages for Claude artifacts made with the skills `show-changes`, `session-status` and `compose-page` are now complete HTML documents, the form Claude artifacts ask for, and no longer rely on Claude to complete them. The pages look and work as before, in every browser, and pages already made keep working. You do not need to do anything.
+
 ## [1.19.0] - 2026-12-17
 
 ### Added
@@ -435,6 +441,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - The rules apply from the start of every session, and `AGENTS.snippet.md` brings them to other agents.
 
+[1.20.0]: https://github.com/kulikala/wakariyasu/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/kulikala/wakariyasu/compare/v1.18.1...v1.19.0
 [1.18.1]: https://github.com/kulikala/wakariyasu/compare/v1.18.0...v1.18.1
 [1.18.0]: https://github.com/kulikala/wakariyasu/compare/v1.17.0...v1.18.0

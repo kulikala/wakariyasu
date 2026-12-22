@@ -7,7 +7,7 @@ The caller uses a rewritten skill in place of the previous version without rerea
 - The skill's contract is unchanged, except where the request changes it: the goal, every constraint together with its conditions and exceptions, and the completion condition direct the same behavior as before.
 - The places that the record of agreements lists are unchanged.
 - Nothing leaves unannounced: each rule deleted or reduced, and each detail kept, carries its reason from "What a rewrite removes and keeps" in SKILL.md.
-- Under a request limited in scope, such as shortening, a fault that was already in the previous version is counted, not fixed; without such a limit, it is fixed.
+- Under a request limited in scope, a fault that was already in the previous version is counted, not fixed; otherwise it is fixed.
 - An agent that loads the new version without the history or the previous version can act on it: no sentence is cut short, no word points to something removed, and no two sentences contradict. Where the rewrite caused such a fault, the fix does not put back a sentence of reasoning that the rewrite removed as needless.
 - Text that a tool writes or fills is unchanged, or changed in the template or script that produces it.
 - The skill loads, its reference links connect (checkpoints 15 and 17), and the checks the repository provides for skills pass.

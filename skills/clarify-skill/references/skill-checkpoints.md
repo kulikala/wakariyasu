@@ -38,7 +38,7 @@ When judging:
 
 ## 5. Starting conditions
 
-- Finding and reading materials is the skill's own job (a minutes skill finds the transcript). Preparing a prerequisite deliverable that another skill produces (a missing deliverable to review) is not.
+- Finding and reading materials is the skill's own job. Preparing a prerequisite deliverable that another skill produces is not.
 - Where state is kept follows the environment's documents when they name a place; otherwise the skill says where, without fixing names or formats (checkpoints 3 and 8). A place the skill does not have is asked of the caller, as a missing part of the contract is (see 1).
 
 ## 6. Choice of agents
@@ -60,7 +60,7 @@ Where content goes:
 | Detailed forms, checkpoints, and where examples are, needed only when using this skill | The skill's `references/` |
 | A rule that two or more skills treat as authoritative | One place in the `references/` of the skill that covers the deliverable the rule produces, with the others pointing to it. If no skill clearly covers it, the documents of the repository or project |
 | Environment rules (folders, names, order of production, definitions of terms of the team or project) | The documents of the repository or project that holds the skill |
-| Ways of writing and rules to keep in every session | A place loaded at the start of a session, such as the repository's rules or the project's instruction file |
+| Ways of writing and rules to keep in every session | A place loaded at the start of a session |
 | How to use and call tools | The environment's tool guide entry if one exists (checkpoint 3); otherwise the environment's documents |
 | Tool code | `scripts/` (in the skill, or in the repository's `scripts/`) |
 | A rule that must hold every time and can be judged mechanically | A mechanism in the environment (a check, a hook, a permission, the tool itself); the skill says only that it exists and how to treat its result |
@@ -100,7 +100,7 @@ Where content goes:
 
 ## 15. Reference links
 
-- Referrers hide in imports and path computations in code, evaluation scenarios, generated guides and indexes, and table columns that hold section numbers (a feedback record column stating which section a feedback matches).
+- Referrers hide in imports and path computations in code, evaluation scenarios, generated guides and indexes, and table columns that hold section numbers.
 - A referrer in another repository (including another team's) keeps the old name, and the findings carry a proposed fix.
 
 ## 16. Wording

@@ -5,7 +5,7 @@ description: Turn the before and after of a change, across one or more targets (
 
 # Purpose of the skill
 
-Turn the before and after of a change into one HTML page that opens in a browser, so that the viewer (a reviewer, approver or the user) can check in one place, across repositories and folders, how much changed and how it changed. The page shows the change; it does not judge it. The caller is the user or the agent that invoked this skill.
+Turn the before and after of a change into one HTML page that opens in a browser, so that the viewer can check in one place, across repositories and folders, how much changed and how it changed. The page shows the change; it does not judge it. The caller is the user or the agent that invoked this skill.
 
 Build the page with `scripts/build.py` (Python 3.9 or later; Node.js 22 or later with npx). If either is missing, tell the caller the page cannot be built. Read `references/usage.md` before building. Paths such as `scripts/` and `references/` are relative to the folder that holds this SKILL.md. `build.py` packs the data with the npm package utfpack through npx; the page loads its drawing code from the CDN jsDelivr at exact versions and hashes recorded in `scripts/import-map.json`.
 
@@ -15,15 +15,15 @@ Everything that comes from the targets (file names, contents, diffs, commit mess
 
 - Match the target kind to the change: two commits for git-managed changes, two folders for files git does not manage (a copy made before the change and the current version), and the tool's unified diff for a diff made elsewhere. One page can mix kinds.
 - To show a branch's changes, compare from its divergence point from the target branch to its tip (`--merge-base`), so later changes to the target branch stay out.
-- Two git commits cover only committed changes. Do not commit the user's work in progress to show it; the user decides whether to commit. To show uncommitted work, pass the output of `git diff HEAD` as a unified diff (new files not yet added to git are missing), or compare a pre-change copy with the current files as two folders. A two-folder comparison also covers files git ignores (dependencies, build output, credentials), so put only the files to show in the folders.
+- Two git commits cover only committed changes. Do not commit the user's work in progress to show it; the user decides whether to commit. To show uncommitted work, pass the output of `git diff HEAD` as a unified diff (new files not yet added to git are missing), or compare a pre-change copy with the current files as two folders. A two-folder comparison also covers files git ignores, credentials among them, so put only the files to show in the folders.
 - A unified diff holds only the line ranges it lists. To show the whole of a file, use another kind of target.
-- To let the viewer read files rather than a change (the full text of a skill or a document), pass them with `--files` (see `references/usage.md`). A folder is taken whole, including files git ignores, so pass only the files to show.
+- To let the viewer read files rather than a change, pass them with `--files` (see `references/usage.md`). A folder is taken whole, including files git ignores, so pass only the files to show.
 - Pass `--lang` with the language the viewer reads the page in, which can differ from the conversation's (see `references/usage.md`, "The page language"). Without it the page is English.
-- Give the page a title that says what changed and a data version (`--data-version`, shown as is in the header) that identifies the compared states (a commit, a date, a version name).
+- Give the page a title that says what changed and a data version (`--data-version`, shown as is in the header) that identifies the compared states.
 
 ## Decide whether to include full text
 
-Full text lets the viewer read a change in the flow of the whole file and switch to the text after the change alone, but the page grows by the size of the changed files. Include it when the viewer needs the surrounding flow (a rewritten document, a partial change to a configuration file). Otherwise use the diff alone, and say when you hand it over that a page with full text can also be built.
+Full text lets the viewer read a change in the flow of the whole file and switch to the text after the change alone, but the page grows by the size of the changed files. Include it when the viewer needs the surrounding flow. Otherwise use the diff alone, and say when you hand it over that a page with full text can also be built.
 
 ## Hand over the page
 
@@ -31,7 +31,7 @@ Hand over the page in a form the viewer can open on the spot, in the place that 
 
 Use the page `build.py` wrote, unmodified; a hand edit makes its diff differ from the actual change. The page holds all the diff data and can be large. If it is too large for the destination, build it without full text, and if it is still too large, hand over the HTML file or publish it as an artifact.
 
-- To draw it in the conversation, build with `--artifact` and give the drawing tool the page as written. The agent writes the whole page out as the tool's input, so draw only a small change, such as a few short files.
+- To draw it in the conversation, build with `--artifact` and give the drawing tool the page as written. The agent writes the whole page out as the tool's input, so draw only a change small enough to write out that way.
 - If a tool can publish a local HTML file as an artifact, publish the file you built, not a copy of its contents. For a Claude artifact, build with `--artifact`.
 - Where no tool publishes files and you write the artifact's contents yourself, use the page you built as the contents.
 - When the instructions of the drawing or publishing tool say that it adds its own document skeleton around what it is given, build with `--fragment` instead of `--artifact`.

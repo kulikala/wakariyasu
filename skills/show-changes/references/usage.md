@@ -55,7 +55,7 @@ python3 -B scripts/build.py --data <output>.json --title '<title>' -o <output2>.
 
 - The title, data version, grouping depth, language and labels keep the JSON's values unless passed as arguments (`--lang`, `--labels`). Whether full text is included is decided by the JSON.
 - `--data` cannot be combined with the collecting arguments (`--repo`, `--dirs`, `--diff`, `--files`, `--merge-base`, `--full-text`).
-- Put the output where no git repository manages it (outside any repository, or in a work folder the repository ignores). The JSON does not hold the location of the compared targets, so the script cannot check whether the output is inside one; it stops for output in a managed location and for output inside `.git`.
+- Put the output where no git repository manages it (outside any repository, or in a work folder the repository ignores). The JSON does not hold the location of the compared targets, so the script cannot check whether the output is inside one. It stops for output in a managed location and for output inside `.git`.
 - The JSON format is in `references/data-format.md`. Read it only when you write or read JSON yourself.
 
 ## What the viewer can do on the page

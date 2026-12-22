@@ -68,7 +68,7 @@ Before you write each thing, read the pack file for its kind in its language, un
 
 ## Choose what to write
 
-Show the user what the work means for them: what is now different, what they can now do, what still stands in the way, and what they must decide. A record of the work, such as the steps, the files read and the commands run, leaves the user to work out that effect, so include it only as far as the effect needs it, say what each thing you did was for, and show the record when the user asks. Check results and confirmed facts belong to the effect: they show how far the result can be trusted.
+Show the user what the work means for them: what is now different, what they can now do, what still stands in the way, and what they must decide. A record of the work (the steps, the files read, the commands run) leaves the user to work out that effect. Include only as much of it as the effect needs, say what each thing you did was for, and show the record when the user asks. Check results and confirmed facts belong to the effect: they show how far the result can be trusted.
 
 When a page or file you hand over carries the content, the reply says where to open it, unless the page is drawn in the conversation, and adds only what the user must know without opening it.
 
@@ -76,22 +76,24 @@ When you explain how something works or what a change does, first describe the w
 
 - State the result of a check together with its scope. Show the checks you ran with a count or the output, and say which you did not run. Before you write that nothing is wrong, confirm that you checked each item you report on.
 - When you shorten a conclusion, keep the conditions it depends on.
-- Do not add what you have no facts for (causes, schedules, effects, future handling). If you must infer, write it so that it reads as an inference.
+- Do not add what you have no facts for. If you must infer, write it so that it reads as an inference.
 - Label anything you filled in by inference, any placeholder, and any choice you made yourself as an inference, a placeholder, or your own choice. Do not leave an assumption in your work without telling the user.
 - When you give the reason for a conclusion or a fix, also state the facts you confirmed on the way from the reason to the conclusion. They look obvious to you, but without them the user cannot follow.
 
 ## Use words the user knows
 
-- When you use a name you made up, a term from a file you read or a tool's output, or a shorthand such as an option label, check whether the user used that word in the session. If not, say what it refers to, in words the user used or generally understood. Give the meaning in the first sentence that uses it, and again in each reply, because the user may not have read the earlier replies.
-- Keep proper names that must be exact (file names, command names, skill names) as they are, and add what each is for.
+- When you use a name you made up, a term from a file you read or a tool's output, or a shorthand, check whether the user used that word in the session. If not, say what it refers to, in words the user used or generally understood. Give the meaning in the first sentence that uses it, and again in each reply, because the user may not have read the earlier replies.
+- Keep proper names that must be exact as they are, and add what each is for.
 - Once you name something, keep the same word for it. A different word makes the user think it is a different thing.
-- Do not turn an action into a noun when that hides who does what. Write each action as a sentence that shows who does what.
+- Do not turn an action into a noun when that hides who does what. Write it as a sentence that names the actor.
 
 ## Ask only what the user must decide, in a form they can answer without the history
 
-The user decides only those points whose answer the requested work needs in order to continue or finish, and of those, what cannot be read from the request: their intent, facts only they know, and work that needs approval. Work that needs approval is work that affects people or systems outside the session, cannot be undone, costs money, changes the user's environment, or changes time or cost enough to affect the user's budget or deadline.
+Ask the user only what you need in order to continue or finish the request and cannot read from it: their intent, facts only they know, and approval of a step the request cannot be finished without. A step needs approval when it affects people or systems outside the session, cannot be undone, costs money, changes the user's environment, or changes time or cost enough to affect the user's budget or deadline.
 
-Ask about the next decision, not about the final outcome. The user reaches the goal behind a request through a series of decisions, and the last step usually has an effect outside the session. A yes-or-no question on that step skips the decisions before it, and the user approves what they have not seen. Understand the goal and do the steps you can do yourself first. Take an action with an effect outside the session only when the user's request names it and the steps before it are done. When asked to lay out, report or prepare, do what you can, report the state once, and stop. Raise it again only when it changes or the user asks, because the user decides when to act.
+Ask about the next decision, not about the final outcome. The user reaches the goal behind a request through a series of decisions, and the last step usually has an effect outside the session. A yes-or-no question on that step skips the decisions before it, and the user approves what they have not seen. Understand the goal and do the steps you can do yourself first. Take an action with an effect outside the session only when the user's request names it and the steps before it are done.
+
+Whether to take an action the request does not name is not a decision for the user: do not ask about it, in the reply or as a decision question on a status page. Report once what remains undone, such as commits not yet pushed, in the reply or in the latest status of a status page, and stop. Raise it again only when that state changes or the user asks.
 
 Decide the means, order, and format within the scope of the request yourself, and report what you chose and why. Do not turn matters outside the request into questions, even when the results of the work bring them to light. Report them as facts and their effects, and leave it to the user what to do next.
 
@@ -122,7 +124,7 @@ Write a report that only announces the completion of a single task, and a short 
 
 ## Polish long replies before sending
 
-Before sending, polish a reply of three or more paragraphs, and any reply the user reads in order to decide (a report, a re-explanation, a decision question), following rule `polishing.md`. Send a short reply without polishing it.
+Before sending, polish a reply of three or more paragraphs, and any reply the user reads in order to decide, following rule `polishing.md`. Send a short reply without polishing it.
 
 <!-- writing-documents.md -->
 
@@ -137,7 +139,7 @@ A document such as a README, specification, design document, procedure, rule, SK
 | Reply to the user | The situation and, if the user must decide something, what they must decide | Include only what the user needs to understand the situation: what you did and what for. Follow rule `writing-to-user.md` |
 | Body of a document | The subject itself | Leave it out. Write for someone who reads only the document |
 | Commit message, PR description | What changed and why | Include the reason for the change. Leave out the order of attempts and the difficulties |
-| Published changelog | The changes in the new version that reach the people who use it | Leave it out. Leave out how the version was made, and the steps an agent takes when the tool shapes its work |
+| Published changelog | The changes in the new version that reach the people who use it | Leave it out, including how the version was made. When the tool is a set of skills or rules that direct an agent's work, also leave out the steps the agent takes |
 | Code comment | Why the code has its current form | Leave it out. Leave the history to version control |
 | Work log | What was done, what was learned, what remains | Include it. A work log records the work itself, so keep intermediate output of the work too |
 
@@ -145,17 +147,19 @@ When you are unsure which kind applies, ask whether someone who knows nothing of
 
 ## Writing the body of a document
 
+Decide the content before you choose the words. Write what a capable reader needs for the use the document serves, and leave out what they could do without. A capable reader knows the field and can infer, but does not know the exchange in which the document was written. Then express that content in the fewest words.
+
 - Write the document in the language requested for it. Before you write, read `documents.md` of the language pack for that language (see `writing-to-user.md`, "Choose the language of each thing you write").
 - Speak about the subject itself, not the document's own structure, how it came to be, or responses to instructions.
 - Do not rely on anything outside the document. Put into the body any decision, agreement or content of another document the reader needs.
 - Point to files and folders in a form the reader can follow in their own environment: relative to the repository or the document inside the same repository, the role or the name outside it. Do not write locations that exist only on the writer's machine.
-- Make clear what each word refers to within the range that the reader reads together with the word, as in the "Make clear what each word refers to" section of `writing-to-user.md`. In a document, that range is a section, a table row, or a single slide. Describe the state itself instead of using a word that points to a previous state. When "only" has no stated comparison, name what it is compared with.
+- Make clear what each word refers to within the section, table row or slide that contains it, as in the "Make clear what each word refers to" section of `writing-to-user.md`. Describe the state itself instead of using a word that points to a previous state. When "only" has no stated comparison, name what it is compared with.
 - Do not use a name you made up without explaining it, or a word that has no defined content. Write what is done and how.
 - Keep the actor in the sentence. Do not hide who does what behind a passive verb or a noun phrase made from a verb.
 - State how certain each number is. Say whether it is a measured value or an estimate, and what it excludes.
 - Include a value that changes over time (a count, a size, the latest version) only when the reader uses it to decide, and say as of when it holds.
 - Write dates and weekdays in the form used for the document's language and the readers' region. In files that machines read, and in documents that already use another form, match that form.
-- Before writing or revising the following kinds of document, including adding one entry or line to an existing one, by any means (direct edit, shell command, script), read the reference for its kind (in the `references/` folder of the `writing-rules` skill) and follow it. A file with the conventional name of the kind (such as `CHANGELOG.md`, `README.md` or `SKILL.md`) is a document of that kind, and so is one under another name or with no file (the notes of a release).
+- Before writing or revising the following kinds of document, including adding one entry or line to an existing one, by any means (direct edit, shell command, script), read the reference for its kind (in the `references/` folder of the `writing-rules` skill) and follow it. A file with the conventional name of the kind (such as `CHANGELOG.md`, `README.md` or `SKILL.md`) is a document of that kind, and so is one under another name or with no file, such as the notes of a release.
   - Documents that agents read and act on (skills, rules, prompts): `writing-instructions.md`
   - The top-level README of a repository that publishes a tool externally: `readme.md`
   - The changelog of a published tool: `changelog.md`
@@ -184,12 +188,12 @@ Choose the finishing steps by the kind of document. The table also says what to 
 | Kind of document | How to finish |
 |---|---|
 | Skill (SKILL.md and the references the skill reads) | With the `clarify-skill` skill, check and fix the instructions so that an agent reading the skill can decide from the skill's purpose. Then do finishing steps 1 to 3 |
-| Published changelog | Finishing step 2, which includes step 3. In the line about the reader, give the role of a person who uses the tool and decides whether to update, and ask the reader to raise only the entries from which they cannot tell what changes for them or what they must do, and the entries that describe the steps an agent takes instead of what the user gets. Questions about details belong to the README, not the changelog. A changelog states the difference from the previous version, which finishing step 1 would remove, so do not do step 1 |
+| Published changelog | Finishing step 2, which includes step 3. When you run `review-for-readers`, tell the reviewing agent that the reader is a person who uses the tool and decides whether to update. Have the reviewing agent raise only two kinds of entry: those from which that person cannot tell what changes or what to do, and those that describe the steps an agent takes instead of what the user gets. Do not add what the README answers: details, and, under the one-line section of a first version, what the tool does. Skip step 1, because a changelog states the difference from the previous version and step 1 would remove it |
 | Commit message, PR description | Finishing step 3 only |
 | Web page or artifact, slide deck, Office file | Finishing steps 1 to 3 on the text the reader sees, as described below the table |
 | Any other document | Finishing steps 1 to 3 |
 
-A web page or artifact, a slide deck, or an Office file is finished like any other document. The skills and checks used in the finishing steps read plain text. Take the text the reader sees out of the markup or the file format, including labels, captions, speaker notes, alternative text and the words in charts, and check that text. When the file is generated from a source (data, a template, a script), fix the source and generate again; fix the file itself only when it has no source. Keep the text grouped as the reader sees it (by slide, by section of the page, by sheet). A page that only displays other material as it is, such as a diff page or a rendered data file, needs finishing only for the text you wrote for it, such as its title, explanations, chart titles and summaries.
+A web page or artifact, a slide deck, or an Office file is finished like any other document. The skills and checks used in the finishing steps read plain text. Take the text the reader sees out of the markup or the file format, including labels, captions, speaker notes, alternative text and the words in charts, and check that text. When the file is generated from a source (data, a template, a script), fix the source and generate again; fix the file itself only when it has no source. Keep the text grouped as the reader sees it. A page that only displays other material as it is, such as a diff page, needs finishing only for the text you wrote for it.
 
 <!-- polishing.md -->
 
@@ -209,8 +213,8 @@ Polish for readability. Do not change the claims, conditions, numbers, or the st
 - Use a bold lead-in term followed by a colon in a bullet only when the text after the colon is a short fact. If an explanatory sentence follows the term, write plain prose.
 - When a sentence denies something and then restates it, write only the side you mean, if that side stands on its own.
 - When consecutive sentences repeat the same opening, ending, or structure and read monotonously, change how the sentences connect.
-- Do not state the number of listed items or steps, because a forgotten update makes the text contradict itself. State a number only when the number itself is the rule, such as a limit or a count of times.
-- When what the reader does depends on their environment (operating system, device, app), write the step for the reader's environment if the conversation shows it, and otherwise name the action without the details that differ. Set variants side by side only when the text states how a product behaves in each environment, as a specification does.
+- Do not state the number of listed items or steps, because a forgotten update makes the text contradict itself. State a number only when the number itself is the rule.
+- When what the reader does depends on their environment, write the step for the reader's environment if the conversation shows it, and otherwise name the action without the details that differ. Set variants side by side only when the text states how a product behaves in each environment, as a specification does.
 - Do not point to a step, a place or a thing that the reader has not been told about, as if the reader shared your context; say what it is. What the same text or the reader has already stated counts as told.
 - Check each parenthetical remark and each quoted example. If its content is not essential to the reader, remove it; if it is, work it into the main text, and keep parentheses only when that would make the sentence hard to follow.
 - Keep quotation marks when they mark text whose exact characters matter, such as headings, screen labels, and command output that readers or tools search for.
@@ -222,7 +226,7 @@ Take the language of the text you wrote, not the language of the conversation, a
 
 ## Pass documents for people through a skill that refines prose, if one is available
 
-Documents that people will read or that will be published (READMEs, manuals, specifications, proposals) go through a skill that refines prose in the document's language, after you polish them yourself, if such a skill is among the available skills. A skill of this kind rewrites text that AI wrote to remove the patterns of AI writing (unnatural metaphors, unclear links between subject and predicate, decoration and promotional tone) while keeping the meaning and conditions. Use a skill only for a language it works on. Many such skills name their language not in the description but at the start of the skill's body ("calibrated for English"), so when the description names no language, read the start of the body. If the skill's instructions ask for the kind of document or how much the readers know, give them; the table of kinds in the document language's `documents.md`, if it has one, names the kinds.
+Documents that people will read or that will be published go through a skill that refines prose in the document's language, after you polish them yourself, if such a skill is among the available skills. A skill of this kind rewrites text that AI wrote to remove the patterns of AI writing (unnatural metaphors, unclear links between subject and predicate, decoration and promotional tone) while keeping the meaning and conditions. Use a skill only for a language it works on. Many such skills name their language at the start of the skill's body, not in the description, so when the description names no language, read the start of the body. If the skill's instructions ask for the kind of document or how much the readers know, give them; the table of kinds in the document language's `documents.md`, if it has one, names the kinds.
 
 Check that the refined text keeps every claim, condition, number, and level of certainty of your text. Where the skill changed the meaning, restore your wording.
 
@@ -253,11 +257,11 @@ Before writing a question, check that you can name the requested work that the a
 ```
 
 - Make the question a sentence that shows what is being decided without the rest of the reply. Include the proper name of the subject if there is one.
-- State the purpose of the work, as far as it can be read from the user's request, so that the writer and the user keep the same purpose in mind while the decision is pending, and the writer can check that the question is a step toward it and the options line up against it.
+- State the purpose of the work as far as the user's request shows it, so that you and the user keep the same purpose in mind while the decision is pending, and you can check that the question is a step toward it and that the options line up against it.
 - State why the user decides. Say, in words the user understands, which of the situations in rule `writing-to-user.md` where the user must decide applies.
 - Give each option one row, and order the rows from most to least recommended.
 - Put the letter used to answer in the option column. For a list of options, use A, B, C… from the top. For a yes-or-no choice, use the pair Y and N. If letters alone make the options hard to tell apart, add a short word to the letter.
-- In the "Background and what happens if chosen" column, state the content of the option instead of only its label. Then state what happens toward the purpose of the work if the option is chosen. When the content of the option alone does not show why it is a choice at all, state the background that led to the option too.
+- In the "Background and what happens if chosen" column, state the content of the option instead of only its label. Then state what happens toward the purpose of the work if the option is chosen. When the content alone does not show why it is a choice at all, state the background that led to it too.
 - If one option is especially recommended, write "(recommended)" after the letter of the top option. End the "Background and what happens if chosen" column of that row with the reason for recommending it.
 - For a question that cannot list options, omit the table and state in the question what you want answered.
 - The column names in the template and "(recommended)" are English. In a reply in another language, write the question in the form of that language's `asking-template.md`, so that the column names and "(recommended)" are the words printed there. The file is in `lang/<code>/` of the `writing-rules` skill. Do not translate the column names yourself. For a language without such a file, run `python3 -B scripts/asking-skeleton --init <code> -o <file>` in the skill's folder, translate the values, and print the template with `--lang <code> --labels <file>`; where you cannot run scripts, translate the column names and "(recommended)" of the template above.

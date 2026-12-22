@@ -50,4 +50,4 @@ After replacing, run the script again. Keep the places you already decided to ke
 
 ## When the script cannot run
 
-Where sh cannot run, read the first two columns of the lists and look through the document for places that use a listed phrase in the listed sense. Exit code 1 means a phrase was found, not that the script failed; a failure (unknown option, a language without lists, an unreadable file) prints an error on standard error and exits 2.
+Where sh cannot run, read the first two columns of the lists and look through the document for places that use a listed phrase in the listed sense. Exit code 1 means a phrase was found, not that the script failed; any other failure prints an error on standard error and exits 2.

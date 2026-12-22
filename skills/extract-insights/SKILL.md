@@ -49,7 +49,7 @@ An insight consists of one sentence, plus its kind, background, notes, certainty
 
 ### The insight sentence
 
-- Make the subject what the insight is about: a business, an object, data, a rule or a mechanism, not the speaker or writer; a reported-speech ending or a quote only tells readers who said it. Write who said it in the source.
+- Make the subject what the insight is about (a business, an object, data, a rule or a mechanism), not the speaker or writer. A reported-speech ending or a quote only tells readers who said it; write who said it in the source.
 - Make it understandable without the context of the text: fill in demonstratives and omissions, replace names used only in that setting with words readers know, and correct misrecognized words in a transcript that the surrounding text settles.
 - Raise it until it states a property, cause, premise or rule that also holds in other situations involving the same object, but keep the concrete facts (what, who, with what, when). If you raise it too far, readers cannot apply it to their own situation.
 - If it does not fit in one sentence, check whether two insights are mixed, and split them, also where certainty differs. Move conditions and exceptions to the notes.
@@ -59,7 +59,7 @@ An insight consists of one sentence, plus its kind, background, notes, certainty
 - Background: the question or situation the insight came from, only as much as readers need. Do not reproduce the flow of the conversation.
 - Notes: the range in which the insight holds and its exceptions, how it affects the reader's decisions, and any other insight it presupposes.
 - Certainty: kept separate from the kind, so a confirmed fact or a claim can also be hearsay or an inference. State whether the insight was confirmed, is one side's claim, is hearsay (a judgment or remark of someone not present, passed on by the speaker or writer), or is an inference (something the agent inferred from the text). Add any reservation the speaker or writer attached. Hearsay, inference and reservations cannot be read from the kind, so write them for every insight they apply to. For an inference, add what it was inferred from.
-- Source: the speaker or writer (and, for hearsay, the original person who judged), and a position in the text that lets readers go back to the remark. Use the text's own cues (clock time, elapsed time, headings, pages, lines); if it has none, quote a short phrase. If there are several texts, say which one.
+- Source: the speaker or writer (and, for hearsay, the original person who judged), and a position in the text that lets readers go back to the remark. Use the text's own cues for position (clock time, elapsed time, headings, pages, lines); if it has none, quote a short phrase. If there are several texts, say which one.
 
 ## Structuring the document
 

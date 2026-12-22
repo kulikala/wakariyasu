@@ -35,6 +35,13 @@ case "${1:-}" in
         [ -n "$sid" ] || exit 0
         prompt="$(printf '%s' "$input" | sed -n 's/.*"prompt" *: *"\(.*\)$/\1/p')"
         state="${TMPDIR:-/tmp}/wakariyasu-terms/$sid"
+        # A new request starts a new record of finished files: a file finished for an earlier request, such as a
+        # changelog that gets a new version, is tracked again when this request changes it.
+        # A message the harness delivers as a prompt (a task notification, another agent's report) is not a request.
+        case "$prompt" in
+            *'<task-notification>'* | *'<agent-message'* | *'SYSTEM NOTIFICATION'*) ;;
+            *) rm -f "$state.finish.done" ;;
+        esac
         T="${CLAUDE_PLUGIN_ROOT}/skills/check-terms"
         for d in "$T"/lang/*/; do
             [ -e "${d}terms.tsv" ] || continue
@@ -103,8 +110,9 @@ $(cat "$body")"
         # of other work, and their writer cannot see what a reader without the history misses.
         # PreToolUse (Skill): invoking review-for-readers, the last finishing step, clears the record. Invoking compose-page
         # records a page: a page's text is a document too, and a request that names only compose-page leaves its finishing out.
-        # A file reviewed, or asked about by the Stop hook, once in the session is not recorded again: the review's own
-        # rounds decide when rereading ends, and fixes made during those rounds would otherwise restart it.
+        # A file reviewed, or asked about by the Stop hook, is not recorded again until the user's next request (the
+        # terms mode clears the record): the review's own rounds decide when rereading ends, and fixes made during those
+        # rounds would otherwise restart it.
         input="$(tr -d '\n')"
         sid="$(printf '%s' "$input" | sed -n 's/.*"session_id" *: *"\([A-Za-z0-9_-]*\)".*/\1/p')"
         [ -n "$sid" ] || exit 0
@@ -170,7 +178,7 @@ $(cat "$body")"
         page="$(grep -xF 'page:compose-page' "$pending" || true)"
         cat "$pending" >>"$pending.done"
         rm -f "$pending"
-        text="You changed documents and have not finished them as rule writing-documents.md asks before you present them."
+        text="You changed documents and have not finished them as rule writing-documents.md asks before you present them. Invoke each skill named below with the Skill tool and follow it; a reviewer prompt of your own leaves out the skill's questions, such as which sentences can be shorter."
         [ -n "$skills" ] && text="$text Files of a skill: $skills. Check the changed text against writing-instructions.md (state purposes, not lists of examples; remove sentences whose absence changes nothing) with the clarify-skill skill, then run remove-meta-narrative and review-for-readers on it."
         [ -n "$logs" ] && text="$text Changelogs: $logs. Run review-for-readers on the changed entries with a reader who uses the tool and decides whether to update, against changelog.md; do not run remove-meta-narrative on them."
         [ -n "$readmes" ] && text="$text READMEs: $readmes. Run remove-meta-narrative and review-for-readers on the changed text."

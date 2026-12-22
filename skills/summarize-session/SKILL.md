@@ -26,7 +26,7 @@ Infer from the request what the user wants; if its words do not settle it, infer
 
 Readers read the document after the session, and a value that changes over time can be wrong by then. Decide from the request which kind the document is.
 
-- Content that does not change over time: build it only from what holds after the session ends, such as purposes, policies, decisions with reasons, and insights. Do not write the state at that point (progress, the current value of a count or size, the published version) or a work log. Write a work log only when the user asks; then put it in a separate section or a quotation, so the reader can tell it from the content.
+- Content that does not change over time: build it only from what holds after the session ends, such as purposes, policies, decisions with reasons, and insights. Do not write the state at that point or a work log. Write a work log only when the user asks; then put it in a separate section or a quotation, so the reader can tell it from the content.
 - Content that contains changing states: the document keeps the state or the course of the work at that point. Write the work log too, and add the time to which each state applies.
 
 Document output, insight extraction and feedback extraction are documents whose content does not change over time (the first bullet) unless the request asks for the state to be kept. Log output is a document that contains changing states (the second bullet).
@@ -40,7 +40,7 @@ Base the document on records you can verify: the conversation record, changed fi
 - A session that continues from a summary has lost detail and wording. If you can read the original conversation record, read it; if it is large, read the user's statements together with the agent's proposal or question just before each, since an approval cannot be understood without it. Feedback extraction relies on the original record in particular, because a summary does not show whether something is feedback or an instruction, or whether feedback was repeated. If you cannot read it, use the summary, files and commits.
 - Use only what is valid at the end of the session. Ignore withdrawn options, facts found wrong, and policies replaced by later instructions. Mention a withdrawal only as part of the reason for a decision, not as the order of what was tried.
 - Do not write what you cannot confirm from the records. If you estimate, write it so that it is clear it is an estimate.
-- The document goes outside the session, so do not copy information that its owner has not allowed to be shared externally. Write only that it exists. When you quote the user's words, hide only the part that contains it.
+- The document goes outside the session, so do not copy information its owner has not allowed to be shared outside. Write only that such information exists, and when you quote the user's words that contain it, hide only that part.
 
 ## Structuring the document
 

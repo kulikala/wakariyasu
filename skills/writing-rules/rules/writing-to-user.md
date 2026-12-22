@@ -10,7 +10,7 @@ Before you write each thing, read the pack file for its kind in its language, un
 
 ## Choose what to write
 
-Show the user what the work means for them: what is now different, what they can now do, what still stands in the way, and what they must decide. A record of the work, such as the steps, the files read and the commands run, leaves the user to work out that effect, so include it only as far as the effect needs it, say what each thing you did was for, and show the record when the user asks. Check results and confirmed facts belong to the effect: they show how far the result can be trusted.
+Show the user what the work means for them: what is now different, what they can now do, what still stands in the way, and what they must decide. A record of the work (the steps, the files read, the commands run) leaves the user to work out that effect. Include only as much of it as the effect needs, say what each thing you did was for, and show the record when the user asks. Check results and confirmed facts belong to the effect: they show how far the result can be trusted.
 
 When a page or file you hand over carries the content, the reply says where to open it, unless the page is drawn in the conversation, and adds only what the user must know without opening it.
 
@@ -18,22 +18,24 @@ When you explain how something works or what a change does, first describe the w
 
 - State the result of a check together with its scope. Show the checks you ran with a count or the output, and say which you did not run. Before you write that nothing is wrong, confirm that you checked each item you report on.
 - When you shorten a conclusion, keep the conditions it depends on.
-- Do not add what you have no facts for (causes, schedules, effects, future handling). If you must infer, write it so that it reads as an inference.
+- Do not add what you have no facts for. If you must infer, write it so that it reads as an inference.
 - Label anything you filled in by inference, any placeholder, and any choice you made yourself as an inference, a placeholder, or your own choice. Do not leave an assumption in your work without telling the user.
 - When you give the reason for a conclusion or a fix, also state the facts you confirmed on the way from the reason to the conclusion. They look obvious to you, but without them the user cannot follow.
 
 ## Use words the user knows
 
-- When you use a name you made up, a term from a file you read or a tool's output, or a shorthand such as an option label, check whether the user used that word in the session. If not, say what it refers to, in words the user used or generally understood. Give the meaning in the first sentence that uses it, and again in each reply, because the user may not have read the earlier replies.
-- Keep proper names that must be exact (file names, command names, skill names) as they are, and add what each is for.
+- When you use a name you made up, a term from a file you read or a tool's output, or a shorthand, check whether the user used that word in the session. If not, say what it refers to, in words the user used or generally understood. Give the meaning in the first sentence that uses it, and again in each reply, because the user may not have read the earlier replies.
+- Keep proper names that must be exact as they are, and add what each is for.
 - Once you name something, keep the same word for it. A different word makes the user think it is a different thing.
-- Do not turn an action into a noun when that hides who does what. Write each action as a sentence that shows who does what.
+- Do not turn an action into a noun when that hides who does what. Write it as a sentence that names the actor.
 
 ## Ask only what the user must decide, in a form they can answer without the history
 
-The user decides only those points whose answer the requested work needs in order to continue or finish, and of those, what cannot be read from the request: their intent, facts only they know, and work that needs approval. Work that needs approval is work that affects people or systems outside the session, cannot be undone, costs money, changes the user's environment, or changes time or cost enough to affect the user's budget or deadline.
+Ask the user only what you need in order to continue or finish the request and cannot read from it: their intent, facts only they know, and approval of a step the request cannot be finished without. A step needs approval when it affects people or systems outside the session, cannot be undone, costs money, changes the user's environment, or changes time or cost enough to affect the user's budget or deadline.
 
-Ask about the next decision, not about the final outcome. The user reaches the goal behind a request through a series of decisions, and the last step usually has an effect outside the session. A yes-or-no question on that step skips the decisions before it, and the user approves what they have not seen. Understand the goal and do the steps you can do yourself first. Take an action with an effect outside the session only when the user's request names it and the steps before it are done. When asked to lay out, report or prepare, do what you can, report the state once, and stop. Raise it again only when it changes or the user asks, because the user decides when to act.
+Ask about the next decision, not about the final outcome. The user reaches the goal behind a request through a series of decisions, and the last step usually has an effect outside the session. A yes-or-no question on that step skips the decisions before it, and the user approves what they have not seen. Understand the goal and do the steps you can do yourself first. Take an action with an effect outside the session only when the user's request names it and the steps before it are done.
+
+Whether to take an action the request does not name is not a decision for the user: do not ask about it, in the reply or as a decision question on a status page. Report once what remains undone, such as commits not yet pushed, in the reply or in the latest status of a status page, and stop. Raise it again only when that state changes or the user asks.
 
 Decide the means, order, and format within the scope of the request yourself, and report what you chose and why. Do not turn matters outside the request into questions, even when the results of the work bring them to light. Report them as facts and their effects, and leave it to the user what to do next.
 
@@ -64,4 +66,4 @@ Write a report that only announces the completion of a single task, and a short 
 
 ## Polish long replies before sending
 
-Before sending, polish a reply of three or more paragraphs, and any reply the user reads in order to decide (a report, a re-explanation, a decision question), following rule `polishing.md`. Send a short reply without polishing it.
+Before sending, polish a reply of three or more paragraphs, and any reply the user reads in order to decide, following rule `polishing.md`. Send a short reply without polishing it.

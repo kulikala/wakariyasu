@@ -140,7 +140,7 @@ o="$(printf '%s' '{"session_id":"test-fin"}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hoo
 printf '%s' "$o" | python3 -c 'import json,sys; r=json.load(sys.stdin)["reason"]; sys.exit(0 if "Changelogs:" in r and "READMEs:" in r and "Files of a skill" not in r else 1)' ||
     ng "the Stop hook does not ask for the review of a changelog and a README as valid JSON: $o"
 [ -s "$fin" ] && ng "the Stop hook keeps the record after it stopped the agent"
-# A file the Stop hook asked about, or one review-for-readers ran on, is not recorded again in the session.
+# A file the Stop hook asked about, or one review-for-readers ran on, is not recorded again until the user's next request.
 printf '%s' "{\"session_id\":\"test-fin\",\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$ROOT/CHANGELOG.md\"}}" | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh finish-track
 [ -s "$fin" ] && ng "the Stop hook records again a changelog it already asked about"
 for i in 1 2; do
@@ -148,6 +148,10 @@ for i in 1 2; do
     [ $i = 1 ] && printf '%s' '{"session_id":"test-fin2","tool_name":"Skill","tool_input":{"skill":"wakariyasu:review-for-readers"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh finish-track
 done
 [ -s "$TMPDIR/wakariyasu-terms/test-fin2.finish" ] && ng "the Stop hook records again a changelog that review-for-readers ran on"
+# The user's next request clears the record of finished files, so a changelog changed for a new request is recorded again.
+printf '%s' '{"session_id":"test-fin2","prompt":"next"}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh terms >/dev/null
+printf '%s' "{\"session_id\":\"test-fin2\",\"tool_name\":\"Write\",\"tool_input\":{\"file_path\":\"$ROOT/CHANGELOG.md\"}}" | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh finish-track
+[ -s "$TMPDIR/wakariyasu-terms/test-fin2.finish" ] || ng "a changelog changed after the user's next request is not recorded again"
 # Invoking compose-page records a page; the Stop hook asks to finish it; review-for-readers clears it; a later page is recorded again.
 skill() { printf '%s' "{\"session_id\":\"test-fin3\",\"tool_name\":\"Skill\",\"tool_input\":{\"skill\":\"$1\"}}" | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh finish-track; }
 fin3="$TMPDIR/wakariyasu-terms/test-fin3.finish"
@@ -206,6 +210,7 @@ en_opt="$(sed -n 's/.*"colOption": "\(.*\)",$/\1/p' skills/writing-rules/lang/en
 en_detail="$(sed -n 's/.*"colOptionDetail": "\(.*\)",$/\1/p' skills/writing-rules/lang/en/labels.json)"
 grep -qF "| $en_opt | $en_detail |" skills/writing-rules/references/asking.md || ng "the table of asking.md does not use the English words of labels.json"
 python3 -B dev/test-session-status.py >/dev/null || ng "dev/test-session-status.py failed (run it to see which check)"
+python3 -B dev/test-pagedb.py >/dev/null || ng "dev/test-pagedb.py failed (run it to see which check)"
 python3 -B dev/test-packages.py >/dev/null || ng "dev/test-packages.py failed (run it to see which check)"
 python3 -B dev/check-lang-files.py >/dev/null || ng "dev/check-lang-files.py failed: a built language file differs from labels.json (run npm run build)"
 

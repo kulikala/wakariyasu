@@ -12,13 +12,15 @@ A page here is any HTML that readers look at: a file, a page published at a link
 This skill does not cover the following.
 
 - The agent's report on its own work to the user who directs it: the goal, the tasks and their states, and the decisions the agent waits on. `session-status` draws that report in a fixed form. A page this skill makes is about its subject, for whoever the page is for, and takes its structure and look from that subject; a page on the state of a project for a team, for example, belongs to this skill.
-- The look itself, such as an attractive palette or typeface. Color, placement and layering are used only as far as they help readers tell things apart and read the page.
+- The look for its own sake. Color, placement and layering are used only as far as they help readers tell things apart and read the page.
 
 If the environment, the user, the team or the project has rules for building pages, those come first, and this skill fills the places they leave open. When nothing sets the page's code, start from the single HTML file that `references/single-file-page.md` describes, which runs without a build step.
 
 When a section asks readers to choose or answer and send the answer back, or shows a status, open decisions, deadlines, deliverables or tasks, use the `wk-` part that `references/page-parts.md` gives for that kind of section. The template in `references/single-file-page.md` loads the parts. On an existing page, replacing a hand-written block with a part changes how the section is built, so it belongs to this skill and not to `clarify-page`; when a request to make a page clearer also needs such a change, this skill does the whole revision and follows the `clarify-page` policy for the cues. The parts are pieces of the page, not its design: the title area, the section headings, the palette and the order of the sections still come from the subject and the readers. Where no part fits the section, write it by hand.
 
 When you use a timeline, a flow diagram, collapsible sections, badges (short words or phrases shown apart from headings and body text) or view switches, read in `references/page-techniques.md` the failures each technique tends to produce.
+
+Some pages must send what readers enter to the agent's session without copying, show the session's response on the open page, or update while readers have them open. For a Claude artifact, the separate skill [`building-reactive-artifacts`](https://github.com/kulikala/building-reactive-artifacts) builds those parts of the page; when it is among the skills available to you, use it for them and this skill for the rest. Otherwise build the page so that readers copy what they entered and paste it into the session (the `wk-` parts that take answers have a copy button), and update it by publishing it again. When the user asked for a page that sends or updates on its own and the skill is not available, tell the user that the page works by copying and pasting, and that the skill, at the link above, adds sending and updating on Claude artifacts.
 
 Put an element on the page (a summary, a description of the page, badges, a legend, controls) only when readers would lose information without it.
 
@@ -28,13 +30,13 @@ When the user asked for a particular place, such as an artifact, a file or the c
 
 1. A tool that draws HTML inside the conversation itself, not at a link.
 2. A page published at a link, such as an artifact.
-3. Text in the reply. When the reader would lose what the page shows if it were text, such as the colored lines of a diff, save the HTML file instead and say where it is.
+3. Text in the reply. When the reader would lose what the page shows if it were text, save the HTML file instead and say where it is.
 
-Move down the list when the page cannot work in a place. A drawing tool takes the page as input that the agent writes out in full, so a page that is mostly data copied in, such as a large diff, belongs at a link. A page the reader needs to come back to or pass on, such as one the user said they will share, also belongs at a link. A page drawn in the conversation is already in front of the reader, so the reply gives no link and does not repeat the page.
+Move down the list when the page cannot work in a place. A drawing tool takes the page as input that the agent writes out in full, so a page that is mostly data copied in belongs at a link. A page the reader needs to come back to or pass on also belongs at a link. A page drawn in the conversation is already in front of the reader, so the reply gives no link and does not repeat the page.
 
 ## Finishing the text before you present the page
 
-Text on a page is a document. Write it by rules `writing-documents.md` and `polishing.md` of the `writing-rules` skill, and before you present a page you made or revised, finish the text the reader sees as `writing-documents.md` says for a web page or artifact under "When you finish writing", including the checks that `documents.md` of the language pack for the page's language gives, such as the phrase-list check of the `check-terms` skill. Finish the text even when the request names only `compose-page`.
+Text on a page is a document. Write it by the rules in `writing-documents.md` and `polishing.md` of the `writing-rules` skill, and before you present a page you made or revised, finish the text the reader sees as `writing-documents.md` says for a web page or artifact under "When you finish writing", including the checks that `documents.md` of the language pack for the page's language gives, such as the phrase-list check of the `check-terms` skill. Finish the text even when the request names only `compose-page`.
 
 ## Readers and what the page carries
 

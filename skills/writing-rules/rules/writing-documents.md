@@ -9,7 +9,7 @@ A document such as a README, specification, design document, procedure, rule, SK
 | Reply to the user | The situation and, if the user must decide something, what they must decide | Include only what the user needs to understand the situation: what you did and what for. Follow rule `writing-to-user.md` |
 | Body of a document | The subject itself | Leave it out. Write for someone who reads only the document |
 | Commit message, PR description | What changed and why | Include the reason for the change. Leave out the order of attempts and the difficulties |
-| Published changelog | The changes in the new version that reach the people who use it | Leave it out. Leave out how the version was made, and the steps an agent takes when the tool shapes its work |
+| Published changelog | The changes in the new version that reach the people who use it | Leave it out, including how the version was made. When the tool is a set of skills or rules that direct an agent's work, also leave out the steps the agent takes |
 | Code comment | Why the code has its current form | Leave it out. Leave the history to version control |
 | Work log | What was done, what was learned, what remains | Include it. A work log records the work itself, so keep intermediate output of the work too |
 
@@ -17,17 +17,19 @@ When you are unsure which kind applies, ask whether someone who knows nothing of
 
 ## Writing the body of a document
 
+Decide the content before you choose the words. Write what a capable reader needs for the use the document serves, and leave out what they could do without. A capable reader knows the field and can infer, but does not know the exchange in which the document was written. Then express that content in the fewest words.
+
 - Write the document in the language requested for it. Before you write, read `documents.md` of the language pack for that language (see `writing-to-user.md`, "Choose the language of each thing you write").
 - Speak about the subject itself, not the document's own structure, how it came to be, or responses to instructions.
 - Do not rely on anything outside the document. Put into the body any decision, agreement or content of another document the reader needs.
 - Point to files and folders in a form the reader can follow in their own environment: relative to the repository or the document inside the same repository, the role or the name outside it. Do not write locations that exist only on the writer's machine.
-- Make clear what each word refers to within the range that the reader reads together with the word, as in the "Make clear what each word refers to" section of `writing-to-user.md`. In a document, that range is a section, a table row, or a single slide. Describe the state itself instead of using a word that points to a previous state. When "only" has no stated comparison, name what it is compared with.
+- Make clear what each word refers to within the section, table row or slide that contains it, as in the "Make clear what each word refers to" section of `writing-to-user.md`. Describe the state itself instead of using a word that points to a previous state. When "only" has no stated comparison, name what it is compared with.
 - Do not use a name you made up without explaining it, or a word that has no defined content. Write what is done and how.
 - Keep the actor in the sentence. Do not hide who does what behind a passive verb or a noun phrase made from a verb.
 - State how certain each number is. Say whether it is a measured value or an estimate, and what it excludes.
 - Include a value that changes over time (a count, a size, the latest version) only when the reader uses it to decide, and say as of when it holds.
 - Write dates and weekdays in the form used for the document's language and the readers' region. In files that machines read, and in documents that already use another form, match that form.
-- Before writing or revising the following kinds of document, including adding one entry or line to an existing one, by any means (direct edit, shell command, script), read the reference for its kind (in the `references/` folder of the `writing-rules` skill) and follow it. A file with the conventional name of the kind (such as `CHANGELOG.md`, `README.md` or `SKILL.md`) is a document of that kind, and so is one under another name or with no file (the notes of a release).
+- Before writing or revising the following kinds of document, including adding one entry or line to an existing one, by any means (direct edit, shell command, script), read the reference for its kind (in the `references/` folder of the `writing-rules` skill) and follow it. A file with the conventional name of the kind (such as `CHANGELOG.md`, `README.md` or `SKILL.md`) is a document of that kind, and so is one under another name or with no file, such as the notes of a release.
   - Documents that agents read and act on (skills, rules, prompts): `writing-instructions.md`
   - The top-level README of a repository that publishes a tool externally: `readme.md`
   - The changelog of a published tool: `changelog.md`
@@ -56,9 +58,9 @@ Choose the finishing steps by the kind of document. The table also says what to 
 | Kind of document | How to finish |
 |---|---|
 | Skill (SKILL.md and the references the skill reads) | With the `clarify-skill` skill, check and fix the instructions so that an agent reading the skill can decide from the skill's purpose. Then do finishing steps 1 to 3 |
-| Published changelog | Finishing step 2, which includes step 3. In the line about the reader, give the role of a person who uses the tool and decides whether to update, and ask the reader to raise only the entries from which they cannot tell what changes for them or what they must do, and the entries that describe the steps an agent takes instead of what the user gets. Questions about details belong to the README, not the changelog. A changelog states the difference from the previous version, which finishing step 1 would remove, so do not do step 1 |
+| Published changelog | Finishing step 2, which includes step 3. When you run `review-for-readers`, tell the reviewing agent that the reader is a person who uses the tool and decides whether to update. Have the reviewing agent raise only two kinds of entry: those from which that person cannot tell what changes or what to do, and those that describe the steps an agent takes instead of what the user gets. Do not add what the README answers: details, and, under the one-line section of a first version, what the tool does. Skip step 1, because a changelog states the difference from the previous version and step 1 would remove it |
 | Commit message, PR description | Finishing step 3 only |
 | Web page or artifact, slide deck, Office file | Finishing steps 1 to 3 on the text the reader sees, as described below the table |
 | Any other document | Finishing steps 1 to 3 |
 
-A web page or artifact, a slide deck, or an Office file is finished like any other document. The skills and checks used in the finishing steps read plain text. Take the text the reader sees out of the markup or the file format, including labels, captions, speaker notes, alternative text and the words in charts, and check that text. When the file is generated from a source (data, a template, a script), fix the source and generate again; fix the file itself only when it has no source. Keep the text grouped as the reader sees it (by slide, by section of the page, by sheet). A page that only displays other material as it is, such as a diff page or a rendered data file, needs finishing only for the text you wrote for it, such as its title, explanations, chart titles and summaries.
+A web page or artifact, a slide deck, or an Office file is finished like any other document. The skills and checks used in the finishing steps read plain text. Take the text the reader sees out of the markup or the file format, including labels, captions, speaker notes, alternative text and the words in charts, and check that text. When the file is generated from a source (data, a template, a script), fix the source and generate again; fix the file itself only when it has no source. Keep the text grouped as the reader sees it. A page that only displays other material as it is, such as a diff page, needs finishing only for the text you wrote for it.

@@ -101,5 +101,6 @@ An entry belongs here only when the author explicitly specified the fixed part a
 ### Asking about the next step, not the final outcome
 
 - Subject: the section "Ask only what the user must decide, in a form they can answer without the history" of `skills/writing-rules/rules/writing-to-user.md`
-- Kept: the agent does not ask for a yes or no on a final action with an effect outside the session while the decisions before it are open; it asks about the next decision. After a request to lay out, report or prepare, it reports the state once, and raises it again only when the state changes or the user asks.
+- Kept: the agent does not ask for a yes or no on a final action with an effect outside the session while the decisions before it are open; it asks about the next decision. It takes such an action only when the request names it; otherwise it does not ask whether to take it, in the reply or among the decisions on a page, and reports the state the work leaves once as a fact. It raises it again only when the state changes or the user asks.
 - Agreement: on 2026-12-04, the author specified that the agent ask about the next decision, not for approval of the final outcome, and not raise it again in later replies.
+- Agreement: on 2026-12-18, the author specified that the agent not ask whether to push when the request does not name pushing.

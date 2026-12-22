@@ -11,13 +11,13 @@ Some documents are themselves the subject: instructions for agents, rules and fo
 Apply this skill to the body of a document, not to replies to the user or reports of work.
 For a commit message or PR description, skip the part of group 3 about differences from the earlier version; apply the rest of group 3, and groups 4 and 5.
 For a document that records work (a work log, progress log, verification record, minutes, change history), apply only groups 1 and 2.
-For any other document (a design document, a specification, a README), apply groups 3 to 5 even to a section that holds a record. Keep a record only if it is needed to understand the content, in a separate section or a quotation.
+For any other document, apply groups 3 to 5 even to a section that holds a record. Keep a record only if it is needed to understand the content, in a separate section or a quotation.
 
 ## Groups of meta-narrative and how to judge them
 
 | Group | Common form | Question to tell them apart |
 |---|---|---|
-| 1. The document talks about itself | A sentence, or a label on a heading or an item, that states what the document, a chapter or a source covers, its premises, its position or weight, or the criteria used in writing it. Also a sentence about the subject that states only the role a fact or an item plays within the document (such as being the starting point for later sections) | Would what it says still hold if the document did not exist? |
+| 1. The document talks about itself | A sentence, or a label on a heading or an item, that states what the document, a chapter or a source covers, its premises, its position or weight, or the criteria used in writing it. Also a sentence about the subject that states only the role a fact or an item plays within the document | Would what it says still hold if the document did not exist? |
 | 2. The document refers to something outside | A phrase that points to another place in the document or to another source without saying where | Can a reader tell what is referred to from the document alone? |
 | 3. The history of how it was made remains | A sentence that states the order of the work, a response to a comment or a discussion (whoever it was with), a difference from the earlier version, or a response to the request | Does a reader who reads only the document as handed over need the sentence? |
 | 4. The author's work (steps, reports, plans) remains | A sentence that states work the writer can proceed with, work the writer has finished, or work the writer plans next | Does the sentence still read naturally if you add "(the writer, in the course of the work)" at its start? |
@@ -25,8 +25,8 @@ For any other document (a design document, a specification, a README), apply gro
 
 The fix is set for each group.
 
-- Group 1: Rewrite the sentence to be about the subject, not the document. If a declaration of premises is a requirement of the subject (such as the permissions needed to use it), write it as a requirement. Remove a label that states only the weight or position of a part within the document, and show weight by where the content is placed and what it says. A mark that states a state or requirement of the subject (such as required or deprecated) is content. For a sentence that states an item's role within the document, write what the item means outside it. If nothing about the subject is left, remove the sentence.
-- Group 2: Remove the phrase if the text still makes sense. Otherwise change it to a reference identifiable within the document, such as a chapter number. If the reader needs what the phrase refers to in order to understand the text, put the needed part in the body.
+- Group 1: Rewrite the sentence to be about the subject, not the document. If a declaration of premises is a requirement of the subject, write it as a requirement. Remove a label that states only the weight or position of a part within the document, and show weight by where the content is placed and what it says. A mark that states a state or requirement of the subject (such as required or deprecated) is content. For a sentence that states an item's role within the document, write what the item means outside it. If nothing about the subject is left, remove the sentence.
+- Group 2: Remove the phrase if the text still makes sense. Otherwise change it to a reference identifiable within the document, such as a chapter number. If the reader needs the referred-to content to understand the text, put it in the body.
 - Group 3: Keep only the conclusion. Say something was agreed only when the document records its reader as a party to the agreement. Write what the writer decided as the current specification or state of the subject. A sentence about what will be done next follows group 4. Convey a difference from the earlier version outside the document, in the reply or a change history.
 - Group 4: Remove work steps and reports; keep conditions, states and results. Write what will be done next only as a promise agreed with the reader; if the document does not show agreement, do not fix the sentence and list it as "needs a decision" in the result (see "Format of the result").
 - Group 5: If the reader needs the information, write it as a state or constraint of the subject (turn "not achieved" into the state that the subject does not support the thing).
@@ -34,7 +34,7 @@ The fix is set for each group.
   - If the sentence only says how far the writer's work has progressed, remove it and say it in the reply.
   - For a "needs checking" or TODO mark: write an undecided matter of the subject as undecided; remove work remaining for the writer.
 
-A sentence can be grammatically about the subject and still be group 1, when it states only the role a fact or an item plays within the document. Judge by whether it would hold without the document, not by whether removing it loses information.
+A sentence can be grammatically about the subject and still be group 1, when it states only the role a fact or an item plays within the document. Judge it by whether it would hold without the document, not by whether removing it loses information.
 
 Judge by who performs the action and whom the sentence addresses, not by its grammatical subject. When the action is writing, arranging or following a request, the document or its writer is acting even when neither is named. A sentence that guides the reader through the document (other than an identifiable reference), or that answers whoever asked for it, is about the document or the request.
 
@@ -48,7 +48,7 @@ Do not treat the following as meta-narrative.
 - The purpose of the subject. An explanation of how to use the document is still meta-narrative.
 - Sources and dates.
 - References within the document that can be identified, such as by chapter number.
-- A difference from the earlier version's numbers that the reader needs for a decision (how much an estimate, actual or target moved).
+- A difference from the earlier version's numbers that the reader needs for a decision.
 - A preface that draws the reader's attention, unless it clearly falls under another group.
 
 If unsure, keep a sentence when removing it would change the reader's decision or understanding of the subject.
@@ -59,7 +59,7 @@ If unsure, keep a sentence when removing it would change the reader's decision o
 2. Fix each match using the fix for its group.
 3. Reread from the start for sentences whose referent the fix removed, sentences that no longer connect, and places a reader cannot follow without the request, the history or another document.
 
-The document is done when no sentence matches a group that applies to its kind of document, other than the sentences that the fixes above leave unfixed as "needs a decision", which are reported as such.
+The document is done when no sentence matches a group that applies to its kind of document, except sentences left unfixed as "needs a decision", which are reported as such.
 
 For a document in a language that has a language pack, also apply the section for remove-meta-narrative in the `skills.md` of that pack (in the `lang/` folder of the `writing-rules` skill), if it has one.
 

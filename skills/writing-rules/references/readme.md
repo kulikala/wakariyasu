@@ -7,11 +7,11 @@ Use the README part of the document language's `documents.md` for that language'
 
 ## Versions in several languages
 
-When the README has versions in several languages (README.md and README.ja.md, for example), write each version for readers of its own language, not as a translation of another version. A translated README carries the source language's sentence order, headings and examples. Keep the facts the same in every version: what the tool does, the commands, the requirements and the steps. Choose the section names, the order inside a section, the examples and the wording as a README written in that language would. After changing one version, apply the same change of facts to the others, in each one's own wording.
+When the README has versions in several languages, write each version for readers of its own language, not as a translation of another version. A translated README carries the source language's sentence order, headings and examples. Keep the facts the same in every version: what the tool does, the commands, the requirements and the steps. Choose the section names, the order inside a section, the examples and the wording as a README written in that language would. After changing one version, apply the same change of facts to the others, in each one's own wording.
 
 ## Keeping it short to scan
 
-Readers scan a README to decide whether to read on, then look only for the part that applies to them. Keep visible what every reader needs: what the tool does, an example of its output, and which installation method to choose. Fold the details that only some readers need into a `<details>` block whose `<summary>` names what is inside: the steps of each installation method, notes on options, long tables, and background on how the tool works. GitHub shows only the summary until the reader opens it. Leave a blank line after `<summary>…</summary>` so that GitHub renders the Markdown inside the block.
+Readers scan a README to decide whether to read on, then look only for the part that applies to them. Keep visible what every reader needs: what the tool does, an example of its output, and which installation method to choose. Fold the details that only some readers need into a `<details>` block whose `<summary>` names what is inside. GitHub shows only the summary until the reader opens it. Leave a blank line after `<summary>…</summary>` so that GitHub renders the Markdown inside the block.
 
 ## Markdown that GitHub renders
 
@@ -28,13 +28,13 @@ Write a README with the Markdown GitHub renders, and keep it readable where the 
 
 Choose the order and the sections to fit the tool. Readers usually learn what the tool is, check that it works in their environment, install it, and start using it, so follow that order. Do not add a section that does not apply. Move long details to a separate document and link to it from the relevant README section.
 
-Put in one section only the content that matches the section's purpose. Readers jump by section name and read only that section. If content that belongs to another section is mixed in, they will not find it where they looked, and cannot tell whether the section is complete.
-When content belongs to another section, write it there and link to it. After writing a sentence, check which section's purpose it matches.
+Put in each section only the content that matches its purpose. Readers jump by section name and read only that section, so content mixed in from another section is not found where they looked, and they cannot tell whether the section is complete.
+Write such content in the section it belongs to and link to it. After writing a sentence, check which section's purpose it matches.
 
 The purpose of each section is as follows.
 
 - Opening description: state what the tool does and show an example of its output, so that readers can judge at once whether it fits their use.
-- Features: if the tool has groups of functions that users can use separately (separate commands or modes), list each function's name and what it does. Put the list before the first section that uses the names.
+- Features: if the tool has groups of functions that users can use separately, list each function's name and what it does. Put the list before the first section that uses the names.
 - Strengths: state the properties that are reasons to choose the tool. Specifications such as output formats and options are looked up when using the tool, so put them in the usage section.
 - Suitable uses: state what the tool covers and the uses it suits and does not suit. The work users do before and after the tool is part of what it covers, not an unsuitable use.
 - Disclaimer: state how to treat the tool's output and whether there is a warranty. For a tool whose output can still contain errors, state what kinds of errors tend to remain and what users should check. Leave legal statements, such as disclaimers of damages, to the license.
@@ -48,7 +48,7 @@ The purpose of each section is as follows.
 - Contributing: state how to report a problem and how to build, test and submit a change.
 - License: state the terms of use. Readers look for it at the end.
 
-A README explains the tool the repository provides. For other tools used for installing or running (a package manager, an installer command), show only the command the reader runs and the options that command requires. Show an optional option with a one-phrase note, unless the place is for explaining options. Leave the other tool's conditions and detailed usage to its README, and link to it.
+A README explains the tool the repository provides. For other tools used for installing or running, show only the command the reader runs and the options that command requires. Show an optional option with a one-phrase note, unless the place is for explaining options. Leave the other tool's conditions and detailed usage to its README, and link to it.
 
 Do not include guidance for using old versions that are no longer maintained. If there are users moving from an old version, include only the steps for moving.
 
@@ -60,4 +60,4 @@ Readers who meet translated-sounding phrasing or unfamiliar words trust the docu
 - The tool's words: readers compare the words that appear in the tool's commands, screens, and output with what they see on the screen. Use those words unchanged, and give their meaning where they first appear.
 - The writer's coined names: a name the writer gave during the work, which is neither a word of the tool nor a general word, means nothing to readers who did not see the work. Do not use it. Replace it with a general word that states the content. To check that the replacement keeps the meaning, restate it in another language, and compare that restatement with what the name meant in the work. If they differ, choose another word.
 - Section names: use names that READMEs in the document's language use. A name translated word for word from another language's heading is not seen in READMEs in the document's language.
-- Names of work sections and subsections: name the sections and subsections where readers do things, such as installing and configuring, with the names readers are used to in READMEs in the document's language. Use the same word in the body as in the heading.
+- Names of work sections and subsections: name the sections and subsections where readers do things with the names readers are used to in READMEs in the document's language. Use the same word in the body as in the heading.

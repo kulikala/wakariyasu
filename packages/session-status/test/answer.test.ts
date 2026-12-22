@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { answerCountText, answerKeys, buildAnswerText, countAnswerItems, dropSentMessages, recordSentMessages, recordSentInstructions } from '../src/answers/answer.ts'
-import { PageStore } from '../src/answers/store.ts'
+import { answerCountText, answerKeys, buildAnswerText, captureSent, clearSentMessages, countAnswerItems, dropSentMessages, recordSentMessages, recordSentNotes, recordSentInstructions, sentMessages, sentRequest } from '../src/answers/answer.ts'
+import { PageStore, messageKey } from '../src/answers/store.ts'
 import type { StorageAdapter } from '../src/answers/store.ts'
 import type { StatusReport } from '../src/lib/types.ts'
 
@@ -251,4 +251,47 @@ test('messages copied before the page was updated are cleared, and a message cha
   assert.equal(store.get('docs:task:write'), undefined)
   assert.equal(store.get('docs:process:draft'), 'step note, changed')
   assert.ok(answerKeys(after).includes('page:sent:messages'))
+})
+
+test('sent messages remember their request, and leave their fields once it is received, unless changed since', () => {
+  const store = newStore()
+  const data = report()
+  store.set('page:message:page', 'overall')
+  store.set('docs:task:write', 'task note')
+  const messages = sentMessages(data, store, L)
+  assert.ok(messages.some(m => m.key === 'page' && m.text === 'overall'))
+  assert.ok(messages.some(m => m.key === 'docs:task:write' && m.text === 'task note'))
+  recordSentMessages(data, store, 'r-1')
+  assert.equal(sentRequest(store), 'r-1')
+  store.set('docs:task:write', 'task note, more')
+  clearSentMessages(store)
+  assert.equal(store.get('page:message:page'), undefined)
+  assert.equal(store.get('docs:task:write'), 'task note, more')
+})
+
+test('a decision note goes with a request once, and again only after it changed', () => {
+  const store = newStore()
+  const data = report()
+  const key = answerKeys(data).find(k => k.includes(':decision:'))!
+  store.set(key, { choice: '', note: 'which is faster?' })
+  assert.ok(sentMessages(data, store, L).some(m => m.key === key))
+  recordSentNotes(data, store)
+  assert.ok(!sentMessages(data, store, L).some(m => m.key === key))
+  store.set(key, { choice: '', note: 'which is cheaper?' })
+  assert.ok(sentMessages(data, store, L).some(m => m.key === key))
+})
+
+test('what is written while a send goes out is not recorded as sent', () => {
+  const store = new PageStore({ pageId: 'answer-capture', storage: new MemoryStorage() })
+  const page = messageKey(null, 'page')
+  store.set(page, 'first')
+  const record = captureSent(report(), store)
+  store.set(page, 'first and more')
+  record('r-1')
+  clearSentMessages(store)
+  assert.equal(store.get(page), 'first and more')
+  captureSent(report(), store)('r-2')
+  assert.equal(sentRequest(store), 'r-2')
+  clearSentMessages(store)
+  assert.equal(store.get(page), undefined)
 })

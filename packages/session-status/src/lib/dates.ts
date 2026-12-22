@@ -61,3 +61,19 @@ export function formatMonthDay (date: string): string | null {
   const parts = parseDate(date)
   return parts ? `${parts.month}/${parts.day}` : null
 }
+
+// A local time written as YYYY-MM-DD HH:MM (the form build.py writes), shown in the short date and time form of the
+// page's language, such as 2026/12/18 15:10 in Japanese. Text in another form is shown as written.
+export function shortDateTime (text: string, lang?: string): string {
+  const match = /^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})$/.exec(text)
+  if (!match) return text
+  const [year, month, day, hour, minute] = match.slice(1).map(Number)
+  const moment = new Date(year, month - 1, day, hour, minute)
+  if (Number.isNaN(moment.getTime())) return text
+  const locale = lang || globalThis.document?.documentElement?.lang || undefined
+  try {
+    return new Intl.DateTimeFormat(locale, { dateStyle: 'short', timeStyle: 'short' }).format(moment)
+  } catch {
+    return text
+  }
+}

@@ -1,6 +1,6 @@
 <template>
   <div class="flex flex-col gap-4">
-    <div v-for="(f, fi) in flows" :key="fi" class="flex flex-col gap-3 rounded-2xl border border-line bg-panel p-4 md:p-5">
+    <div v-for="(f, fi) in flows" :key="f.key" class="flex flex-col gap-3 rounded-2xl border border-line bg-panel p-4 md:p-5">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="flex min-w-0 flex-wrap items-center gap-1.5"><Category v-if="f.category" :name="f.category" /><Tag v-if="f.tag" :name="f.tag" /></div>
         <span class="font-mono text-xs text-muted">{{ fill(L.processProgress, { done: f.done, total: f.steps.length }) }}</span>
@@ -9,7 +9,7 @@
       <!-- The steps scroll sideways, except while a step is open, so that its panel stays under it. -->
       <div data-steps :class="openIn(fi) ? 'overflow-x-hidden' : 'overflow-x-auto pb-1.5'">
         <ol class="flex w-max">
-          <li v-for="(s, si) in f.steps" :key="si" class="chev-item flex">
+          <li v-for="(s, si) in f.steps" :key="f.stepKeys[si]" class="chev-item flex">
             <button :ref="el => setStep(key(fi, si), el)" :id="uid + '-step-' + fi + '-' + si" type="button" class="chev hover:brightness-95" :class="[TONES[s.tone].chip, lit(fi, si) ? 'is-lit' : '']" :aria-expanded="isOpen(fi, si)" :aria-controls="isOpen(fi, si) ? uid + '-step-panel-' + fi : undefined" :aria-label="fill(L.processStepOpen, { n: si + 1, step: s.task, state: s.stateLabel })" @mousedown.prevent @click="toggle(fi, si)" @mouseenter="hover = key(fi, si)" @mouseleave="hover = null">
               <span class="flex items-center gap-1.5 text-xs font-medium"><span>{{ s.emoji }}</span><span>{{ s.stateLabel }}</span><span class="-mr-1.5 ml-auto flex gap-1 text-accent"><Icon v-if="s.detail" :node="notebookText" :size="13" /><Icon v-if="hasNote(fi, si)" :node="messageText" :size="13" /></span></span>
               <span class="text-[15px] font-bold text-ink">{{ si + 1 }}. {{ s.task }}</span>
@@ -34,7 +34,7 @@
       </div>
 
       <ul v-if="canWrite && f.noted.length" class="flex flex-col gap-0.5">
-        <li v-for="si in f.noted" :key="si" @mouseenter="hover = key(fi, si)" @mouseleave="hover = null">
+        <li v-for="si in f.noted" :key="f.stepKeys[si]" @mouseenter="hover = key(fi, si)" @mouseleave="hover = null">
           <button type="button" class="step-noted" :class="lit(fi, si) ? 'is-lit' : ''" :aria-label="fill(L.processNoteEdit, { n: si + 1, step: f.steps[si].task })" @mousedown.prevent @click="toggle(fi, si)">
             <span class="shrink-0 rounded-md px-2 py-px text-xs font-medium whitespace-nowrap" :class="TONES[f.steps[si].tone].chip">{{ si + 1 }}. {{ f.steps[si].task }}</span>
             <span class="min-w-0 whitespace-pre-wrap">{{ noteOf(fi, si) }}</span>
@@ -53,8 +53,9 @@ export type ProcessLike = Omit<Process, 'steps'> & { tag?: string; steps: (Omit<
 </script>
 
 <script setup lang="ts">
-import { computed, useId, nextTick, onBeforeUnmount, onMounted, onUnmounted, reactive, ref } from 'vue'
+import { computed, useId, nextTick, onBeforeUnmount, onMounted, onUnmounted, reactive, ref, watch } from 'vue'
 import { fill } from '../lib/blocks.ts'
+import { followItem, itemKeys } from '../lib/keys.ts'
 import { TONES, mapTask } from '../lib/states.ts'
 import Category from '../ui/Category.vue'
 import Tag from '../ui/Tag.vue'
@@ -112,8 +113,27 @@ const openIn = (fi: number): boolean => Boolean(open.value && open.value.startsW
 const openStep = computed(() => open.value ? Number(open.value.split('-')[1]) : 0)
 const lit = (fi: number, si: number): boolean => isOpen(fi, si) || hover.value === key(fi, si)
 
+// A report that arrives can add, remove or move steps. The open step stays open under its new numbers, and closes when it
+// is gone. This runs before the page is drawn again, so that no number points past the end.
+const processName = (p: ProcessLike): string => p.tag ?? p.category ?? ''
+const stepName = (s: ProcessLike['steps'][number]): string => s.id ?? s.step
+function followStep (k: string | null, before: ProcessLike[], after: ProcessLike[]): string | null {
+  if (!k) return null
+  const [fi, si] = k.split('-').map(Number)
+  const nextProcess = followItem(before, fi, after, processName)
+  if (nextProcess < 0) return null
+  const nextStep = followItem(before[fi].steps, si, after[nextProcess].steps, stepName)
+  return nextStep < 0 ? null : key(nextProcess, nextStep)
+}
+watch(() => props.processes, (after, before) => {
+  open.value = followStep(open.value, before, after)
+  hover.value = followStep(hover.value, before, after)
+  void nextTick(measure)
+})
+
 // A written note is listed under its process with the step's name; the open step's note is in its panel instead.
 const flows = computed(() => props.processes.map((p, fi) => {
+  const stepKeys = itemKeys(p.steps, stepName)
   const steps = p.steps.map(s => {
     // A folded note shows its summary on the step and its text in the open step's panel.
     const note = s.notes
@@ -123,6 +143,8 @@ const flows = computed(() => props.processes.map((p, fi) => {
     return { ...mapTask({ task: s.step, state: s.state }, props.L), detail: s.detail, noteLine, noteText, noteFolded: folded }
   })
   return {
+    key: itemKeys(props.processes, processName)[fi],
+    stepKeys,
     category: p.category,
     tag: p.tag,
     steps,

@@ -2,7 +2,7 @@
   <section v-if="items.length" class="flex flex-col gap-3" :aria-labelledby="hideHeading ? undefined : headingId" :aria-label="hideHeading ? label : undefined">
     <SectionHeading :id="headingId" :icon="packageIcon" :label="label" :hidden="hideHeading" />
     <div :class="layout === 'grid' ? 'grid gap-3 [grid-template-columns:repeat(auto-fit,minmax(min(100%,16rem),1fr))]' : 'flex flex-col overflow-hidden rounded-xl border border-line bg-panel'">
-      <div v-for="(item, i) in items" :key="i" class="wk-note-host flex flex-col" @click="comments.clickItem($event, deliverablePlace(item, scope).key)" :class="layout === 'grid' ? 'rounded-xl border border-line bg-panel' : 'border-t border-line first:border-t-0'">
+      <div v-for="(item, i) in items" :key="rowKeys[i]" class="wk-note-host flex flex-col" @click="comments.clickItem($event, deliverablePlace(item, scope).key)" :class="layout === 'grid' ? 'rounded-xl border border-line bg-panel' : 'border-t border-line first:border-t-0'">
         <component
           :is="linkRow(item) ? 'a' : 'div'"
           :href="linkRow(item) ? item.href : undefined"
@@ -37,8 +37,9 @@ import SectionHeading from '../ui/SectionHeading.vue'
 import Tag from '../ui/Tag.vue'
 import CommentSpot from '../answers/CommentSpot.vue'
 import { useComments } from '../answers/useComments.ts'
-import { deliverablePlace } from '../answers/comments.ts'
+import { deliverableCommentId, deliverablePlace } from '../answers/comments.ts'
 import { fill } from '../lib/blocks.ts'
+import { itemKeys } from '../lib/keys.ts'
 import externalLink from 'lucide/dist/esm/icons/external-link.mjs'
 import packageIcon from 'lucide/dist/esm/icons/package.mjs'
 import appWindow from 'lucide/dist/esm/icons/app-window.mjs'
@@ -66,6 +67,7 @@ const props = withDefaults(defineProps<{ items?: Deliverable[]; hideHeading?: bo
   messages: undefined
 })
 const comments = useComments({ messages: () => props.messages })
+const rowKeys = computed(() => itemKeys(props.items, deliverableCommentId))
 
 const headingId = computed(() => props.id || 'h-deliverables')
 const label = computed(() => props.heading || props.L.deliverables || '')

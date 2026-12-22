@@ -38,3 +38,10 @@ test('todayIso writes the local calendar day', () => {
   assert.equal(todayIso(new Date(2026, 11, 11, 23, 59)), '2026-12-11')
   assert.equal(todayIso(new Date(2026, 0, 2, 0, 0)), '2026-01-02')
 })
+
+test('a time asked is shown in the short form of the language', async () => {
+  const { shortDateTime } = await import('../src/lib/dates.ts')
+  assert.equal(shortDateTime('2026-12-18 15:10', 'ja'), '2026/12/18 15:10')
+  assert.equal(shortDateTime('2026-12-18 15:10', 'en-US'), '12/18/26, 3:10 PM')
+  assert.equal(shortDateTime('yesterday', 'ja'), 'yesterday')
+})

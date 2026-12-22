@@ -10,7 +10,7 @@ Install it from npm:
 npm install @wakariyasu/session-status
 ```
 
-Or load it from a CDN such as jsDelivr (`https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.5.0/dist/index.js`). The package is an ES module that imports its dependencies and its language packs by name. The page that loads it resolves those names, for example with an import map that points each name to a file of the version in `dependencies` of this package's `package.json`, served from a CDN or from any other place:
+Or load it from a CDN such as jsDelivr (`https://cdn.jsdelivr.net/npm/@wakariyasu/session-status@0.6.0/dist/index.js`). The package is an ES module that imports its dependencies and its language packs by name. The page that loads it resolves those names, for example with an import map that points each name to a file of the version in `dependencies` of this package's `package.json`, served from a CDN or from any other place:
 
 ```html
 <script type="importmap">
@@ -119,13 +119,15 @@ Keep the elements out of an element that a Vue app mounts: Vue's template compil
 | `EffortsIndex`, `Effort` | `efforts`, or `effort`, `index`, `total`, `today`, `L` | The index of efforts, and one effort with its sections |
 | `Custom`, `Callout` | `heading`, `icon`, `markdown`, `html`, `callout`; `tone`, `text` | A section of your own; a highlighted box |
 | `DateChip`, `Tag`, `Fold` | `date`, `today`; `name`, `kind`, `hue`; `summary`, `open` | A date with its nearness, a label, a fold |
-| `AnswerSheet`, `ReplyTray` | `text`, `open`, `countText`, `L`; `v-model`, `copyLabel`, `copied`, `countText`, `L` | The answer text, and the bar at the bottom with the message box and the copy button |
+| `AnswerSheet`, `ReplyTray` | `text`, `open`, `countText`, `L`; `v-model`, `copyLabel`, `copied`, `countText`, `L`, `sendMode`, `sending`, `sent` | The answer text, and the bar at the bottom with the message box, the copy button and the send button |
 
 Section components also take `heading`, `id` and `hideHeading`. The package also exports helpers: `renderMarkdown`, `buildAnswerText`, `copyAndRecord`, the deadline functions (`collectDeadlines`, `groupDeadlines`, `timelineRows` and others), and the store (`getStore`, `PageStore`). Their types come with the package.
 
 ## What the page saves
 
 The answers a reader has entered and not yet sent (chosen options, messages, instructions to an effort and the message at the bottom) are kept in one store shared by the page, the elements and the components. The store saves them in the browser's `localStorage` under the report's `pageId` (a default name when there is none), reads them back when the page opens and keeps the answers of items that still exist; the drafts of an item that is gone are dropped, and the tray says so. Messages that were in a copied answer text are cleared when the page opens with an updated report, because the agent has received them; a message changed after the copy stays. A browser that cannot store tells the reader that an update clears the drafts.
+
+On a Claude artifact that declares `db`, `user` and `comments: {}`, the bar sends the answers to the owner's session instead of copying them. The page follows the protocol of [`building-reactive-artifacts`](https://github.com/kulikala/building-reactive-artifacts): it saves the answers as a request in `requests/<user id>`, sends a comment naming the request, and shows the state the session writes to `status/<user id>` (received, working, done or failed). It shows the answers as applied once the status is done and the `revision` of `reports/<pageId>` has reached the `revision` in the status, when the status gives one. When no status arrives within 90 seconds, or no session can receive comments, the bar copies the answers, which then end with the request id and where to record the result; a later status brings the send button back. A viewer who is not the owner copies the answers to send to the owner. With a database, the page also draws each report written to `reports/<pageId>`, changing only what differs, and until the database confirms the latest report it keeps saved answers to items that the built-in report lacks. The waits can be shortened for tests with `wakariyasuPage.waits` (`receiptMs`, `sendMs`, `doneShownMs`).
 
 Where the host gives the page a database for each user, as an artifact host can, the store also saves the state there, in the document `wakariyasu-<pageId>` under `data/users/<the user's id>/`, so that the answers follow the user to another device; the newer value of each item wins. The page looks for the database through `window.claude`, and without one it works from `localStorage` alone. The host must allow each user to read and write only their own folder. `getStore({ pageId, db, storage, labels, lang, standalone })` creates the store before the first part draws; `db: null` turns the database off.
 

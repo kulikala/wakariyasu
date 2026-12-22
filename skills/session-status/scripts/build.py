@@ -64,6 +64,8 @@ TEXT_FIELDS = ('goal', 'instruction')
 # schemaVersion is read as version 1, the format in which the agent wrote the time as asOf. A report of version 1 or 2 is
 # read as version 3 with warnings; the page always gets version 3.
 SCHEMA_VERSION = 3
+# The time a decision was first put on the page, in the form of build_time.
+ASKED = re.compile(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}')
 # asOf is deprecated: make_html replaces it with the time of the build. It stays accepted so older reports still build.
 LEGACY_TOP_KEYS = {'schemaVersion', 'title', 'lang', 'asOf', *TEXT_FIELDS, 'status', 'tasks', 'processes', 'sections', 'decisions'}
 TOP_KEYS = {'schemaVersion', 'title', 'lang', 'asOf', 'labels', 'efforts', 'sections', 'pageId'}
@@ -332,8 +334,10 @@ def check_options(options, where, letters=None):
 def check_decision_item(decision, where, decision_ids, decision_numbers):
     if not isinstance(decision, dict):
         raise ReportError(f'{where} must be an object')
-    check_keys(decision, {'id', 'number', 'tag', 'question', 'context', 'multiple', 'options', 'groups'}, where)
+    check_keys(decision, {'id', 'number', 'tag', 'question', 'context', 'multiple', 'options', 'groups', 'asked'}, where)
     text(decision.get('id'), f'{where}.id', required=True)
+    if 'asked' in decision and not (isinstance(decision['asked'], str) and ASKED.fullmatch(decision['asked'])):
+        raise ReportError(f'{where}.asked must be a time written as YYYY-MM-DD HH:MM')
     decision_id = decision.get('id')
     if decision_id in decision_ids:
         raise ReportError(f'{where}.id {decision_id!r} is used twice in the page')
@@ -676,6 +680,53 @@ def build_time(now=None):
     return (now or datetime.now().astimezone()).strftime('%Y-%m-%d %H:%M')
 
 
+def report_decisions(report):
+    """Every decision of a version 3 report, in the page's sections and in the efforts' sections."""
+    if not isinstance(report, dict):
+        return []
+    sections = list(report.get('sections') or [])
+    for effort in report.get('efforts') or []:
+        if isinstance(effort, dict):
+            sections += effort.get('sections') or []
+    return [d for section in sections if isinstance(section, dict) and section.get('type') == 'decisions'
+            for d in section.get('decisions') or [] if isinstance(d, dict)]
+
+
+def stamp_decisions(report, now=None):
+    """Give each decision without `asked` the time of the build, the time it is first put on the page. Returns the
+    numbers of the decisions stamped."""
+    stamped = []
+    for decision in report_decisions(report):
+        if 'asked' not in decision:
+            decision['asked'] = build_time(now)
+            stamped.append(decision.get('number'))
+    return stamped
+
+
+def stamp_as_of(report, warnings, now=None):
+    """Set asOf to the time of the build; an asOf the report gave, if different, is replaced with a warning."""
+    given, report['asOf'] = report.get('asOf'), build_time(now)
+    if given is not None and given != report['asOf']:
+        warnings.append(f'asOf is deprecated: "{given}" was replaced with the time of the build, {report["asOf"]}; leave asOf out')
+
+
+def load_report(raw, warnings):
+    """The report in the JSON text raw. Only a version 1 or 2 report is read loosely; a version 3 report is read exactly
+    as written."""
+    report = loose.parse(raw, warnings)
+    if isinstance(report, dict):
+        version = report.get('schemaVersion', 1)
+        if isinstance(version, int) and not isinstance(version, bool) and version < SCHEMA_VERSION:
+            report = loose.normalize(report, warnings)
+    return report
+
+
+def db_document(drawn):
+    """The part of the database document reports/<pageId> that build.py makes: the report as the page draws it, and the
+    version of the page package."""
+    return {'report': drawn, 'package': PACKAGE_VERSION}
+
+
 def make_html(report, template, labels=None, artifact=False, dev_package=None, warnings=None, now=None, fragment=False):
     """Build the page. labels is the complete set of words for the report's language (default: English).
 
@@ -691,9 +742,7 @@ def make_html(report, template, labels=None, artifact=False, dev_package=None, w
     labels = labels or labels_module.english()
     warnings = [] if warnings is None else warnings
     report = prepare(report, warnings)
-    given, report['asOf'] = report.get('asOf'), build_time(now)
-    if given is not None and given != report['asOf']:
-        warnings.append(f'asOf is deprecated: "{given}" was replaced with the time of the build, {report["asOf"]}; leave asOf out')
+    stamp_as_of(report, warnings, now)
     for marker in ('<!--__BODY__-->', '<!--__IMPORTMAP__-->', '<!--__PACKED__-->', '__LANG__', '__TITLE__'):
         if template.count(marker) != 1:
             raise ReportError(f'the template must contain {marker} exactly once')
@@ -819,18 +868,19 @@ def main(argv=None):
     try:
         raw = sys.stdin.read() if args.report == '-' else Path(args.report).read_text(encoding='utf-8')
         warnings = []
-        report = loose.parse(raw, warnings)
-        # Only a version 1 or 2 report is read loosely; a version 3 report is read exactly as written.
-        if isinstance(report, dict):
-            version = report.get('schemaVersion', 1)
-            if isinstance(version, int) and not isinstance(version, bool) and version < SCHEMA_VERSION:
-                report = loose.normalize(report, warnings)
+        report = load_report(raw, warnings)
         template = args.template.read_text(encoding='utf-8')
         lang = report.get('lang') if isinstance(report, dict) and isinstance(report.get('lang'), str) else None
         labels = labels_module.resolve(lang, labels_module.read(args.labels) if args.labels else None, 'build.py')
         if args.check:
             prepare(report, warnings)
         else:
+            # A decision new to the report gets the time it is first put on the page. The time is written back into the
+            # report file, which the session reuses for every later report, so that it stays the time first asked.
+            if isinstance(report, dict) and report.get('schemaVersion') == SCHEMA_VERSION:
+                prepare(json.loads(json.dumps(report)), [])
+                if stamp_decisions(report) and args.report != '-':
+                    Path(args.report).write_text(json.dumps(report, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
             # make_html reads the report again; keep only the warnings that reading adds (asOf).
             more = []
             page = make_html(report, template, labels, args.artifact, args.dev_package, more, fragment=args.fragment)

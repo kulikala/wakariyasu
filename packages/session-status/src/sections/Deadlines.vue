@@ -28,7 +28,7 @@
           <span>{{ bucketLabel(g.bucket) }}</span><span class="text-xs font-normal text-muted">{{ countText(g.items.length) }}</span>
         </h3>
         <div class="flex flex-col">
-          <div v-for="(item, i) in g.items" :key="i" class="wk-note-host read-card -mx-1.5 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-1 rounded-md border-t border-dashed border-line px-1.5 py-1.5 text-[0.9rem] first:border-t-0 hover:bg-[color-mix(in_oklab,var(--color-accent)_6%,transparent)]" :class="[comments.canWrite.value ? 'cursor-pointer' : '', comments.isOpen(placeOf(item).key) ? 'is-open' : '']" @click="comments.clickItem($event, placeOf(item).key)">
+          <div v-for="(item, i) in g.items" :key="g.keys[i]" class="wk-note-host read-card -mx-1.5 grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-x-2.5 gap-y-1 rounded-md border-t border-dashed border-line px-1.5 py-1.5 text-[0.9rem] first:border-t-0 hover:bg-[color-mix(in_oklab,var(--color-accent)_6%,transparent)]" :class="[comments.canWrite.value ? 'cursor-pointer' : '', comments.isOpen(placeOf(item).key) ? 'is-open' : '']" @click="comments.clickItem($event, placeOf(item).key)">
             <DateChip :date="item.date" :today="todayValue" :L="L" />
             <span class="min-w-0 break-words font-semibold">{{ item.text }}</span>
             <div v-if="item.notes" class="col-start-2 text-[0.84rem] leading-relaxed text-muted">
@@ -40,7 +40,7 @@
             </span>
             <div v-if="comments.canWrite.value" class="col-start-2 flex flex-col items-start gap-1.5">
               <CommentButton :comments="comments" :at="placeOf(item).key" :controls="fieldId('board', g.bucket, i)" :item-label="item.text" :L="L" />
-              <CommentField class="w-full" :comments="comments" :at="placeOf(item).key" :id="fieldId('board', g.bucket, i)" :label="fill(L.messageLabel || '{item}', { item: item.text })" :placeholder="L.messagePlaceholder" />
+              <CommentField class="w-full" :comments="comments" :at="placeOf(item).key" :id="fieldId('board', g.bucket, i)" :label="fill(L.messageLabel || '{item}', { item: item.text })" :placeholder="L.messagePlaceholder" :L="L" />
             </div>
           </div>
         </div>
@@ -60,7 +60,7 @@
           <tr>
             <th scope="colgroup" :colspan="severalEfforts ? 3 : 2" class="border-t border-line bg-[color-mix(in_oklab,var(--color-sunk)_60%,var(--color-panel))] px-3 py-1 text-[0.75rem] font-bold tracking-[0.08em]" :class="g.bucket === 'past' ? 'text-problem' : 'text-muted'">{{ fill(L.deadlineGroup || '{bucket} ({n})', { bucket: bucketLabel(g.bucket), n: g.items.length }) }}</th>
           </tr>
-          <tr v-for="(item, i) in g.items" :key="i" class="wk-note-host read-row border-t border-line align-top hover:bg-[color-mix(in_oklab,var(--color-accent)_6%,transparent)]" :class="comments.isOpen(placeOf(item).key) ? 'is-open' : ''" @click="comments.clickItem($event, placeOf(item).key)">
+          <tr v-for="(item, i) in g.items" :key="g.keys[i]" class="wk-note-host read-row border-t border-line align-top hover:bg-[color-mix(in_oklab,var(--color-accent)_6%,transparent)]" :class="comments.isOpen(placeOf(item).key) ? 'is-open' : ''" @click="comments.clickItem($event, placeOf(item).key)">
             <td class="whitespace-nowrap px-3 py-2" :class="g.bucket === 'past' ? 'shadow-[inset_3px_0_0_var(--color-problem)]' : ''"><DateChip :date="item.date" :today="todayValue" :L="L" /></td>
             <td class="min-w-[14rem] px-3 py-2">
               <div class="flex flex-col items-start gap-1">
@@ -70,7 +70,7 @@
                   <RichText v-else :text="item.notes" />
                 </div>
                 <CommentButton :comments="comments" :at="placeOf(item).key" :controls="fieldId('list', g.bucket, i)" :item-label="item.text" :L="L" />
-                <CommentField class="w-full" :comments="comments" :at="placeOf(item).key" :id="fieldId('list', g.bucket, i)" :label="fill(L.messageLabel || '{item}', { item: item.text })" :placeholder="L.messagePlaceholder" />
+                <CommentField class="w-full" :comments="comments" :at="placeOf(item).key" :id="fieldId('list', g.bucket, i)" :label="fill(L.messageLabel || '{item}', { item: item.text })" :placeholder="L.messagePlaceholder" :L="L" />
               </div>
             </td>
             <td v-if="severalEfforts" class="whitespace-nowrap px-3 py-2"><span v-if="effortName(item)" class="inline-flex items-center gap-1.5"><span class="inline-block size-2.5 flex-none rounded-[3px]" :style="{ background: effortSwatch(item) }" aria-hidden="true"></span><span>{{ effortLabel(item) }}</span></span></td>
@@ -158,6 +158,7 @@ import { deadlinePlace } from '../answers/comments.ts'
 import { isFoldedText } from '../lib/parts.ts'
 import SectionHeading from '../ui/SectionHeading.vue'
 import { fill } from '../lib/blocks.ts'
+import { itemKeys } from '../lib/keys.ts'
 import { pickList } from '../lib/options.ts'
 import { daysFromToday, formatMonthDay, todayIso } from '../lib/dates.ts'
 import { collectDeadlines, groupDeadlines, hasSeveralEfforts, initialScroll, isWeekend, timelineLanes, timelineRange, weekdayOf } from '../lib/deadlines.ts'
@@ -230,7 +231,7 @@ const label = computed(() => props.heading || props.L.deadlines || '')
 const todayValue = computed(() => props.today || todayIso())
 const all = computed(() => collectDeadlines(props.items, props.efforts))
 const severalEfforts = computed(() => props.showEffort ?? hasSeveralEfforts(all.value))
-const groups = computed(() => groupDeadlines(all.value, todayValue.value))
+const groups = computed(() => groupDeadlines(all.value, todayValue.value).map(g => ({ ...g, keys: itemKeys(g.items, item => placeOf(item).key) })))
 const range = computed(() => timelineRange(all.value, todayValue.value, TAIL))
 const trackWidth = computed(() => range.value.days.length * COL)
 const effortOrder = computed(() => props.efforts.map(e => e.id))

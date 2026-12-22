@@ -173,6 +173,10 @@ function toStorageError (error: unknown): Error {
 export interface DbAdapter {
   read (): Promise<{ exists: boolean; data?: unknown }>
   write (doc: unknown): Promise<void>
+  // The document's path in the artifact database, when the adapter is the host's.
+  path?: string
+  // Calls next with the document's data each time it changes; returns a function that stops listening.
+  subscribe? (next: (data: unknown) => void): () => void
 }
 
 // Where the database comes from: an adapter, a function that finds one (it may find none), or null for no database.
@@ -192,6 +196,7 @@ function timed<T> (promise: Promise<T> | T, ms: number = HOST_TIMEOUT_MS): Promi
 interface HostRef {
   get (): Promise<{ exists: boolean; data (): unknown }>
   set (doc: unknown): Promise<unknown>
+  onSnapshot? (next: (snap: { exists: boolean; data (): unknown }) => void, error?: (e: unknown) => void): () => void
 }
 interface HostApi {
   use?: (name: string) => Promise<unknown>
@@ -209,15 +214,20 @@ export async function artifactDb (saveName: string, host: unknown = (globalThis 
     const id = await timed(user.id())
     if (!id) return null
     const docName = saveName.startsWith('wakariyasu-') ? saveName : 'wakariyasu-' + saveName
-    const ref = db.doc('data/users/' + encodeURIComponent(id) + '/' + encodeURIComponent(docName))
+    const path = 'data/users/' + encodeURIComponent(id) + '/' + encodeURIComponent(docName)
+    const ref = db.doc(path)
     return {
+      path,
       async read () {
         const snap = await timed(ref.get())
         return snap.exists ? { exists: true, data: snap.data() } : { exists: false }
       },
       async write (doc: unknown) {
         await timed(ref.set(doc))
-      }
+      },
+      subscribe: typeof ref.onSnapshot === 'function'
+        ? next => ref.onSnapshot!(snap => { if (snap.exists) next(snap.data()) }, () => {})
+        : undefined
     }
   } catch {
     return null
@@ -272,6 +282,9 @@ export function decisionId (decision: { id?: string; number: number }): string {
   return decision.id ?? String(decision.number)
 }
 
+// The key whose value is the time the answers last sent or copied were taken, in milliseconds.
+export const SENT_AT_KEY = stateKey(null, 'sent', 'at')
+
 export function decisionKey (scope: string | null | undefined, id: string | number): string {
   return stateKey(scope, 'decision', id)
 }
@@ -312,6 +325,8 @@ export function showInput (standalone: boolean, attribute: boolean | undefined):
   return attribute === undefined ? !standalone : attribute
 }
 
+const sentTime = (value: StateValue | undefined): number => typeof value === 'string' && Number(value) > 0 ? Number(value) : -1
+
 export class PageStore {
   // The name in the browser storage. It is fixed when the store is made, so that the parts of one page agree.
   readonly name: string
@@ -330,6 +345,12 @@ export class PageStore {
   // The keys written or removed since load() was called. A restored value never replaces one of them.
   private touched: Set<string> | null = null
   private live = new Set<string>()
+  // While the page may still show an older report than the reader's answers belong to, the saved entries of items it does
+  // not have are held here instead of being dropped (load, follow).
+  private provisional = false
+  private readonly held = new Map<string, SavedEntry>()
+  // What the database document held when it was last read, for items that a later report adds.
+  private remote: Record<string, SavedEntry> = {}
   // The time each key was last changed, and the time each removed key was removed (a tombstone).
   private readonly times = new Map<string, number>()
   private readonly tombstones = new Map<string, number>()
@@ -378,6 +399,11 @@ export class PageStore {
     if (options.labels) this.labels = { ...this.labels, ...options.labels }
     if (options.lang) this.lang = options.lang
     if (options.standalone !== undefined) this.standalone = options.standalone
+  }
+
+  // The time on the clock that stamps the changes.
+  time (): number {
+    return this.now()
   }
 
   get (key: string): StateValue | undefined {
@@ -452,6 +478,8 @@ export class PageStore {
     const entry = this.entries.get(key)
     if (!entry) return undefined
     if (entry.sentState === undefined || entry.sentState === effortState) return entry
+    // The state may come from an older report than the one the instruction was sent on.
+    if (this.provisional) return undefined
     // No emit: this runs while a part renders, and the caller already gets "no instruction".
     this.entries.delete(key)
     this.times.delete(key)
@@ -480,10 +508,12 @@ export class PageStore {
   // artifact database in the background (whenDbSettled). Keys that the current page no longer has are dropped from the
   // screen and from localStorage, and a dropped key that held a draft adds the discarded-answers notice, once per key.
   // The caller passes the keys of the current page. The read runs in the same queue as the saves, and a key that was
-  // written after load() was called keeps the value it has.
-  load (liveKeys: Iterable<string>): Promise<RestoreResult> {
+  // written after load() was called keeps the value it has. With provisional, the report may be older than the saved
+  // state: nothing is dropped until follow() gives the keys of the latest report.
+  load (liveKeys: Iterable<string>, options: { provisional?: boolean } = {}): Promise<RestoreResult> {
     if (this.loaded) return Promise.resolve({ restored: 0, discarded: 0, discardedWithAnswers: 0, saved: false })
     this.loaded = true
+    this.provisional = options.provisional ?? false
     const live = new Set(liveKeys)
     this.live = live
     const touched = new Set<string>()
@@ -498,6 +528,32 @@ export class PageStore {
     }).finally(() => { if (this.touched === touched) this.touched = null })
   }
 
+  // Takes the keys of the latest report. Saved entries of items it adds are put back, and those of items it no longer has
+  // are dropped as in load(). It runs in the same queue as the saves, after a load() asked for before it.
+  follow (liveKeys: Iterable<string>): Promise<void> {
+    const live = new Set(liveKeys)
+    const run = this.pending.then(async () => {
+      this.live = live
+      this.provisional = false
+      for (const [key, entry] of [...this.held]) {
+        this.held.delete(key)
+        if (!live.has(key)) this.noteDiscarded(key, entry)
+        else if (!this.changedHere.has(key) && entryTime(entry) > this.timeOf(key)) this.take(key, entry)
+      }
+      for (const [key, entry] of [...this.entries]) {
+        if (live.has(key)) continue
+        this.noteDiscarded(key, { ...entry, updatedAt: this.times.get(key) ?? 0 })
+        this.entries.delete(key)
+        this.times.delete(key)
+      }
+      this.applyRemote(this.remote)
+      this.emit()
+      await this.writeNow()
+    })
+    this.pending = run.catch(() => undefined)
+    return run
+  }
+
   // Resolves when the first read of the database has finished, whether or not it worked.
   whenDbSettled (): Promise<void> {
     return this.dbPhase
@@ -509,9 +565,10 @@ export class PageStore {
     return this.tombstones.get(key) ?? -1
   }
 
-  // Tells the tray about a dropped key that held a draft, once per key.
-  private noteDiscarded (key: string, entry: SavedEntry): boolean {
-    if (!('value' in entry) || !holdsDraft({ value: entry.value })) return false
+  // Tells the tray about a dropped key that held a draft, once per key. An answer that was sent as it stands is no draft:
+  // the item left because the session acted on it.
+  private noteDiscarded (key: string, entry: SavedEntry, sentAt = sentTime(this.get(SENT_AT_KEY))): boolean {
+    if (!('value' in entry) || !holdsDraft({ value: entry.value }) || entry.updatedAt <= sentAt) return false
     if (!this.shown.has(key)) {
       this.shown.add(key)
       this.addNotice('discarded-answers')
@@ -545,6 +602,8 @@ export class PageStore {
 
     const result: RestoreResult = { restored: 0, discarded: 0, discardedWithAnswers: 0, saved: true }
     const shownBefore = this.shown.size
+    const sent = parsed.entries[SENT_AT_KEY]
+    const sentAt = Math.max(sentTime(this.get(SENT_AT_KEY)), sent && 'value' in sent ? sentTime(sent.value) : -1)
     for (const [key, entry] of Object.entries(parsed.entries)) {
       if (live.has(key)) {
         if (touched.has(key)) continue
@@ -563,9 +622,10 @@ export class PageStore {
         result.restored++
         continue
       }
+      if (this.provisional) { this.held.set(key, entry); continue }
       if ('deletedAt' in entry) continue
       result.discarded++
-      if (this.noteDiscarded(key, entry)) result.discardedWithAnswers++
+      if (this.noteDiscarded(key, entry, sentAt)) result.discardedWithAnswers++
     }
     if (result.restored) this.emit()
     // Write the pruned (and converted) state back, so that the dropped keys do not return on the next load.
@@ -583,7 +643,7 @@ export class PageStore {
   }
 
   private snapshot (): Record<string, SavedEntry> {
-    const entries: Record<string, SavedEntry> = {}
+    const entries: Record<string, SavedEntry> = Object.fromEntries(this.held)
     const limit = this.now() - PRUNE_AFTER_MS
     for (const [key, at] of this.tombstones) if (at >= limit && !this.entries.has(key)) entries[key] = { deletedAt: at }
     for (const [key, entry] of this.entries) {
@@ -647,24 +707,30 @@ export class PageStore {
     return parsed.entries
   }
 
+  // Puts one saved entry into memory in place of what the key holds.
+  private take (key: string, entry: SavedEntry): void {
+    if ('deletedAt' in entry) {
+      this.entries.delete(key)
+      this.times.delete(key)
+      this.tombstones.set(key, entry.deletedAt)
+    } else {
+      this.entries.set(key, entry.sentState === undefined ? { value: entry.value } : { value: entry.value, sentState: entry.sentState })
+      this.times.set(key, entry.updatedAt)
+      this.tombstones.delete(key)
+    }
+  }
+
   // Takes what the database document holds into memory: for each key of this page, the newer of the two. The result is
   // applied in one emit. A key this screen changed since it was opened keeps its value, whatever the clocks say. A key the
   // page does not have is left in the document and never shown, and never tells the tray.
   private applyRemote (remote: Record<string, SavedEntry>): boolean {
+    this.remote = remote
     let changed = false
     for (const [key, entry] of Object.entries(remote)) {
       if (!this.live.has(key)) continue
       if (this.changedHere.has(key)) continue
       if (entryTime(entry) <= this.timeOf(key)) continue
-      if ('deletedAt' in entry) {
-        this.entries.delete(key)
-        this.times.delete(key)
-        this.tombstones.set(key, entry.deletedAt)
-      } else {
-        this.entries.set(key, entry.sentState === undefined ? { value: entry.value } : { value: entry.value, sentState: entry.sentState })
-        this.times.set(key, entry.updatedAt)
-        this.tombstones.delete(key)
-      }
+      this.take(key, entry)
       changed = true
     }
     if (changed) {

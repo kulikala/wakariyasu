@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {
+import { SENT_AT_KEY,
   DEFAULT_PAGE_ID,
   GLOBAL_STORE_KEY,
   LocalStorageAdapter,
@@ -394,4 +394,61 @@ test('a key removed after load was called stays removed', async () => {
   await loading
   await after.flush()
   assert.equal(after.get(key), undefined)
+})
+
+test('while the report may be an older one, saved entries of items it lacks wait for the latest report', async () => {
+  const storage = new MemoryStorage()
+  const before = new PageStore({ pageId: 'p1', storage })
+  before.set(decisionKey(null, 'new'), { choice: 'A', note: '' })
+  before.set(decisionKey(null, 'gone'), { choice: 'B', note: '' })
+  before.set(instructionKey('e1'), 'stop', { sentState: 'run' })
+  await before.flush()
+
+  const after = new PageStore({ pageId: 'p1', storage })
+  await after.load([decisionKey(null, 'old'), instructionKey('e1')], { provisional: true })
+  assert.deepEqual(after.notices, [])
+  // The older report gives the effort another state, which does not withdraw the instruction.
+  assert.equal(after.activeInstruction('e1', 'wait'), undefined)
+  after.set(messageKey(null, 'page'), 'typed meanwhile')
+  await after.flush()
+  assert.deepEqual(savedOf(storage, 'p1').entries[decisionKey(null, 'new')].value, { choice: 'A', note: '' })
+
+  await after.follow([decisionKey(null, 'new'), instructionKey('e1'), messageKey(null, 'page')])
+  assert.deepEqual(after.get(decisionKey(null, 'new')), { choice: 'A', note: '' })
+  assert.equal(after.get(decisionKey(null, 'gone')), undefined)
+  assert.deepEqual(after.notices, ['discarded-answers'])
+  assert.equal(after.activeInstruction('e1', 'run')?.value, 'stop')
+  assert.equal(after.get(messageKey(null, 'page')), 'typed meanwhile')
+})
+
+test('a later report drops the answers of the items it no longer has', async () => {
+  const storage = new MemoryStorage()
+  const store = new PageStore({ pageId: 'p1', storage })
+  await store.load([taskKey(null, 'a'), taskKey(null, 'b')])
+  store.set(taskKey(null, 'a'), 'one')
+  store.set(taskKey(null, 'b'), 'two')
+  await store.follow([taskKey(null, 'b'), taskKey(null, 'c')])
+  assert.equal(store.get(taskKey(null, 'a')), undefined)
+  assert.equal(store.get(taskKey(null, 'b')), 'two')
+  assert.deepEqual(Object.keys(savedOf(storage, 'p1').entries), [taskKey(null, 'b')])
+})
+
+test('an answer that was sent leaves with its item without a notice; one changed after the send does not', async () => {
+  let now = 1000
+  const storage = new MemoryStorage()
+  const store = new PageStore({ pageId: 'p1', storage, now: () => now })
+  const keys = [decisionKey(null, 'sent'), decisionKey(null, 'later'), SENT_AT_KEY]
+  await store.load(keys)
+  store.set(keys[0], { choice: 'A', note: '' })
+  store.set(keys[1], { choice: 'A', note: '' })
+  now = 2000
+  store.set(SENT_AT_KEY, String(store.time()))
+  await store.follow([keys[1], SENT_AT_KEY])
+  assert.deepEqual(store.notices, [])
+  now = 3000
+  store.set(keys[1], { choice: 'B', note: '' })
+  await store.flush()
+  const reopened = new PageStore({ pageId: 'p1', storage, now: () => now })
+  await reopened.load([SENT_AT_KEY])
+  assert.deepEqual(reopened.notices, ['discarded-answers'])
 })

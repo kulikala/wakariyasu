@@ -444,3 +444,18 @@ test('artifactDb asks the host for the database and the user, and treats every f
   assert.equal(await artifactDb('p', { use: async () => { throw new Error('no') } }), null)
   assert.equal(await artifactDb('p', { use: async (name: string) => name === 'db' ? { doc: () => ({}) } : { id: async () => '' } }), null)
 })
+
+test('an answer in the database to an item that only the latest report has is shown once that report arrives', async () => {
+  const db = new FakeDb()
+  const a = device(db)
+  await open(a, [D1])
+  a.store.set(D1, { choice: 'A', note: '' })
+  await a.store.flushDb()
+
+  const b = device(db)
+  await b.store.load([K1], { provisional: true })
+  await b.store.whenDbSettled()
+  assert.equal(b.store.get(D1), undefined)
+  await b.store.follow([K1, D1])
+  assert.deepEqual(b.store.get(D1), { choice: 'A', note: '' })
+})

@@ -148,6 +148,8 @@ export interface DecisionItem {
   options?: DecisionOption[]
   // Several lists of options in one question, each answered on its own, in place of options.
   groups?: DecisionGroup[]
+  // The time the decision was first put on the page, YYYY-MM-DD HH:MM. build.py writes it.
+  asked?: string
 }
 
 // One list of options in a question that has several. Letters differ across the lists of one question.

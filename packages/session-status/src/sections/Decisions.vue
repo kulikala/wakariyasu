@@ -2,7 +2,7 @@
   <article v-for="d in decisions" :key="decisionId(d)" :id="'decision-' + d.number" class="flex scroll-mt-6 flex-col gap-4" :class="layout === 'plain' ? 'border-t border-line pt-6 first:border-t-0 first:pt-0' : ['read-card rounded-2xl border-2 p-5 transition-colors md:px-7 md:py-6', cardClass(d)]">
     <div class="flex items-center gap-4">
       <span class="flex size-9 shrink-0 items-center justify-center rounded-full bg-decision-soft font-mono text-base font-medium text-decision">{{ d.number }}</span>
-      <div class="flex min-w-0 flex-col items-start gap-1.5"><Category v-if="d.category" :name="d.category" /><h3 class="text-lg font-bold leading-snug [text-wrap:balance]">{{ d.question }}</h3></div>
+      <div class="flex min-w-0 flex-col items-start gap-1.5"><Category v-if="d.category" :name="d.category" /><h3 class="text-lg font-bold leading-snug [text-wrap:balance]">{{ d.question }}</h3><p v-if="d.asked" class="wk-decision-asked m-0 font-mono text-xs text-muted">{{ fill(L.decisionAsked || '{asked}', { asked: shortDateTime(d.asked) }) }}</p></div>
     </div>
 
     <div v-if="d.context" class="max-w-[65ch] text-muted">
@@ -43,6 +43,7 @@
       </component>
     </div>
 
+    <Exchange :keys="[storeKey(d)]" :L="L" />
     <div v-if="showAnswer" class="flex flex-col gap-2">
       <template v-if="!noNote || !hasOptions(d)">
       <label :for="'note-' + d.number" class="text-sm font-medium" :class="hasOptions(d) ? 'text-muted' : ''">{{ hasOptions(d) ? L.noteLabel : L.freeAnswerLabel }}</label>
@@ -67,6 +68,8 @@ export type DecisionView = {
   number: number
   category?: string
   question: string
+  // The time the decision was first put on the page, YYYY-MM-DD HH:MM.
+  asked?: string
   context?: string | { summary: string; text: string }
   multiple?: boolean
   options?: DecisionOptionView[]
@@ -134,7 +137,10 @@ import Category from '../ui/Category.vue'
 import Fold from '../ui/Fold.vue'
 import rotateCcw from 'lucide/dist/esm/icons/rotate-ccw.mjs'
 import { isFoldedText, optionGroups } from '../lib/parts.ts'
+import { fill } from '../lib/blocks.ts'
+import { shortDateTime } from '../lib/dates.ts'
 import { decisionId, decisionKey, getStore, isAnsweredValue } from '../answers/store.ts'
+import Exchange from '../answers/Exchange.vue'
 import type { AnswerValue, Answers, FoldText } from '../lib/types.ts'
 
 const props = withDefaults(defineProps<{

@@ -368,4 +368,18 @@ for code in ('en', 'ja'):
 check('the ja skeleton has the ja state words', '🙋 判断待ち（1）' in skeleton.render(ja) and '## 現在のゴール' in skeleton.render(ja))
 check('the skeleton prints the state words once each', all(skeleton.render(labels).count(f'{e} {labels[k]}') == 1 for e, k in skeleton.STATES))
 
+# A decision without asked gets the time of the build, in the page and in the report file; a decision with one keeps it.
+with tempfile.TemporaryDirectory(prefix='status-asked-') as folder:
+    report = {'schemaVersion': 3, 'title': 'T', 'efforts': [], 'sections': [{'type': 'decisions', 'decisions': [
+        {'id': 'a', 'number': 1, 'question': 'Q1?'},
+        {'id': 'b', 'number': 2, 'question': 'Q2?', 'asked': '2026-01-02 03:04'}]}]}
+    path = Path(folder) / 'r.json'
+    path.write_text(json.dumps(report), encoding='utf-8')
+    done = subprocess.run([sys.executable, '-B', str(SCRIPTS / 'build.py'), str(path), '-o', str(Path(folder) / 'p.html')], capture_output=True, text=True)
+    saved = json.loads(path.read_text(encoding='utf-8'))['sections'][0]['decisions']
+    check('build.py writes the time asked into a new decision of the report file', done.returncode == 0 and re.fullmatch(r'\d{4}-\d{2}-\d{2} \d{2}:\d{2}', saved[0].get('asked', '')) is not None)
+    check('build.py keeps the time asked of a decision that has one', saved[1]['asked'] == '2026-01-02 03:04')
+    path.write_text(json.dumps({**report, 'sections': [{'type': 'decisions', 'decisions': [{'id': 'a', 'number': 1, 'question': 'Q?', 'asked': 'yesterday'}]}]}), encoding='utf-8')
+    check('build.py refuses an asked that is not a time', subprocess.run([sys.executable, '-B', str(SCRIPTS / 'build.py'), str(path), '--check'], capture_output=True, text=True).returncode == 2)
+
 sys.exit(1 if failures else 0)

@@ -26,6 +26,7 @@ dev/build                        Prints asking-template.md and reply-template.md
 dev/test                         Checks the repository's rules
 dev/test-show-changes.py         Test to run after changing build.py and template.html of show-changes (docs/show-changes.md)
 dev/test-session-status.py       Test to run after changing build.py, template.html or a labels.json of session-status (dev/test runs it)
+dev/test-pagedb.py               Test to run after changing pagedb.py of session-status, which prepares the database documents of a published status page (dev/test runs it)
 packages/                        The page packages published to npm: copy-selection, link-card, show-changes and session-status (see "Page packages")
 dev/test-packages.py             Checks that shared/package.json and the package READMEs name the versions in packages/, that the compose-page template's version placeholders have versions, that the page templates keep their short form, and that the words the packages use exist (dev/test runs it)
 dev/vite-lang-files.js           Writes the labels.json of show-changes and session-status into their packages as the modules dist/lang/<code>.js

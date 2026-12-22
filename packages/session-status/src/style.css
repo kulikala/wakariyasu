@@ -133,6 +133,13 @@
   @media (min-width: 48rem) { .step-note { font-size: 0.875rem; } }
   .tray-input { min-height: 2.5rem; overflow-y: auto; overflow-wrap: anywhere; transition: height 0.18s ease; }
   @media (prefers-reduced-motion: reduce) { .tray-input { transition: none; } }
+  /* On a phone the count of answers sits on the line of the exchanges when there are any, to keep the bar low. */
+  .tray-top:has(.wk-tray-exchange) > .tray-count-alone { display: none; }
+  /* The answers the reader came to from the list of the bar, for a moment. */
+  .wk-jumped { outline: 2px solid var(--color-accent); outline-offset: 4px; border-radius: 0.75rem; }
+  .wk-jumped:focus { outline: 2px solid var(--color-accent); }
+  .tray-top:not(:has(*)) { display: none; }
+  @media (min-width: 48rem) { .tray-top:not(:has(.wk-tray-exchange)) { display: none; } }
   @media (hover: hover) {
     .read:hover, .read-row:hover { background-color: color-mix(in oklab, var(--color-accent) 8%, transparent); }
     .read-card:hover { background-color: color-mix(in oklab, var(--color-accent) 5%, var(--color-panel)); }

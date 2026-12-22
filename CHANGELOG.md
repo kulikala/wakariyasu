@@ -5,6 +5,25 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [1.21.0] - 2026-12-22
+
+### Added
+
+- The status page (skill `session-status`) shows when each decision question was first asked.
+- A status page made as a Claude artifact sends your answers to the session that made it with one button, in place of copying and pasting, and shows whether the session has received and applied them. Only the artifact's owner can send; other viewers copy their answers for the owner.
+- A status page made as a Claude artifact updates on screen when the agent updates the report, keeping what you are typing and what you have opened.
+- On a status page made as a Claude artifact, the session replies on the page to the messages you send with your answers. The bar at the bottom of the page lists the replies.
+- When you share a status page made as a Claude artifact, the agent can tell you what each viewer can do at the permission you give them.
+- With the separate skill [`building-reactive-artifacts`](https://github.com/kulikala/building-reactive-artifacts) installed, pages made with the skill `compose-page` send readers' comments and answers to your agent's session and show its response on the open page.
+- Japanese text the agent writes has fewer translated-sounding phrases and words coined during the work.
+
+### Changed
+
+- The agent no longer asks whether to push, release or send something you did not ask for. It mentions what is left, such as commits not yet pushed, once.
+- Documents the agent writes, changelogs and skills included, are shorter.
+- Documents the agent rewrites for a later request in the same session get the same finishing review as newly written ones.
+- In a changelog the agent writes for your tool, the section of the first version is one line that links to the tool's README.
+
 ## [1.20.0] - 2026-12-18
 
 ### Changed
@@ -441,6 +460,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - The rules apply from the start of every session, and `AGENTS.snippet.md` brings them to other agents.
 
+[1.21.0]: https://github.com/kulikala/wakariyasu/compare/v1.20.0...v1.21.0
 [1.20.0]: https://github.com/kulikala/wakariyasu/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/kulikala/wakariyasu/compare/v1.18.1...v1.19.0
 [1.18.1]: https://github.com/kulikala/wakariyasu/compare/v1.18.0...v1.18.1

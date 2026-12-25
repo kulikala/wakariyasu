@@ -5,20 +5,21 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
-## [1.22.0] - 2026-12-25
+## [1.22.0] - 2026-12-26
 
 ### Added
 
-- Ask to make a deck, a page or a report thoroughly clear, and its pages are reviewed by eye and improved again and again, until readers can tell at a glance what each page says and what to decide. This takes time (new skill `clarify-material`).
+- Ask to make a deck, a page or a report thoroughly clear, and its chapters and pages are put in an order that can be followed from the opening, topics told twice are merged, and every page is reviewed by eye and improved again and again, until readers can tell at a glance what it says and what to decide. This takes time (new skill `clarify-material`).
 - Ask to make a UI clearer, and its labels, messages and help are rewritten in the terms that users already know from other products, on every screen (new skill `clarify-ui`).
 
 ### Changed
 
 - Documents and pages say what the matter means for the people who read them and what those people are asked to do, without the steps and tools used to look into it.
+- Documents show what is decided, what is proposed and what is still open apart from each other, with whose decision or proposal it is.
 - When a request does not say who will read a document, the reply says which reader it was written for, so you can correct it.
 - When you point out a problem in one place of a document, the other places with the same problem are fixed too.
 - Pages to be shown while someone speaks carry less text.
-- In Japanese, documents sent to someone outside your organization address the recipient politely and word requests as requests.
+- In Japanese, documents sent to someone outside your organization use honorifics for the recipient's organization and people.
 
 ## [1.21.0] - 2026-12-22
 

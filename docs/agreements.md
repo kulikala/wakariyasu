@@ -82,6 +82,12 @@ An entry belongs here only when the author explicitly specified the fixed part a
 - Kept: the three conditions, including the first 3 seconds and the next 30.
 - Agreement: on 2026-12-24, the author specified these three as what each page of a deck must achieve through repeated review by eye. On 2026-12-25, the author asked for a skill built on that request.
 
+### The story and the structure
+
+- Subject: the "What the material as a whole must achieve" and "Working over the story" sections of `skills/clarify-material/SKILL.md`, and the occasion in "Before the first round"
+- Kept: the skill also reworks the chapters and the order of the pages and removes topics told again in another way. The occasion covers who receives, conveys, reads and speaks to the material and the scene of use. The story is the one that receivers with nothing shared build in their heads while listening, from the opening on, and it is worked over repeatedly.
+- Agreement: on 2026-12-26, the author specified each of these.
+
 ## session-status
 
 ### Tags by effort on tasks

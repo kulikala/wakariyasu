@@ -20,7 +20,7 @@ It covers all the text a product shows its users, wherever that text is kept: la
 
 - When asked to make a UI clearer, collect all its strings before changing any, because an odd label is rarely the only one of its kind. When adding or changing a string in other work, look at the strings about the same thing and at those of the same kind of element, and match them.
 - See the strings where they appear. Where you cannot, take the element and the meaning from the code that uses the string, and tell the user which strings you had to guess.
-- Settle the terms first, as a table of the things the user handles and the term for each in every language the product ships. Look for one word used for several things and several words for one thing. Then rewrite the strings by it.
+- For a whole UI, settle the terms first, as a table of the things the user handles and the term for each in every language the product ships. Look for one word used for several things and several words for one thing. Then rewrite the strings by it.
 - When the user points out one string, find what is wrong with it and fix every string with the same fault, on every screen and in every language.
 - For each language, follow the section for this skill in the `skills.md` of its language pack (in the `lang/` folder of the `writing-rules` skill), if it has one, and check the strings with the `check-terms` skill. The rules for the prose of documents do not apply to strings.
 

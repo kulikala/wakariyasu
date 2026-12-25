@@ -33,8 +33,8 @@ Before you choose the words, settle, from the request and the materials, who rea
   - Documents that agents read and act on (skills, rules, prompts): `writing-instructions.md`
   - The top-level README of a repository that publishes a tool externally: `readme.md`
   - The changelog of a published tool: `changelog.md`
-  - Text that a product shows the people who use it (the labels, messages and help of a screen or a command), including the files that hold it: `ui-text.md`
   - A record of agreements, which lists places in instructions that the user decided reviews leave as they are: `agreements.md`
+- For the text a product shows its users (labels, messages, help), including the files that hold it, use the `clarify-ui` skill instead of the finishing steps below.
 
 ## When you finish writing
 

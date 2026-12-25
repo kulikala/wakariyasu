@@ -51,7 +51,7 @@ for r in writing-to-user writing-documents polishing; do
     printf '%s\n' "$out" | grep -qxF "$(head -1 "skills/writing-rules/rules/$r.md")" || ng "the hook output lacks skills/writing-rules/rules/$r.md"
 done
 printf '%s\n' "$out" | grep -qxF "$(head -1 skills/writing-rules/references/asking.md)" || ng "the hook output lacks skills/writing-rules/references/asking.md"
-for f in readme writing-instructions changelog ui-text; do
+for f in readme writing-instructions changelog; do
     [ -e "skills/writing-rules/references/$f.md" ] || ng "skills/writing-rules/references/$f.md, whose location the hook gives, is missing"
 done
 printf '%s\n' "$out" | grep -q "$ROOT/skills/writing-rules/references/" || ng "the hook output lacks the location of the references"

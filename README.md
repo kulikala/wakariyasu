@@ -77,6 +77,8 @@ wakariyasu is a set of instructions for the agent. **Rules** apply to every repl
 | You want to see changes | "Show me the diff" | `show-changes` | Turns a diff, across repositories if needed, into one page |
 | You want a page to read | "Make it a page" | `compose-page` | Turns a subject (a proposal, a comparison, an explanation, a request to decide) into an HTML page whose structure and look come from that subject and its readers. The page can also ask readers to choose or answer |
 | A page is hard to tell apart | "Make this page clearer" | `clarify-page` | Reviews the labels, boxes, headings, icons and colors of an existing page, and fixes them |
+| Important material has to be clear at a glance | "Keep improving this deck until it's clear" | `clarify-material` | Reviews every page by eye, fixes what does not come across, and looks again, repeating until each page is clear at a glance. Takes time |
+| An app's labels or messages are unclear | "Make the UI labels clearer" | `clarify-ui` | Rewrites labels, messages and help in the terms people know from other products, on every screen |
 | A skill needs checking | "Check this skill" | `clarify-skill` | Checks a skill as instructions for an agent, and rewrites it on request |
 | You want the session written up | "Summarize this session" | `summarize-session` | Writes what the session found, decided or was told, for people who weren't there |
 | You have a transcript | "Pull out the insights" | `extract-insights` | Pulls lessons and facts that others can reuse out of meeting records and documents |

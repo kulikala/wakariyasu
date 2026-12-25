@@ -9,7 +9,8 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Added
 
-- The labels, messages and help that the agent writes for an app's screens or a command use the terms that users already know from other products, and call the same thing by the same name on every screen.
+- Ask to make a deck, a page or a report thoroughly clear, and its pages are reviewed by eye and improved again and again, until readers can tell at a glance what each page says and what to decide. This takes time (new skill `clarify-material`).
+- Ask to make a UI clearer, and its labels, messages and help are rewritten in the terms that users already know from other products, on every screen (new skill `clarify-ui`).
 
 ### Changed
 

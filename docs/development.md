@@ -9,7 +9,7 @@ skills/<name>/SKILL.md           Body of a skill
 skills/<name>/references/        References read only by that skill
 skills/<name>/scripts/           Scripts that skill runs
 skills/writing-rules/rules/      Rules (writing-to-user, writing-documents, polishing)
-skills/writing-rules/references/ References the rules point to (questions for a decision, how to write instructions, how to write a README, how to write a changelog, how to write the text a product shows)
+skills/writing-rules/references/ References the rules point to (questions for a decision, how to write instructions, how to write a README, how to write a changelog)
 skills/writing-rules/lang/<language>/ Per-language additions (language packs; ja is Japanese, en is English): reply.md, documents.md, skills.md, and for tools labels.json and the generated asking-template.md
 skills/writing-rules/scripts/    asking-skeleton (prints the decision question template of a language, or starts the labels file of a new one)
 skills/session-status/lang/<code>/ labels.json (the words of the status page and report) and the generated reply-template.md
@@ -142,6 +142,8 @@ claude plugin eval . --model sonnet --allow-tools Write Edit --no-publish --max-
 | `document-ja` | Has the agent write a procedure `setup.md` | `setup.md` is created, `remove-meta-narrative` is called, and no sentence about the document itself remains |
 | `parts-ja` | Asks for a page where the reader chooses an agenda item, without naming a part | `compose-page` is called, `agenda.html` is created, and it uses `wk-decisions` |
 | `clarify-ja` | Gives a plain hand-made HTML page and asks to make it easier to understand | `clarify-page` is called |
+| `clarify-ui-ja` | Gives a few odd UI strings and asks to make the labels clearer | `clarify-ui` is called |
+| `clarify-material-ja` | Says that material is all text and asks to make it thoroughly clear | `clarify-material` is called |
 | `efforts-ja` | Gives two separate lines of work and asks for the status as a page | the report JSON has two entries in `efforts` (judged by a model) |
 | `continue-ja` | Has asked for the status earlier and now gives a small task | the status is updated at a break of the work without being asked again (judged by a model) |
 | `answers-ja` | Pastes the answers copied from the status page | the agent goes on with the chosen option and the message, without asking again (judged by a model) |

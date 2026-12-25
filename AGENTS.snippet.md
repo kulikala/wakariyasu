@@ -50,7 +50,7 @@ When you report the state of the work, or stop to ask the user to decide, write 
 | A (recommended) | … |
 | B | … |
 
-- References not included (writing-instructions.md, readme.md, changelog.md, ui-text.md, agreements.md): references/ in the folder of the writing-rules skill. The rule writing-documents.md says when to read them
+- References not included (writing-instructions.md, readme.md, changelog.md, agreements.md): references/ in the folder of the writing-rules skill. The rule writing-documents.md says when to read them
 - Language packs: lang/<code>/ in the folder of the writing-rules skill
 - The check-terms skill (a checker, and phrase lists per language in its lang/ folder): its own skill folder
 
@@ -163,8 +163,8 @@ Before you choose the words, settle, from the request and the materials, who rea
   - Documents that agents read and act on (skills, rules, prompts): `writing-instructions.md`
   - The top-level README of a repository that publishes a tool externally: `readme.md`
   - The changelog of a published tool: `changelog.md`
-  - Text that a product shows the people who use it (the labels, messages and help of a screen or a command), including the files that hold it: `ui-text.md`
   - A record of agreements, which lists places in instructions that the user decided reviews leave as they are: `agreements.md`
+- For the text a product shows its users (labels, messages, help), including the files that hold it, use the `clarify-ui` skill instead of the finishing steps below.
 
 ## When you finish writing
 

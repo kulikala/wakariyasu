@@ -68,6 +68,20 @@ An entry belongs here only when the author explicitly specified the fixed part a
 - Kept: a page is shown inside the conversation by a tool that draws HTML there when the environment has one, otherwise at a link such as an artifact, otherwise as text in the reply. A page drawn inside the conversation counts as a page for `compose-page`.
 - Agreement: on 2026-12-05, the author specified the order: drawn inside the conversation, then at a link such as an artifact, then text.
 
+## clarify-material
+
+### Repeated review by eye
+
+- Subject: the "Each round" and "When it is done" sections of `skills/clarify-material/SKILL.md`
+- Kept: review by eye, repeated thoroughly, is the method of the skill: every page is looked at as displayed, fixed and looked at again until the conditions hold.
+- Agreement: on 2026-12-25, the author specified a skill of its own that raises the quality of material by thoroughly repeating review by eye.
+
+### The conditions for every page
+
+- Subject: the "What every page must achieve" section of `skills/clarify-material/SKILL.md`
+- Kept: the three conditions, including the first 3 seconds and the next 30.
+- Agreement: on 2026-12-24, the author specified these three as what each page of a deck must achieve through repeated review by eye. On 2026-12-25, the author asked for a skill built on that request.
+
 ## session-status
 
 ### Tags by effort on tasks

@@ -1,6 +1,6 @@
 ---
 name: writing-rules
-description: Holds the rules of the wakariyasu plugin (how to write replies to the user, how to write documents, and how to polish text before handing it over), the references the rules point to (how to write decision questions, instructions for agents, READMEs, changelogs, and the labels and messages of a product), and the language packs with what applies only when writing in a given language, chosen by the language of what you write. Use it when you write a reply to the user or a document and the text of the rules is not in the conversation. Read the rules and references that apply to what you write. Other wakariyasu skills also open the rule, reference, and language pack files from this skill's folder. It also applies when the user says the same thing in another language.
+description: Holds the rules of the wakariyasu plugin (how to write replies to the user, how to write documents, and how to polish text before handing it over), the references the rules point to (how to write decision questions, instructions for agents, READMEs, and changelogs), and the language packs with what applies only when writing in a given language, chosen by the language of what you write. Use it when you write a reply to the user or a document and the text of the rules is not in the conversation. Read the rules and references that apply to what you write. Other wakariyasu skills also open the rule, reference, and language pack files from this skill's folder. It also applies when the user says the same thing in another language.
 ---
 
 # Purpose of this skill
@@ -27,7 +27,6 @@ Read a reference when a rule tells you to. They are in `references/`.
 | `writing-instructions.md` | Writing instructions that an agent reads, such as a skill, a rule, or a prompt |
 | `readme.md` | Writing or revising the top-level README of a repository that publishes a tool externally. An unpublished README follows only `writing-documents.md` |
 | `changelog.md` | Writing or revising the changelog of a published tool (CHANGELOG, release notes) |
-| `ui-text.md` | Writing or revising the text that a product shows the people who use it: the labels, messages and help of a screen or a command |
 | `agreements.md` | Writing or revising a record of agreements (places in instructions that reviews leave as they are) |
 
 ## Language packs

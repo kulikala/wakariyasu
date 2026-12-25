@@ -5,6 +5,20 @@ English | [日本語](CHANGELOG.ja.md)
 Version numbers follow [Semantic Versioning](https://semver.org/).
 A change to how the rules or skills are written that changes the agent's behavior raises the minor version.
 
+## [1.22.0] - 2026-12-25
+
+### Added
+
+- The labels, messages and help that the agent writes for an app's screens or a command use the terms that users already know from other products, and call the same thing by the same name on every screen.
+
+### Changed
+
+- Documents and pages say what the matter means for the people who read them and what those people are asked to do, without the steps and tools used to look into it.
+- When a request does not say who will read a document, the reply says which reader it was written for, so you can correct it.
+- When you point out a problem in one place of a document, the other places with the same problem are fixed too.
+- Pages to be shown while someone speaks carry less text.
+- In Japanese, documents sent to someone outside your organization address the recipient politely and word requests as requests.
+
 ## [1.21.0] - 2026-12-22
 
 ### Added
@@ -460,6 +474,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - The skills `session-status`, `explain-clearly`, `remove-meta-narrative` and `review-for-readers`.
 - The rules apply from the start of every session, and `AGENTS.snippet.md` brings them to other agents.
 
+[1.22.0]: https://github.com/kulikala/wakariyasu/compare/v1.21.0...v1.22.0
 [1.21.0]: https://github.com/kulikala/wakariyasu/compare/v1.20.0...v1.21.0
 [1.20.0]: https://github.com/kulikala/wakariyasu/compare/v1.19.0...v1.20.0
 [1.19.0]: https://github.com/kulikala/wakariyasu/compare/v1.18.1...v1.19.0

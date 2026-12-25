@@ -9,7 +9,7 @@ skills/<name>/SKILL.md           Body of a skill
 skills/<name>/references/        References read only by that skill
 skills/<name>/scripts/           Scripts that skill runs
 skills/writing-rules/rules/      Rules (writing-to-user, writing-documents, polishing)
-skills/writing-rules/references/ References the rules point to (questions for a decision, how to write instructions, how to write a README, how to write a changelog)
+skills/writing-rules/references/ References the rules point to (questions for a decision, how to write instructions, how to write a README, how to write a changelog, how to write the text a product shows)
 skills/writing-rules/lang/<language>/ Per-language additions (language packs; ja is Japanese, en is English): reply.md, documents.md, skills.md, and for tools labels.json and the generated asking-template.md
 skills/writing-rules/scripts/    asking-skeleton (prints the decision question template of a language, or starts the labels file of a new one)
 skills/session-status/lang/<code>/ labels.json (the words of the status page and report) and the generated reply-template.md

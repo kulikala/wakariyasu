@@ -40,11 +40,12 @@ Text on a page is a document. Write it by the rules in `writing-documents.md` an
 
 ## Readers and what the page carries
 
-Before making the page, settle who the readers are, what they do not know, and what they will decide from the page. If the request and the materials do not identify the readers, add the readers you assumed to the reply in which you present the page.
+Before making the page, settle the readers and what they do after reading, as rule `writing-documents.md` says under "Writing the body of a document".
 
 - Group items the way readers group them in meetings and conversation, and call them by the readers' names, taken from the request and from materials the readers wrote or use.
 - Show what readers can now do, what was decided, and what remains, rather than what the authors did. Include the work process when readers ask for it.
 - On a page that sorts out open issues, let readers read separately what was decided, the premises, the wishes of the people involved, and what is still undecided.
+- How much text a page can hold depends on how it is read. For a page read at a glance, such as one shown while someone speaks, set beforehand a measurable limit on its text that suits the setting, and move what does not fit out of the main part or leave it to the speaker.
 - An assessment such as whether something is late or has a problem looks more definite as a colored status than as a sentence. Show the basis (the planned date or the standard it was compared against) where readers can check it, and do not show a concern whose basis you have not checked as a definite delay or problem.
 
 ## Structure
@@ -77,4 +78,4 @@ Follow the policy of the `clarify-page` skill for the cues that let readers tell
 
 ## Figures and quantities
 
-Stages, progress, quantities, proportions, composition, relationships and routes are easier to read as a figure than as prose. A table suits comparing rows. When the same content can take several forms, choose the one that needs the fewest operations and eye movements from readers. Where a value or date is not in the materials, show that it is missing rather than making one up.
+Stages, progress, quantities, proportions, composition, relationships and routes are easier to read as a figure than as prose. A reader takes in the form of a figure before its words, for example as an order in time, as items of equal rank, or as something to operate, so use a form only when what it says is true of the content. A table suits comparing rows. When the same content can take several forms, choose the one that needs the fewest operations and eye movements from readers. Where a value or date is not in the materials, show that it is missing rather than making one up.

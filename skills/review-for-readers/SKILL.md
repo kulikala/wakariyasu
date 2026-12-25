@@ -9,7 +9,7 @@ The writer remembers the exchanges during the writing and can fill in what the d
 
 ## 1. Prepare the reviewer
 
-Start a separate agent (a subagent), the reviewer, that has no history, and give it only the document (a file path or the full text) and the target reader in one line: the capable reader that rule `writing-documents.md` describes ("Writing the body of a document"), what the target reader knows and does not know about the subject, and what they use the document for.
+Start a separate agent (a subagent), the reviewer, that has no history, and give it only the document (a file path or the full text) and the target reader as you settled them by rule `writing-documents.md` ("Writing the body of a document"): who they are, in what setting they read, what they know and do not know about the subject, and what they do after reading. For a document whose layout carries part of its content, you may give the form the reader receives instead of the text; extracted text does not show how much there is to read or what the layout says.
 
 Do not give it the history of the work, the intent of the writing, or the places you fixed; it would fill in what the document leaves unsaid, as the writer does. Ask it not to open any other file.
 
@@ -17,8 +17,9 @@ If you cannot start a separate agent, reread the document yourself once from the
 
 ## 2. What to ask the reviewer
 
-Give the reviewer every point below, or the narrower set that rule `writing-documents.md` gives for the kind of document. A point left out of the prompt goes unchecked. Ask the reviewer to read the document in order, without going back, then to list the places that match the following, each with its location and the reason, without suggested fixes.
+Give the reviewer every point below, or the narrower set that rule `writing-documents.md` gives for the kind of document. A point left out of the prompt goes unchecked. Ask the reviewer to read the document in order, without going back, then to answer the first point below and list the places that match the others, each with its location and the reason, without suggested fixes.
 
+- In the reviewer's own words, as the target reader: what the document concludes, and what they would do next, including what they are asked to do.
 - Words whose meaning is not settled: coined names, abbreviations without an explanation, abstract words with no definite content.
 - Words whose referent is unclear: pronouns and demonstratives, and general words with no "of what" or "of whom".
 - Sentences that need a premise the document does not state: matters decided in a conversation, the content of another document.
@@ -27,11 +28,15 @@ Give the reviewer every point below, or the narrower set that rule `writing-docu
 - Sentences, entries and sections the reviewer could do without for that use.
 - Sentences and paragraphs that could say the same in fewer words, including repetitions.
 
+When the user or a reader has commented on this document, or on an earlier one for the same reader, add the standards those comments state to the points, without saying where you applied them.
+
 Ask the reviewer to leave out questions that the target reader can answer from their own knowledge or from the documentation they have where they use the document. The reviewer judges this by what such documentation usually covers, without opening it. This exclusion does not cover gaps in the document's own wording: ask the reviewer to raise unsettled words, unclear referents and unstated premises even when the reviewer can guess what they mean, because the target reader's guess may be wrong there.
 
 Also apply the section for review-for-readers in the `skills.md` of the language pack for the document's language, if any, to what you ask the reviewer. Language packs are in `skills/writing-rules/lang/<code>/`.
 
 ## 3. Fix and reread
+
+When you asked for the first point, compare the reviewer's answer with what you settled. A difference is a place to fix, even when the reviewer raised nothing there.
 
 Fix the places the reviewer raised, except those that ask for what the document's kind leaves out. Before adding what a reviewer asked for, check it against the reference for the document's kind, which rule `writing-documents.md` names; the reviewer does not know what that kind leaves to other documents. When a later reviewer raises a place you left alone because the document's kind leaves it out, leave it alone again. Fix each place in as few words as possible. Remove what the reviewer could do without and report what you removed; in instructions for agents, judge a removal by the over-constraint test of the `clarify-skill` skill, because a reviewer without the history cannot see which sentence prevents a failure. In instructions for agents, when a reviewer still asks for a detail the agent can find for itself, add the goal or constraint the agent lacks, not steps. Where you shorten wording, keep every claim, condition and number. Follow rule `writing-documents.md` ("Write documents that make sense on their own") in the `writing-rules` skill.
 Fix sentences about the history of the writing or about the document itself with the `remove-meta-narrative` skill, unless rule `writing-documents.md` leaves it out for the kind of document (a changelog states the difference from the previous version on purpose). Finally, polish the document following rule `polishing.md` ("Polish what you wrote before handing it over") in the `writing-rules` skill.

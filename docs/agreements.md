@@ -73,7 +73,7 @@ An entry belongs here only when the author explicitly specified the fixed part a
 ### Repeated review by eye
 
 - Subject: the "Purpose of the skill" and "When it is done" sections of `skills/clarify-material/SKILL.md`
-- Kept: review by eye, repeated thoroughly, is the method of the skill: every page is looked at as displayed, fixed and looked at again until the conditions hold.
+- Kept: the material is judged by eye, as displayed, and this is repeated thoroughly until the conditions hold. How the rounds are carried out is not fixed.
 - Agreement: on 2026-12-25, the author specified a skill of its own that raises the quality of material by thoroughly repeating review by eye.
 
 ### The conditions for every page
@@ -85,7 +85,7 @@ An entry belongs here only when the author explicitly specified the fixed part a
 
 ### The story and the structure
 
-- Subject: the "Purpose of the skill", "What the material as a whole must achieve", "Constraints" and "What goes wrong" sections of `skills/clarify-material/SKILL.md`
+- Subject: the "Purpose of the skill", "What the material as a whole must achieve" and "Constraints" sections of `skills/clarify-material/SKILL.md`
 - Kept: the skill also reworks the chapters and the order of the pages and removes topics told again in another way. The occasion covers who receives, conveys, reads and speaks to the material and the scene of use. The story is the one that receivers with nothing shared build in their heads while listening, from the opening on, and it is worked over repeatedly.
 - Agreement: on 2026-12-26, the author specified each of these.
 

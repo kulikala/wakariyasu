@@ -24,6 +24,12 @@ review-for-readers rereads a document meant for people from the viewpoint of a r
 - Checkpoints 1, 3, 4, 8, and 16 overlap with `writing-instructions.md`; follow it for them.
 - The records of events and origins in checkpoint 2, and the writer's coined names in checkpoint 16, also overlap with meta-narrative and reader-stuck places. Fix meta-narrative with remove-meta-narrative and reader-stuck places with review-for-readers.
 
+## The contract alone
+
+Judge the skill as a whole before the checkpoints. Read its contract, set the rest aside, and ask what an agent that holds only the contract would lack to meet the completion condition. Only that comes back: as a constraint, as part of the completion condition, or as knowledge the agent does not have and cannot find out. The rest goes, whatever reason it carries. Asked of one sentence at a time, the question lets procedures pass, because each step has a reason and seems needed while the other steps stand.
+
+Whoever wrote the skill finds a reason for each part of it. What shows that nothing more is needed is therefore the answer of a separate agent that was given only the contract.
+
 ## Checkpoints
 
 Apply every checkpoint. For a checkpoint that does not fit the target, state that it does not apply and why. Read the skill's contract first (checkpoint 1); checkpoints 3, 4 and 7 are judged against it. The exceptions to each condition and what is known to go wrong are in `references/skill-checkpoints.md`. Checks specific to a language are in the `skills.md` of the pack for the language of the target (see checkpoint 16). For checkpoint 17, run `scripts/check-frontmatter` on each SKILL.md; where you cannot run it, check the same conditions by reading the frontmatter. Report a failure of checkpoint 17 first.
@@ -55,10 +61,9 @@ A detailed instruction in the reviewed skill stays only for one of these reasons
 - It is part of the contract: the goal, what cannot be undone or affects other people's work or originals, the authoritative sources, and the completion condition.
 - Other people or tools read its exact characters or shape.
 - The record of agreements lists it.
-- It is a pitfall that a capable agent that knows the purpose would still fall into, stated as which action leads to which result.
-- It is a fact the agent needs to choose a means, such as what is shared or what can change.
+- It is knowledge that the agent does not have and cannot find out in its work, or would find out only after the harm.
 
-Every other means is over-constraint: remove it, or reduce it to the purpose it served. A rule that came from an observed failure or a person's correction is judged the same way: keep its purpose or the pitfall it names, and remove it when the failure came from something the agent could not see or do, which no sentence fixes. Moving a detail to a reference lightens SKILL.md (checkpoint 11) but does not fix over-constraint, so a detail moves only after it passes checkpoints 3 and 4. When you cannot tell whether a detail has one of these reasons, propose removing it and mark it as uncertain, so that the caller decides.
+Every other means is over-constraint: remove it, or reduce it to the purpose it served. A rule that came from an observed failure or a person's correction is judged the same way: what was wrong with the result goes into the completion condition or a constraint, and the step that would have avoided it goes. Remove it altogether when the failure came from something the agent could not see or do, which no sentence fixes. Moving a detail to a reference lightens SKILL.md (checkpoint 11) but does not fix over-constraint, so a detail moves only after it passes checkpoints 3 and 4. When you cannot tell whether a detail has one of these reasons, propose removing it and mark it as uncertain, so that the caller decides.
 
 A rewrite leaves the skill's contract unchanged, except where the request changes it, and nothing leaves unannounced: each rule of the original is kept with its reason, moved to a named destination, or reduced or deleted with its reason. A sentence whose content already exists at the destination is also deleted. For a review only, change nothing and return that account of each rule as proposals.
 
@@ -70,7 +75,7 @@ When you rewrite a skill, read `references/rewrite-guarantees.md`: what the rewr
 
 ## What to return
 
-- The skill's contract as read from the skill, and the parts it lacks
+- The skill's contract as read from the skill, the parts it lacks, and what an agent that holds only the contract would lack
 - The verdict (no fix needed / partial fix / rebuild), findings per checkpoint (the reason for each checkpoint that does not apply), and the fix plan
 - The over-constraint to remove or reduce, each with the purpose it served; each detail kept, with its reason; and where each original rule goes
 - Reference links (referrers and referents)

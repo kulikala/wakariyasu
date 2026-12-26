@@ -139,7 +139,7 @@ A document such as a README, specification, design document, procedure, rule, SK
 | Reply to the user | The situation and, if the user must decide something, what they must decide | Include only what the user needs to understand the situation: what you did and what for. Follow rule `writing-to-user.md` |
 | Body of a document | The subject itself | Leave it out. Write for someone who reads only the document |
 | Commit message, PR description | What changed and why | Include the reason for the change. Leave out the order of attempts and the difficulties |
-| Published changelog | The changes in the new version that reach the people who use it | Leave it out, including how the version was made. When the tool is a set of skills or rules that direct an agent's work, also leave out the steps the agent takes |
+| Published changelog | What is different for the people who use the tool | Leave it out: how the version was made, and what the tool does inside |
 | Code comment | Why the code has its current form | Leave it out. Leave the history to version control |
 | Work log | What was done, what was learned, what remains | Include it. A work log records the work itself, so keep intermediate output of the work too |
 
@@ -170,7 +170,7 @@ Before you choose the words, settle, from the request and the materials, who rea
 
 Finish a document every time you present it to a person or an agent, prototypes and drafts included. For a partly revised document, finish the revised parts, the parts that refer to them, and the parts that state the same matter.
 
-A comment on one place states a standard. Work out what the reader could not do there, fix every place where the same holds, and apply the standard to later documents for the same reader.
+A comment on one place states a standard. Work out what the reader could not do there, fix every place where the same holds, and apply the standard to later documents for the same reader. Rewrite the part as a whole from its reader's side: a sentence added for each comment or change makes it a record of the work.
 
 In the reply that presents the document, state which finishing steps you took and which you did not take, with the reasons, so that the user can ask for the skipped ones. When the request did not state the reader or what they do with the document, state what you settled.
 
@@ -191,7 +191,7 @@ Choose the finishing steps by the kind of document. The table also says what to 
 | Kind of document | How to finish |
 |---|---|
 | Skill (SKILL.md and the references the skill reads) | With the `clarify-skill` skill, check and fix the instructions so that an agent reading the skill can decide from the skill's purpose. Then do finishing steps 1 to 3 |
-| Published changelog | Finishing step 2, which includes step 3. When you run `review-for-readers`, tell the reviewing agent that the reader is a person who uses the tool and decides whether to update. Have the reviewing agent raise only two kinds of entry: those from which that person cannot tell what changes or what to do, and those that describe the steps an agent takes instead of what the user gets. Do not add what the README answers: details, and, under the one-line section of a first version, what the tool does. Skip step 1, because a changelog states the difference from the previous version and step 1 would remove it |
+| Published changelog | Finishing step 2, which includes step 3. When you run `review-for-readers`, have the reviewing agent, as a person who uses the tool, read the version's section, say in one sentence what the version brings, and name the entries that person would not notice, ask for or act on. Do not add what the README answers. Skip step 1, because a changelog states the difference from the previous version and step 1 would remove it |
 | Commit message, PR description | Finishing step 3 only |
 | Web page or artifact, slide deck, Office file | Finishing steps 1 to 3 on the text the reader sees, as described below the table |
 | Any other document | Finishing steps 1 to 3 |

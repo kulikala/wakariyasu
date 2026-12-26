@@ -14,7 +14,7 @@ A page here is one slide, one printed page, or one section that is taken in as a
 ## What the material as a whole must achieve
 
 1. **The story builds up from the opening.** The opening gives the receivers what they need to place the rest. Each page rests on what the pages before it gave, and leads to the next.
-2. **Each page takes the story further.** After it, the receivers judge something, or consider doing something, that they could not before. A topic is told once, where they need it. The pages differ in weight, so that the receivers can tell which ones the story turns on.
+2. **Each page takes the story further.** After it, the receivers judge something, or consider doing something, that they could not before. A topic is told once, where they need it; a page without which they would think and decide the same repeats another, whatever its words, angle or form. The pages differ in weight, so that the receivers can tell which ones the story turns on.
 3. **It answers the questions the receivers bring.**
 
 ## What every page must achieve
@@ -30,12 +30,6 @@ A page here is one slide, one printed page, or one section that is taken in as a
 - **The structure is open, the facts are not.** Chapters, the order of the pages, what to merge, split, add or drop, wording and figures all change as the conditions require. Facts, numbers, decisions and how certain each is stay as the sources give them, and so does a structure that the user or the occasion prescribes. The original file stays untouched.
 - **Pages are judged as displayed**, at the size their receivers see, never from the source. Where they cannot be displayed as images, tell the user.
 - The policy for marking things apart on a page is in the `clarify-page` skill, the policy for figures in the section "Figures and quantities" of the `compose-page` skill, and the rules for the text in `writing-documents.md` of the `writing-rules` skill.
-
-## What goes wrong
-
-- A story worked out from the existing pages keeps all of them, because every page finds a reason to stay. The story comes from what the receivers have to understand, and the pages follow from it.
-- The same topic told again in other words, from another angle or in another form survives, because each of the pages reads well by itself. A page without which the receivers would think and decide the same is a repetition; an overview that shows them what they will have to judge is not.
-- An explanation or a recap added to the page where a gap showed becomes another repetition. A gap in the story closes when the story changes.
 
 ## When it is done
 

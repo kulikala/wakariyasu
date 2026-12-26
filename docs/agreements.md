@@ -85,15 +85,23 @@ An entry belongs here only when the author explicitly specified the fixed part a
 ### The conditions for every page
 
 - Subject: the "What every page must achieve" section of `skills/clarify-material/SKILL.md`, and the simulation in "Constraints"
-- Kept: the three conditions, including the first 3 seconds and the next 30. Every page leads the receivers to decide, where deciding covers what they conclude for their own position and the action they consider, not only a choice between options. A page that stops at information has no reason to be there. The agent simulates each page up to that action.
+- Kept: the three conditions, including the first 3 seconds and the next 30. Every page of the main story leads the receivers to decide, where deciding covers what they conclude for their own position and the action they consider, not only a choice between options. A page that stops at information has no place in the main story; information the receivers need goes into an appendix, whose pages do not have to take the story further. The agent simulates each page up to that action.
 - Agreement: on 2026-12-24, the author specified these three as what each page of a deck must achieve through repeated review by eye. On 2026-12-25, the author asked for a skill built on that request.
-- Agreement: on 2026-12-26, the author specified what deciding means here, that a page asking for no decision has no reason to exist, and the simulation up to the action.
+- Agreement: on 2026-12-26, the author specified what deciding means here, that a page asking for no decision has no reason to exist in the main story, that needed information can be carried in an appendix, and the simulation up to the action.
 
 ### The story and the structure
 
 - Subject: the "Purpose of the skill", "What the material as a whole must achieve" and "Constraints" sections of `skills/clarify-material/SKILL.md`
 - Kept: the skill also reworks the chapters and the order of the pages and removes topics told again in another way. The occasion covers who receives, conveys, reads and speaks to the material and the scene of use. The story is the one that receivers with nothing shared build in their heads while listening, from the opening on, and it is worked over repeatedly.
 - Agreement: on 2026-12-26, the author specified each of these.
+
+## clarify-ui-text and clarify-uiux
+
+### Two skills with completion conditions of their own
+
+- Subject: the scope and the "When it is done" section of `skills/clarify-ui-text/SKILL.md` and of `skills/clarify-uiux/SKILL.md`
+- Kept: the text of an app and its UI/UX are separate skills, because a change of text does not call for going through the operations of the app, and an improvement of the UI/UX does. The names are `clarify-ui-text` and `clarify-uiux`.
+- Agreement: on 2026-12-26, the author pointed out that the completion condition for the UI/UX takes time and does not apply to labels, and chose the name `clarify-uiux`.
 
 ## session-status
 

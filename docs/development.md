@@ -142,7 +142,8 @@ claude plugin eval . --model sonnet --allow-tools Write Edit --no-publish --max-
 | `document-ja` | Has the agent write a procedure `setup.md` | `setup.md` is created, `remove-meta-narrative` is called, and no sentence about the document itself remains |
 | `parts-ja` | Asks for a page where the reader chooses an agenda item, without naming a part | `compose-page` is called, `agenda.html` is created, and it uses `wk-decisions` |
 | `clarify-ja` | Gives a plain hand-made HTML page and asks to make it easier to understand | `clarify-page` is called |
-| `clarify-ui-ja` | Gives a few odd UI strings and asks to make the labels clearer | `clarify-ui` is called |
+| `clarify-ui-text-ja` | Gives a few odd UI strings and asks to make the labels clearer | `clarify-ui-text` is called |
+| `clarify-uiux-ja` | Gives a small app screen that does not show whether an action worked and asks to improve its UI/UX | `clarify-uiux` is called |
 | `clarify-material-ja` | Says that material is all text and asks to make it thoroughly clear | `clarify-material` is called |
 | `efforts-ja` | Gives two separate lines of work and asks for the status as a page | the report JSON has two entries in `efforts` (judged by a model) |
 | `continue-ja` | Has asked for the status earlier and now gives a small task | the status is updated at a break of the work without being asked again (judged by a model) |

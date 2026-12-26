@@ -115,6 +115,12 @@ An entry belongs here only when the author explicitly specified the fixed part a
 - Kept: the skill rests on one idea: users can start using at once, with nothing feeling strange, the UI/UX that they have already been taught. The idea adds no specification of its own: what users are used to is not a standard of what is right, because people can be taught a UI/UX that is hard to use and stop noticing it. The skill is used without being asked when an agent builds a new app.
 - Agreement: on 2026-12-26, the author specified the idea, corrected its reading as a standard, and specified the use without being asked.
 
+### Measures that an agent can take
+
+- Subject: the "What is measured" section and the condition on actions used often and actions with serious effects in `skills/clarify-uiux/SKILL.md`
+- Kept: the UI/UX is measured by what an agent can count or see in the app. The measures include the operations that users have to learn on a screen, the user scenarios that a screen serves at different times, the blocks into which its operations are separated by meaning, and whether the actions used often and the ones with serious effects are in separate places.
+- Agreement: on 2026-12-26, the author agreed to limit the measures to what an agent can take, and specified these four.
+
 ### A change of text on the screen at once
 
 - Subject: the constraint on a change of text in `skills/clarify-ui-text/SKILL.md`

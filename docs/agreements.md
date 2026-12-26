@@ -103,6 +103,18 @@ An entry belongs here only when the author explicitly specified the fixed part a
 - Kept: the text of an app and its UI/UX are separate skills, because a change of text does not call for going through the operations of the app, and an improvement of the UI/UX does. The names are `clarify-ui-text` and `clarify-uiux`.
 - Agreement: on 2026-12-26, the author pointed out that the completion condition for the UI/UX takes time and does not apply to labels, and chose the name `clarify-uiux`.
 
+### Good UI/UX as what its users have already learned
+
+- Subject: the "Purpose of the skill" and "Conditions for the app" sections and the description of `skills/clarify-uiux/SKILL.md`
+- Kept: the skill rests on one idea: good UI/UX is the UI/UX that its users have already learned, because people use without getting lost what they know how to use. The skill is used without being asked when an agent builds a new app.
+- Agreement: on 2026-12-26, the author specified both.
+
+### A change of text on the screen at once
+
+- Subject: the constraint on a change of text in `skills/clarify-ui-text/SKILL.md`
+- Kept: when a string is pointed out, only the strings are changed and the new text is shown on the screen at once, without checking the whole app again. A build or tests are done where the user asks for them at every change of the source.
+- Agreement: on 2026-12-26, the author specified both, because users want to see the change on the screen right away.
+
 ## session-status
 
 ### Tags by effort on tasks

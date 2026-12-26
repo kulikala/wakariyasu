@@ -11,7 +11,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 - You can have a slide deck, a page or a report reworked, its structure included, until first-time readers can follow it to the end without getting lost (new skill `clarify-material`).
 - You can have the labels and messages of an app reworded in the terms people know from other apps (new skill `clarify-ui-text`).
-- You can have the screens and the flow of an app improved so that its users get things done without guessing (new skill `clarify-uiux`).
+- Apps the agent builds, and apps whose UI/UX you ask it to improve, get screens and controls that people already know how to use (new skill `clarify-uiux`).
 
 ## [1.21.0] - 2026-12-22
 

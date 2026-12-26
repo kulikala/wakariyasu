@@ -170,7 +170,7 @@ Before you choose the words, settle, from the request and the materials, who rea
 
 Finish a document every time you present it to a person or an agent, prototypes and drafts included. For a partly revised document, finish the revised parts, the parts that refer to them, and the parts that state the same matter.
 
-A comment on one place states a standard. Work out what the reader could not do there, fix every place where the same holds, and apply the standard to later documents for the same reader. Rewrite the part as a whole from its reader's side: a sentence added for each comment or change makes it a record of the work.
+A comment on one place states a standard. Work out what the reader could not do there, fix every place where the same holds, and apply the standard to later documents for the same reader.
 
 In the reply that presents the document, state which finishing steps you took and which you did not take, with the reasons, so that the user can ask for the skipped ones. When the request did not state the reader or what they do with the document, state what you settled.
 
@@ -190,7 +190,7 @@ Choose the finishing steps by the kind of document. The table also says what to 
 
 | Kind of document | How to finish |
 |---|---|
-| Skill (SKILL.md and the references the skill reads) | With the `clarify-skill` skill, check and fix the instructions so that an agent reading the skill can decide from the skill's purpose. Then do finishing steps 1 to 3 |
+| Skill (SKILL.md and the references the skill reads) | With the `clarify-skill` skill, check and fix the instructions so that the contract comes first and how to proceed is written only where the agent would not think of it by itself. Then do finishing steps 1 to 3 |
 | Published changelog | Finishing step 2, which includes step 3. When you run `review-for-readers`, have the reviewing agent, as a person who uses the tool, read the version's section, say in one sentence what the version brings, and name the entries that person would not notice, ask for or act on. Do not add what the README answers. Skip step 1, because a changelog states the difference from the previous version and step 1 would remove it |
 | Commit message, PR description | Finishing step 3 only |
 | Web page or artifact, slide deck, Office file | Finishing steps 1 to 3 on the text the reader sees, as described below the table |

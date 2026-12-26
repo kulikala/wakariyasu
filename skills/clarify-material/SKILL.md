@@ -28,18 +28,18 @@ A page here is one slide, one printed page, or one section that is taken in as a
 - **The occasion is the measure.** The story and every page are judged against who receives the material and with what questions, on whose behalf it speaks, who speaks to it, who reads it without a speaker, and in what scene. These can be different people.
 - **Each page is thought through to the receivers' action.** Simulate, for each page and each kind of receiver, what they take from it, what they think from that in their position and with what they have heard so far, and what they then consider doing. Change the page until that is what the occasion needs.
 - **The structure is open, the facts are not.** Chapters, the order of the pages, what to merge, split, add or drop, wording and figures all change as the conditions require. Facts, numbers, decisions and how certain each is stay as the sources give them, and so does a structure that the user or the occasion prescribes. The original file stays untouched.
-- **Pages are judged as displayed**, at the size their receivers see, never from the source. Where they cannot be displayed as images, tell the user.
+- **Pages are judged as displayed**, at the size their receivers see, never from the source.
 - The policy for marking things apart on a page is in the `clarify-page` skill, the policy for figures in the section "Figures and quantities" of the `compose-page` skill, and the rules for the text in `writing-documents.md` of the `writing-rules` skill.
 
 ## When it is done
 
 The work is done when all of these hold:
 
-- The conditions hold to your own eye.
-- They hold for a receiver who has never seen the material: a separate agent in the role of a real receiver, given the occasion, the images of the pages in order and, where it is known, what the speaker says, but not your intentions. What shows that they hold is what this receiver took from each page, what it thought from that and considered doing, what it had already been told, and the story it tells back, not whether it was satisfied. After a change to the story or to what a page says, only a new receiver can show this.
+- The conditions hold to your own eye for the whole material as it stands after the last change.
+- They hold for a receiver who has never seen the material: a separate agent in the role of a real receiver, given the occasion, the images of the pages in order and, where it is known, what the speaker says, but not your intentions. What shows that they hold is what this receiver took from each page, what it thought from that and considered doing, which pages told it something again, and the story it tells back, not whether it was satisfied. After a change to the story or to what a page says, only a new receiver can show this.
 - The facts on the pages match the sources as they are now, compared by a separate agent, because the eye does not catch a wrong number.
 - The pages look right in the form the receivers will get, because a file made for distribution can lose images or fonts.
 
-The finishing that `writing-documents.md` asks for applies too, except the step with the `review-for-readers` skill, which these receivers cover. When rounds no longer bring improvement, or the effort the user allowed is spent, stop with what still falls short.
+The finishing that `writing-documents.md` asks for applies too; these receivers take the place of the `review-for-readers` skill. When rounds no longer bring improvement, or the effort the user allowed is spent, stop with what still falls short.
 
 When you hand the material over, say what the last receiver took from it, how the structure changed and where the content of merged or dropped pages went, what still falls short, and what the receivers want to know that the sources do not say.

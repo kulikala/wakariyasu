@@ -13,17 +13,17 @@ It covers all the text a product shows its users, wherever that text is kept: la
 
 - **Customary terms and forms.** Each string uses the term that the platform and widely used products show for the same thing, in the form they give that kind of element. The authority is the platform's writing guide and those products, not whether the string sounds right to you. A string translated from another language has to meet this in its own language.
 - **One term for one thing.** Each thing the user handles has one term, and each term names one thing, on every screen. Names that identify the product or a feature it is known by are proper nouns and stay as they are in every language.
-- **The user's side.** A string says what the user can do, what happened or will happen for them, and what they can do about it. What the product is made of and how it works inside, such as which component or model does the work, stays out, unless the user has to choose it.
+- **The user's side.** A string says what the user can do, what happened or will happen for them, and what they can do about it. What the product is made of and how it works inside, such as which component or model does the work, stays out, unless the user needs it to choose or to act.
 - **Clear on its own.** A string names what it acts on or reports, unless the element around it already shows that. An explanation says what the label does not; when there is nothing more to say, leave it out.
 
 ## Constraints
 
 - An odd string is rarely the only one of its kind. A request to make a UI clearer covers all its strings, and a string the user points out stands for every string with the same fault, on every screen and in every language. A string added or changed in other work matches the strings about the same thing and those of the same kind of element.
-- The keys, placeholders and identifiers that the code reads stay as they are. The layout changes only when wording cannot make a screen clear.
+- The layout changes only when wording cannot make a screen clear.
 - Each language follows the section for this skill in the `skills.md` of its language pack (in the `lang/` folder of the `writing-rules` skill), if it has one, and the phrase lists of the `check-terms` skill. The rules for the prose of documents do not apply to strings.
 
 ## When it is done
 
-The work is done when no string that the request covers breaks the conditions, and the product as the user opens it shows the new text. The changed files do not show that, because a product can read a copy of the strings, a cache or stored data, and then goes on showing the old ones. Where the product cannot be opened, the work ends with the files. A change of text calls for no check other than seeing it displayed.
+The work is done when no string that the request covers breaks the conditions, and the product as the user opens it shows the new text. The changed files do not show that, because a product can read a copy of the strings, a cache or stored data, and then goes on showing the old ones. Where the product cannot be opened, the work ends with the files.
 
 In the reply, give the terms you settled, the strings whose meaning changed, and those you could not see displayed.

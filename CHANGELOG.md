@@ -9,14 +9,8 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Added
 
-- You can ask to have a deck, a page or a report worked into material that someone seeing it for the first time can follow from the opening and decide from (new skill `clarify-material`).
-- You can ask to have the labels and messages of an app put into the words people know from other products (new skill `clarify-ui`).
-
-### Changed
-
-- The documents and pages the agent makes are easier for their readers to decide and act on.
-- When the agent writes the changelog of your product, it holds only what matters to the people who use the product.
-- The skills the agent writes are shorter: they state the goal and the conditions to keep, and leave the way of working to the agent that uses them.
+- You can have a deck, a page or a report reworked, its structure included, until first-time readers can follow it to the end without getting lost (new skill `clarify-material`).
+- You can have the labels and messages of an app reworded in the terms people know from other apps (new skill `clarify-ui`).
 
 ## [1.21.0] - 2026-12-22
 

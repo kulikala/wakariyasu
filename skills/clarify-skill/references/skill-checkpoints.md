@@ -9,7 +9,7 @@ When one place matches two or more checkpoints, record every number in the findi
 - A part of the contract that the skill does not have (a goal, a constraint, a completion condition or its stopping condition) is a decision about the skill's domain: the findings name it and the caller supplies it. Neither a review nor a rewrite invents one.
 - The completion condition and what shows it are stated as conditions; meeting them does not require adding a step that orders the agent to check its own work.
 - A skill whose work ends in one reply, or whose end state is the reply itself, needs no completion condition.
-- An order of steps stays only where something other than the agent fixes it, such as a tool or another party. That a later step uses the result of an earlier one is no reason to state it; the agent sees that itself.
+- A procedure stays only where the agent would not think of it by itself. An order that follows from one step reading the result of another is one the agent works out.
 - A skill that only calls other skills in turn states the overall goal and what it hands to and receives from each, and leaves the details of the order to them.
 
 ## 2. Generalization

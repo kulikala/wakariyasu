@@ -28,6 +28,12 @@ An entry belongs here only when the author explicitly specified the fixed part a
 
 ## clarify-skill
 
+### The first policy for instructions
+
+- Subject: the opening of `skills/writing-rules/references/writing-instructions.md`, the "Purpose of the review" section of `skills/clarify-skill/SKILL.md`, the row for skills in the table of `skills/writing-rules/rules/writing-documents.md`, and the text of the Stop hook for skills in `hooks/load-rules.sh`
+- Kept: the contract comes first, and how to proceed is written only where the agent would not think of it by itself. This is the first policy and comes before the other points on writing instructions. It does not forbid a way of working that the result needs.
+- Agreement: on 2026-12-26, the author specified this as the first policy, to be applied thoroughly.
+
 ### The contract and the record of agreements
 
 - Subject: the "Purpose of the review" section of `skills/clarify-skill/SKILL.md`, and `skills/writing-rules/references/agreements.md`

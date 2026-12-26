@@ -2,7 +2,7 @@
 
 The changelog of a published tool (CHANGELOG, release notes) is the news of a version for the people who use the tool or are considering it. They use the tool without seeing inside it, and scan the changelog to grasp what is different for them: what they can now ask for, what they will notice, what they have to do. How the tool works and how to use it are in its README.
 
-Write a version's section from what its users meet in it, not from the changes made to the tool. A change is the developer's unit: a section built from the commits, or extended with each of them, is a record of the work, even when every line speaks of a result. When the version changes again before its release, write the section anew from the version as it then stands.
+A version's section is right when someone who has read nothing else can say in one sentence what the version brings, and every entry is something they would notice, ask for or act on. It describes the version as it stands at its release. A change is the developer's unit, not theirs: a list of the changes is a record of the work, even when every line speaks of a result.
 
 - An entry is one thing a user would tell another user about the version, in one short sentence.
 - Changes that serve one aim are one entry, which states the aim. What the tool, or an agent it directs, does to reach the aim stays out, whatever the subject of the sentence is.
@@ -10,8 +10,6 @@ Write a version's section from what its users meet in it, not from the changes m
 - What a user would not notice has no entry, unless they must act on it. When they cannot go on using the tool without doing something, the entry says what to do.
 - A fix says what was fixed. When or under what conditions the fault occurred belongs in it only where users need that to tell whether it affected them.
 - For usage, an entry links to the section of the README or guide that holds it.
-
-The section is right when someone who has read nothing else can say in one sentence what the version brings, and every entry is something they would notice, ask for or act on.
 
 ## Format
 

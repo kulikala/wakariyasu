@@ -31,7 +31,7 @@ An entry belongs here only when the author explicitly specified the fixed part a
 ### The first policy for instructions
 
 - Subject: the opening of `skills/writing-rules/references/writing-instructions.md`, the "Purpose of the review" section of `skills/clarify-skill/SKILL.md`, the row for skills in the table of `skills/writing-rules/rules/writing-documents.md`, and the text of the Stop hook for skills in `hooks/load-rules.sh`
-- Kept: the contract comes first, and how to proceed is written only where the agent would not think of it by itself. This is the first policy and comes before the other points on writing instructions. It does not forbid a way of working that the result needs.
+- Kept: the contract comes first, and how to proceed is written only where the agent would not think of it by itself. This is the first policy and comes before the other points on writing instructions.
 - Agreement: on 2026-12-26, the author specified this as the first policy, to be applied thoroughly.
 
 ### The contract and the record of agreements
@@ -63,17 +63,11 @@ An entry belongs here only when the author explicitly specified the fixed part a
 ### Starting point for a page built as one HTML file
 
 - Subject: `skills/compose-page/references/single-file-page.md` and the template `skills/compose-page/assets/single-file-page.html`
-- Kept: when the environment or project does not fix the page's code, the agent starts from a single-HTML-file template in the skill. The template uses Vue 3, Tailwind CSS v4 and Lucide, loaded from `@lucide/vue`. Library versions are neither written by hand in the template nor chosen by the agent: a script decides them before a release, within the template's major versions and with the `@wakariyasu/` packages at the versions of their source, and a script fills them in when the agent makes a page. The template specifies no font, and names no particular icon and no color value; the agent chooses icons and colors from the content of the page. The template is small enough to start a short page from, so the skill does not offer plain HTML for short pages. The page is a complete document that starts with `<!DOCTYPE html>`, has no import map and imports each library by its full jsDelivr URL, so that the same page works as a file and as an artifact.
+- Kept: when the environment or project does not fix the page's code, the agent starts from a single-HTML-file template in the skill. The template uses Vue 3, Tailwind CSS v4 and Lucide, loaded from `@lucide/vue`. Library versions are neither written by hand in the template nor chosen by the agent: a script decides them before a release, within the template's major versions and with the `@wakariyasu/` packages at the versions of their source, and a script fills them in when the agent makes a page. The template specifies no font, and names no particular icon and no color value; the agent chooses icons and colors from the content of the page. A short page starts from the template too, which is kept small for that. The page is a complete document that starts with `<!DOCTYPE html>` and imports each library by its full jsDelivr URL, so that the same page works as a file and as an artifact.
 - Agreement: on 2026-11-25, the author specified that the template be based on the author's own template, specify no font, keep the libraries within their major versions, load Lucide from `@lucide/vue`, and name no particular icons or colors.
 - Agreement: on 2026-12-03, the author specified that a script decide the versions before a release, that a script fill them in when the agent makes a page, and that the `@wakariyasu/` packages use the versions of their source.
 - Agreement: on 2026-12-18, the author specified that a page for an artifact be a complete document that starts with `<!DOCTYPE html>`, and that an artifact keep importing the libraries by their full URLs instead of an import map.
-- Agreement: on 2026-12-26, the author specified that short pages start from the template too, and that the template be made small instead of writing those pages in plain HTML.
-
-### No packaging of pages for npm
-
-- Subject: SKILL.md and the references of `skills/compose-page/`
-- Kept: the skill does not tell its agent to turn a page into an npm package. Packaging is engineering well beyond what the skill's users are expected to do.
-- Agreement: on 2026-12-26, the author specified that packaging pages for npm is outside the skill.
+- Agreement: on 2026-12-26, the author specified that short pages start from the template too, and that the template be small.
 
 ### The order of places to show a page
 
@@ -86,7 +80,7 @@ An entry belongs here only when the author explicitly specified the fixed part a
 ### Repeated review by eye
 
 - Subject: the "Purpose of the skill" and "When it is done" sections of `skills/clarify-material/SKILL.md`
-- Kept: the material is judged by eye, as displayed, and this is repeated thoroughly until the conditions hold. How the rounds are carried out is not fixed.
+- Kept: the material is judged by eye, as displayed, and this is repeated thoroughly until the conditions hold.
 - Agreement: on 2026-12-25, the author specified a skill of its own that raises the quality of material by thoroughly repeating review by eye.
 
 ### The conditions for every page
@@ -119,13 +113,13 @@ An entry belongs here only when the author explicitly specified the fixed part a
 ### UI/UX that users have already been taught
 
 - Subject: the "Purpose of the skill" and "Conditions for the app" sections and the description of `skills/clarify-uiux/SKILL.md`
-- Kept: the skill rests on one idea: users can start using at once, with nothing feeling strange, the UI/UX that they have already been taught. The idea adds no specification of its own: what users are used to is not a standard of what is right, because people can be taught a UI/UX that is hard to use and stop noticing it. The skill is used without being asked when an agent builds a new app.
-- Agreement: on 2026-12-26, the author specified the idea, corrected its reading as a standard, and specified the use without being asked.
+- Kept: the skill rests on one idea: users can start using at once, with nothing feeling strange, the UI/UX that they have already been taught. That users are used to something is not by itself a reason to keep it, because people can be taught a UI/UX that is hard to use and stop noticing it. The skill is used without being asked when an agent builds a new app.
+- Agreement: on 2026-12-26, the author specified the idea, its limit, and the use without being asked.
 
 ### Measures that an agent can take
 
 - Subject: the "What is measured" section and the conditions on the place of each action and on the width of the screen in `skills/clarify-uiux/SKILL.md`
-- Kept: the UI/UX is measured by what an agent can count or see in the app. The measures include the operations that users have to learn on a screen, the user scenarios that a screen serves at different times, the blocks into which its operations are separated by meaning, and the place of the actions used often and of the ones with serious effects. The point about the place is that each action is where it suits: one used often within few steps, one with serious effects several steps away, with the three-dot menu and the detail screen as the author's examples. It is not that users could take one for the other. The layout holds down to a width of 320 px. The screen as a whole does not scroll sideways; a block wider than the screen, such as a table or a list of tabs, scrolls within itself.
+- Kept: the UI/UX is measured by what an agent can count or see in the app. The measures include the operations that users have to learn on a screen, the user scenarios that a screen serves at different times, the blocks into which its operations are separated by meaning, and the place of the actions used often and of the ones with serious effects. The point about the place is that each action is where it suits: one used often within few steps, one with serious effects several steps away, with the three-dot menu and the detail screen as the author's examples. The layout holds down to a width of 320 px. The screen as a whole does not scroll sideways; a block wider than the screen, such as a table or a list of tabs, scrolls within itself.
 - Agreement: on 2026-12-26, the author agreed to limit the measures to what an agent can take, and specified these four, the places with their examples, and the width.
 
 ### A change of text on the screen at once

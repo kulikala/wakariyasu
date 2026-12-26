@@ -6,12 +6,7 @@ Collapsible sections suit details that only some readers look at. When content e
 
 ## Badges
 
-- Even with badges, keep the start of the body text aligned across items, so that readers can compare items down the page.
-- What a badge carries, and how color is used, follow the `clarify-page` skill.
-
-## View switches
-
-Open a view switch on the view readers need first.
+Even with badges, keep the start of the body text aligned across items, so that readers can compare items down the page.
 
 ## Timelines
 

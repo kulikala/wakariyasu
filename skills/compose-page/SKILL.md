@@ -1,28 +1,35 @@
 ---
 name: compose-page
-description: Use when creating or revising content shown to people as a page (an HTML file, an artifact, or HTML or a figure in the chat), including one where readers choose or answer. Decide its content, structure, wording, visuals and figures so that readers can read the conclusion, the state of things and the differences between items from the screen, and decide where to show it. Use when asked to make something into a page, an artifact or a visual, to show something visually, or to change what a page says or its order. For the agent's own status report, use session-status. To make an existing page easier to tell apart without changing what it says, use clarify-page. To improve one over many rounds, use clarify-material. Also use, unasked, before you present a page you made for people. For the diff of a change, use show-changes. For a page another skill builds from its own template, that skill sets the content and this one where to show it. Not for a page only its author views. Also applies in another language.
+description: Build a page for people (an HTML file, an artifact, or HTML, a figure or a table in the chat), including one where readers choose or answer, on a small template with libraries and parts that work wherever the page is shown, and decide where to show it. Use when asked to make something into a page, an artifact or a visual, to show something visually, or to change what a page says. Also use, unasked, before you write a page for people. Together with it, use clarify-page for the structure, the figures and the look. For the agent's own status report, use session-status. To improve a page over many rounds, use clarify-material. For the diff of a change, use show-changes. For a page another skill builds from its own template, that skill sets the content and this one where to show it. Not for a page only its author views. Also applies when the user says the same thing in another language.
 ---
 
 # Purpose of the skill
 
-Make a single HTML page that people look at into one where readers can read the conclusion, the state of things, and the differences between items from the screen. An item is each thing the page lays out side by side: something the reader handles as distinct, such as a case, a work stage, a person or an option. Readers know neither the exchanges in which the page was made nor the numbers and nicknames that the authors (the agent making the page and the person who asked for it) used during the work. Decide what the page shows, in what order and in what form, by what the reader should take from it, not by moving prose onto the screen.
+A page written from nothing fails to open in some of the places it is shown, grows large, and lacks what earlier pages had solved. Build every page on one architecture instead: a small HTML file that opens by itself, in the conversation and as an artifact, that can be handed over as it is, and that brings what its readers choose or write back to the agent's session.
 
-A page here is any HTML that readers look at: a file, a page published at a link such as an artifact, or HTML drawn inside the conversation. A figure or table drawn inside the conversation is a page too. Where the tool that draws or publishes the page has its own rules for the code, follow them for the code, and this skill for the content.
+A page here is any HTML made for people to look at, including a figure or a table drawn inside the conversation. What the page says, and to whom, follows `writing-documents.md` of the `writing-rules` skill; how the content is ordered, shown and marked apart follows the `clarify-page` skill. The agent's report on its own work, to the user who directs it, belongs to `session-status`.
 
-This skill does not cover the following.
+Rules that the environment, the user, the team or the project has for building pages come first, and so do those of the tool that draws or publishes the page. This skill fills what they leave open.
 
-- The agent's report on its own work to the user who directs it: the goal, the tasks and their states, and the decisions the agent waits on. `session-status` draws that report in a fixed form. A page this skill makes is about its subject, for whoever the page is for, and takes its structure and look from that subject; a page on the state of a project for a team, for example, belongs to this skill.
-- The look for its own sake. Color, placement and layering are used only as far as they help readers tell things apart and read the page.
+## What a page is built from
 
-If the environment, the user, the team or the project has rules for building pages, those come first, and this skill fills the places they leave open. When nothing sets the page's code, start from the single HTML file that `references/single-file-page.md` describes, which runs without a build step.
+Start every page you make, a short one too, from the template that `scripts/page-template` prints, and add only what the page needs. A page that exists keeps its code and its place, unless its readers are now to answer on it and it cannot return what they enter; `clarify-page` says how to return a page that is not the user's.
 
-When a section asks readers to choose or answer and send the answer back, or shows a status, open decisions, deadlines, deliverables or tasks, use the `wk-` part that `references/page-parts.md` gives for that kind of section. The template in `references/single-file-page.md` loads the parts. On an existing page, replacing a hand-written block with a part changes how the section is built, so it belongs to this skill and not to `clarify-page`; when a request to make a page clearer also needs such a change, this skill does the whole revision and follows the `clarify-page` policy for the cues. The parts are pieces of the page, not its design: the title area, the section headings, the palette and the order of the sections still come from the subject and the readers. Where no part fits the section, write it by hand.
+| What the page does | What it is built from | Read |
+|---|---|---|
+| Shows something | The template: Vue 3 for views that switch, filter or open, Tailwind CSS v4, Lucide icons, a light and a dark appearance, a button that copies selected text, and a card that says what a link opens | `references/single-file-page.md` |
+| Carries more than a few KB of data | `page-template --data`: the data packed into one string with [utfpack](https://github.com/kulikala/utfpack), at about half the size or less | `references/single-file-page.md` |
+| Asks readers to choose or answer, or tracks tasks, deadlines or deliverables | `page-template --parts`: the `wk-` parts, which keep what readers enter and copy it as one text | `references/page-parts.md` |
+| Sends what readers enter to the session without copying, or shows the session's response on the open page | On a Claude artifact, the separate skill [`building-reactive-artifacts`](https://github.com/kulikala/building-reactive-artifacts) | That skill |
 
-When you use a timeline, a flow diagram, collapsible sections, badges (short words or phrases shown apart from headings and body text) or view switches, read in `references/page-techniques.md` the failures each technique tends to produce.
+When the user wants the page to send answers or show responses and `building-reactive-artifacts` is not available, use the `wk-` parts, and tell the user that readers copy and paste their answers and that the skill at the link lets the page send them.
 
-Some pages must send what readers enter to the agent's session without copying, show the session's response on the open page, or update while readers have them open. For a Claude artifact, the separate skill [`building-reactive-artifacts`](https://github.com/kulikala/building-reactive-artifacts) builds those parts of the page; when it is among the skills available to you, use it for them and this skill for the rest. Otherwise build the page so that readers copy what they entered and paste it into the session (the `wk-` parts that take answers have a copy button), and update it by publishing it again. When the user asked for a page that sends or updates on its own and the skill is not available, tell the user that the page works by copying and pasting, and that the skill, at the link above, adds sending and updating on Claude artifacts.
+## Constraints
 
-Put an element on the page (a summary, a description of the page, badges, a legend, controls) only when readers would lose information without it.
+- **The page is one HTML file with no build step**, so that whoever receives it needs only a browser and a network connection.
+- **Libraries load from jsDelivr, each by the full URL of an exact version.** Artifacts accept scripts only from certain hosts, and jsDelivr is one of them. A library copied into the page makes it large and never gets the library's fixes, and a URL without an exact version changes the page after it was made. Some of the places a page is shown refuse an import map, so each import names its URL.
+- **What readers enter is only in their own browser until it is copied from the page or sent by it.** When others than the user answer, the page or the message that hands it over says whom each of them returns the copied text to.
+- **What readers are typing survives an update.** Publishing an artifact again reloads it for everyone who has it open. The `wk-` parts save what readers enter in the browser; a field you write yourself has to do the same.
 
 ## Where to show the page
 
@@ -32,50 +39,12 @@ When the user asked for a particular place, such as an artifact, a file or the c
 2. A page published at a link, such as an artifact.
 3. Text in the reply. When the reader would lose what the page shows if it were text, save the HTML file instead and say where it is.
 
-Move down the list when the page cannot work in a place. A drawing tool takes the page as input that the agent writes out in full, so a page that is mostly data copied in belongs at a link. A page the reader needs to come back to or pass on also belongs at a link. A page drawn in the conversation is already in front of the reader, so the reply gives no link and does not repeat the page.
+Move down the list when the page cannot work in a place. Two kinds of page belong at a link: one that is mostly data copied in, because the agent writes out in full what it gives a drawing tool, and one that is for others than the user or that someone needs to come back to.
 
-## Finishing the text before you present the page
+A page drawn in the conversation is already in front of the reader, so the reply gives no link and does not repeat the page.
 
-Text on a page is a document. Write it by the rules in `writing-documents.md` and `polishing.md` of the `writing-rules` skill, and before you present a page you made or revised, finish the text the reader sees as `writing-documents.md` says for a web page or artifact under "When you finish writing", including the checks that `documents.md` of the language pack for the page's language gives, such as the phrase-list check of the `check-terms` skill. Finish the text even when the request names only `compose-page`.
+## When the page is done
 
-## Readers and what the page carries
-
-Before making the page, settle the readers and what they will think and do from the page, as rule `writing-documents.md` says under "Writing the body of a document".
-
-- Group items the way readers group them in meetings and conversation, and call them by the readers' names, taken from the request and from materials the readers wrote or use.
-- Show what readers can now do, what was decided, and what remains, rather than what the authors did. Include the work process when readers ask for it.
-- On a page that sorts out open issues, let readers read separately what was decided, the premises, the wishes of the people involved, and what is still undecided.
-- How much text a page can hold depends on how it is read. For a page read at a glance, such as one shown while someone speaks, set beforehand a measurable limit on its text that suits the setting, and move what does not fit out of the main part or leave it to the speaker.
-- An assessment such as whether something is late or has a problem looks more definite as a colored status than as a sentence. Show the basis (the planned date or the standard it was compared against) where readers can check it, and do not show a concern whose basis you have not checked as a definite delay or problem.
-
-## Structure
-
-- Make what readers need first, such as the conclusion, the overall situation and what is still undecided, readable on the first screen, even on a page asked to cover every detail.
-- Put what readers treat as evidence, such as sources and how numbers were obtained, near the figure or field that uses it.
-- Let readers copy the text they select. The template that `references/single-file-page.md` describes has a copy button for this; when you build a page that does not start from the template, add one that behaves the same way.
-- When the pointer rests on a unit that readers read as one (a paragraph, a list item, a table row, a card), give the unit a soft tint, so the eye keeps its line. Keep the tint fainter than the cues for telling things apart, and show it only on devices whose pointer can hover. The template has a class for this.
-- Group information that differs by item so that readers can finish reading one item at a time. When you lay out items of the same kind, show the same information in the same place and form. When an item has no content for some information, keep its slot and show that it is empty.
-
-## Headings and words
-
-- Keep information that is separate from what a heading names, such as the time unit, the role of a section or a date, out of the heading's wording and show it as a badge. In the title too, keep the subject's name and the point in time the content describes apart.
-- Use names that appear in source materials as the sources spell them. When sources spell a name differently, use the spelling in the source the readers use.
-- Name what the page newly names (fields, controls, states) with words readers already use.
-
-## Cues for telling things apart
-
-Follow the policy of the `clarify-page` skill for the cues that let readers tell things apart (headings, frames, tags, colors and icons). In addition:
-
-- People, categories and states are easier to pick out and compare as badges than embedded in sentences.
-- Give a figure that conveys meaning only through color or line style a legend that explains the meaning.
-
-## Settled and unsettled, options, and controls
-
-- Show settled and unsettled information so that readers do not confuse them; a distinction made by wording alone is easily missed.
-- On a page that asks readers to choose, lay out the options so that readers can answer by naming an option briefly. Show the work that comes after the choice apart from the options.
-- Add a control that switches views when readers have a use for it, and name it so that the name says what operating it will show.
-- Provide both a light and a dark appearance, and show the one that matches the display setting of the reader's device (the OS or browser setting).
-
-## Figures and quantities
-
-Stages, progress, quantities, proportions, composition, relationships and routes are easier to read as a figure than as prose. A reader takes in the form of a figure before its words, for example as an order in time, as items of equal rank, or as something to operate, so use a form only when what it says is true of the content. A table suits comparing rows. When the same content can take several forms, choose the one that needs the fewest operations and eye movements from readers. Where a value or date is not in the materials, show that it is missing rather than making one up.
+- A page you made is built on the template, with none of its placeholders left.
+- On a page that asks for an answer, readers can copy or send what they entered without writing it again.
+- The text the reader sees is finished as `writing-documents.md` of the `writing-rules` skill says for a web page or artifact under "When you finish writing", with the checks that `documents.md` of the language pack for the page's language gives. This holds even when the request names only `compose-page`.

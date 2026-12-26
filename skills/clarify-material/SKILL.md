@@ -29,7 +29,7 @@ A page here is one slide, one printed page, or one section that is taken in as a
 - **Each page is thought through to the receivers' action.** Simulate, for each page and each kind of receiver, what they take from it, what they think from that in their position and with what they have heard so far, and what they then consider doing. Change the page until that is what the occasion needs.
 - **The structure is open, the facts are not.** Chapters, the order of the pages, what to merge, split, add or drop, wording and figures all change as the conditions require. Facts, numbers, decisions and how certain each is stay as the sources give them, and so does a structure that the user or the occasion prescribes. The original file stays untouched.
 - **Pages are judged as displayed**, in the form and at the size their receivers see, never from the source.
-- The policy for marking things apart on a page is in the `clarify-page` skill, the policy for figures in the section "Figures and quantities" of the `compose-page` skill, and the rules for the text in `writing-documents.md` of the `writing-rules` skill.
+- The policy for figures and for marking things apart on a page is in the `clarify-page` skill, and the rules for the text in `writing-documents.md` of the `writing-rules` skill.
 
 ## When it is done
 

@@ -1,16 +1,32 @@
 #!/bin/sh
-# Print assets/single-file-page.html with each library version placeholder ({{<name> version}})
-# filled in with the version of the same name in package.json of this skill's folder.
-# Exits 2 when a file is missing or a version placeholder is left unfilled.
+# Print the page template, assets/single-file-page.html, with the library versions filled in.
+#   page-template [--parts] [--data]
+#   --parts  add the wk- parts that take the reader's answers
+#   --data   add the decoder for data packed with utfpack
+# Each {{<name> version}} becomes the version of that name in package.json of this skill's folder. The lines between
+# {{#parts}} and {{/parts}}, and between {{#data}} and {{/data}}, are printed only with the option of that name.
+# Exits 2 on an unknown option, when a file is missing or when a version placeholder is left unfilled.
 set -u
 dir=$(cd "$(dirname "$0")/.." && pwd) || exit 2
 template="$dir/assets/single-file-page.html"
 versions="$dir/package.json"
+parts= data=
+for a in "$@"; do
+  case "$a" in
+    --parts) parts=1 ;;
+    --data) data=1 ;;
+    *) echo "usage: page-template [--parts] [--data]" >&2; exit 2 ;;
+  esac
+done
 for f in "$template" "$versions"; do
   [ -r "$f" ] || { echo "page-template: cannot read $f" >&2; exit 2; }
 done
 script=$(sed -n 's/^ *"\([^"]*\)": *"\([0-9][0-9.]*\)",\{0,1\} *$/s|{{\1 version}}|\2|g/p' "$versions")
-out=$(sed "$script" "$template") || exit 2
+[ -n "$parts" ] || script="/^{{#parts}}/,/^{{\/parts}}/d
+$script"
+[ -n "$data" ] || script="/^{{#data}}/,/^{{\/data}}/d
+$script"
+out=$(sed -e "$script" -e '/^{{[#\/][a-z]*}}$/d' "$template") || exit 2
 left=$(printf '%s\n' "$out" | grep -o '{{[^}]* version}}' | sort -u)
 if [ -n "$left" ]; then
   echo "page-template: no version in package.json for: $left" >&2

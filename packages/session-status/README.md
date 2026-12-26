@@ -56,7 +56,7 @@ An *effort* is one line of work in a report (a project, a request), with its own
   import { defineElements } from '@wakariyasu/session-status/elements'
 
   installStyles()
-  await defineElements({ lang: 'en' })
+  await defineElements({ lang: 'en', pageId: 'agenda' })
 </script>
 
 <wk-decisions heading="Agenda" answer>
@@ -72,6 +72,7 @@ An *effort* is one line of work in a report (a project, a request), with its own
 | `lang` | The code of a language pack to load, such as `"ja"`. Needs the import map entry for `@wakariyasu/session-status/lang/`. |
 | `labels` | Words that go over those of the pack. On a page that cannot use an import map, give every word here. |
 | `standalone` | `true` by default: a part placed alone shows no input field unless it is given the attribute `messages` (`wk-tasks`, `wk-processes`) or `answer` (`wk-decisions`). `false` shows every input field. |
+| `pageId` | The name the readers' answers are saved under on a page without `wk-page` (see "What the page saves"). Give each page its own: pages of one origin, such as files opened from one computer, share the browser's storage, and two pages with one name delete each other's saved answers. |
 
 An element takes simple options as attributes in kebab-case. A list or an object goes in a child `<script type="application/json">`, which the element reads when it connects and then removes; the same data can be set as a property of the element.
 
@@ -97,7 +98,7 @@ Elements for sections take `heading` (without it the element draws no heading), 
 | `wk-reply-tray` | | |
 | `wk-answer-sheet` | | |
 
-`wk-page` draws a whole report and is placed before the other `wk-` elements. `wk-reply-tray` is the box for an overall message with the button that copies the answers; place it once when a part on the page takes an answer. `wk-answer-sheet` shows the text the button copies, folded. `scope` takes the `id` of an effort, so that the answers of a part belong to that effort. The data of each kind has the shape of the same data in the report ([the reference of the skill](https://github.com/kulikala/wakariyasu/blob/main/skills/session-status/references/status-page.md)); the choice of parts is described in [the parts of `compose-page`](https://github.com/kulikala/wakariyasu/blob/main/skills/compose-page/references/page-parts.md).
+`wk-page` draws a whole report and is placed before the other `wk-` elements. `wk-reply-tray` is the box for an overall message with the button that copies the answers; place it once when a part on the page takes an answer or a message, as the last element of the page. It is drawn as a bar fixed to the bottom of the screen, and the element keeps free the room that the bar covers. `wk-answer-sheet` shows the text the button copies, folded. `scope` takes the `id` of an effort, so that the answers of a part belong to that effort. The data of each kind has the shape of the same data in the report ([the reference of the skill](https://github.com/kulikala/wakariyasu/blob/main/skills/session-status/references/status-page.md)); the choice of parts is described in [the parts of `compose-page`](https://github.com/kulikala/wakariyasu/blob/main/skills/compose-page/references/page-parts.md).
 
 Keep the elements out of an element that a Vue app mounts: Vue's template compiler drops their JSON children.
 
@@ -125,7 +126,7 @@ Section components also take `heading`, `id` and `hideHeading`. The package also
 
 ## What the page saves
 
-The answers a reader has entered and not yet sent (chosen options, messages, instructions to an effort and the message at the bottom) are kept in one store shared by the page, the elements and the components. The store saves them in the browser's `localStorage` under the report's `pageId` (a default name when there is none), reads them back when the page opens and keeps the answers of items that still exist; the drafts of an item that is gone are dropped, and the tray says so. Messages that were in a copied answer text are cleared when the page opens with an updated report, because the agent has received them; a message changed after the copy stays. A browser that cannot store tells the reader that an update clears the drafts.
+The answers a reader has entered and not yet sent (chosen options, messages, instructions to an effort and the message at the bottom) are kept in one store shared by the page, the elements and the components. The store saves them in the browser's `localStorage` under the report's `pageId`, else under the `pageId` given to `defineElements`, else under a default name, reads them back when the page opens and keeps the answers of items that still exist; the drafts of an item that is gone are dropped, and the tray says so. Messages that were in a copied answer text are cleared when the page opens with an updated report, because the agent has received them; a message changed after the copy stays. A browser that cannot store tells the reader that an update clears the drafts.
 
 On a Claude artifact that declares `db`, `user` and `comments: {}`, the bar sends the answers to the owner's session instead of copying them. The page follows the protocol of [`building-reactive-artifacts`](https://github.com/kulikala/building-reactive-artifacts): it saves the answers as a request in `requests/<user id>`, sends a comment naming the request, and shows the state the session writes to `status/<user id>` (received, working, done or failed). It shows the answers as applied once the status is done and the `revision` of `reports/<pageId>` has reached the `revision` in the status, when the status gives one. When no status arrives within 90 seconds, or no session can receive comments, the bar copies the answers, which then end with the request id and where to record the result; a later status brings the send button back. A viewer who is not the owner copies the answers to send to the owner. With a database, the page also draws each report written to `reports/<pageId>`, changing only what differs, and until the database confirms the latest report it keeps saved answers to items that the built-in report lacks. The waits can be shortened for tests with `wakariyasuPage.waits` (`receiptMs`, `sendMs`, `doneShownMs`).
 

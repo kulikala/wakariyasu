@@ -50,7 +50,7 @@ An entry belongs here only when the author explicitly specified the fixed part a
 
 ### Light and dark display
 
-- Subject: the "Settled and unsettled, options, and controls" section of `skills/compose-page/SKILL.md`, and `skills/compose-page/references/single-file-page.md`
+- Subject: `skills/compose-page/SKILL.md`, `skills/compose-page/references/single-file-page.md` and the template `skills/compose-page/assets/single-file-page.html`
 - Kept: the page provides both a light and a dark display, and shows whichever the reader's device display setting selects.
 - Agreement: on 2026-11-22, the author specified that the page support both light mode and dark mode and follow the device display setting.
 
@@ -63,10 +63,17 @@ An entry belongs here only when the author explicitly specified the fixed part a
 ### Starting point for a page built as one HTML file
 
 - Subject: `skills/compose-page/references/single-file-page.md` and the template `skills/compose-page/assets/single-file-page.html`
-- Kept: when the environment or project does not fix the page's code, the agent starts from a single-HTML-file template in the skill. The template uses Vue 3, Tailwind CSS v4 and Lucide, loaded from `@lucide/vue`. Library versions are neither written by hand in the template nor chosen by the agent: a script decides them before a release, within the template's major versions and with the `@wakariyasu/` packages at the versions of their source, and a script fills them in when the agent makes a page. The template specifies no font, and names no particular icon and no color value; the agent chooses icons and colors from the content of the page. For an artifact too, the page is a complete document that starts with `<!DOCTYPE html>`; an artifact has no import map and imports each library by its full jsDelivr URL.
+- Kept: when the environment or project does not fix the page's code, the agent starts from a single-HTML-file template in the skill. The template uses Vue 3, Tailwind CSS v4 and Lucide, loaded from `@lucide/vue`. Library versions are neither written by hand in the template nor chosen by the agent: a script decides them before a release, within the template's major versions and with the `@wakariyasu/` packages at the versions of their source, and a script fills them in when the agent makes a page. The template specifies no font, and names no particular icon and no color value; the agent chooses icons and colors from the content of the page. The template is small enough to start a short page from, so the skill does not offer plain HTML for short pages. The page is a complete document that starts with `<!DOCTYPE html>`, has no import map and imports each library by its full jsDelivr URL, so that the same page works as a file and as an artifact.
 - Agreement: on 2026-11-25, the author specified that the template be based on the author's own template, specify no font, keep the libraries within their major versions, load Lucide from `@lucide/vue`, and name no particular icons or colors.
 - Agreement: on 2026-12-03, the author specified that a script decide the versions before a release, that a script fill them in when the agent makes a page, and that the `@wakariyasu/` packages use the versions of their source.
 - Agreement: on 2026-12-18, the author specified that a page for an artifact be a complete document that starts with `<!DOCTYPE html>`, and that an artifact keep importing the libraries by their full URLs instead of an import map.
+- Agreement: on 2026-12-26, the author specified that short pages start from the template too, and that the template be made small instead of writing those pages in plain HTML.
+
+### No packaging of pages for npm
+
+- Subject: SKILL.md and the references of `skills/compose-page/`
+- Kept: the skill does not tell its agent to turn a page into an npm package. Packaging is engineering well beyond what the skill's users are expected to do.
+- Agreement: on 2026-12-26, the author specified that packaging pages for npm is outside the skill.
 
 ### The order of places to show a page
 

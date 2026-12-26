@@ -1,6 +1,6 @@
 # The `wk-` parts
 
-HTML elements from `@wakariyasu/session-status` (the version in this skill's `package.json`) for the sections that recur in pages for decisions and progress: what waits for the reader, what is due, what was handed over, what was decided. The same package draws the status page of the `session-status` skill, and without options the parts keep that page's look (small grey headings on a beige and blue palette). A page built only from parts in that look reads as a report of an agent's work, so fit the parts to the page as "Fitting the parts to the page" describes, and use a part only for a section that needs it. The template `assets/single-file-page.html` loads them: `installStyles` from `components.js` first, then `defineElements` from `elements.js`.
+HTML elements from `@wakariyasu/session-status` (the version in this skill's `package.json`) for the sections that recur in pages for decisions and progress: what waits for the reader, what is due, what was handed over, what was decided. The same package draws the status page of the `session-status` skill, and without options the parts keep that page's look (small grey headings on a beige and blue palette). A page built only from parts in that look reads as a report of an agent's work, so fit the parts to the page as "Fitting the parts to the page" describes, and use a part only for a section that needs it. `sh scripts/page-template --parts` prints the template with the lines that load them, one `wk-decisions` to fill or replace, the answer sheet and the tray.
 
 ## When a part fits and when it does not
 
@@ -21,27 +21,27 @@ Use a part when the page needs one of the things below.
 | `wk-callout` | one note, warning or settled point that readers must not miss |
 | `wk-date-chip`, `wk-tag` | a date with its nearness, or a label, inside text or a table you write yourself |
 | `wk-fold` | collapsing a region you wrote |
-| `wk-reply-tray` | the way back: a box for an overall message, the count of answers, the copy button that copies the whole answer text, and a button that opens the answer sheet. Place it once when any part on the page takes an answer or a message (`wk-decisions` with `answer`, or a part with `messages`) |
-| `wk-answer-sheet` | the full text of the answer, so that readers can check what they copy. Place it with `wk-reply-tray`, whose button opens it; the tray still copies without it |
+| `wk-reply-tray` | the way back: a bar fixed to the bottom of the screen with a box for an overall message, the count of answers, and the button that copies the whole answer text. Place it once, as the last element of the page, when any part on the page takes an answer or a message (`wk-decisions` with `answer`, or a part with `messages`): it keeps free, where it stands, the room that the bar covers |
+| `wk-answer-sheet` | the full text of the answer, folded. Place it with `wk-reply-tray`: some of the places a page is shown refuse copying by a button, and the tray then opens the sheet with the text selected, so that readers can copy it themselves |
 | `wk-page` | the whole status page from one report; use it instead of the single parts when the content is a session status |
 
 Write the page by hand, without a part, when:
 
-- the content is not one of the kinds above (`wk-custom` takes content that has no kind of its own).
+- none of the parts above fits the content.
 - the page needs a form the parts do not draw. Keep its colors and the `read` class consistent with the parts around it.
 - the page is for a reader who will not answer or track anything, and one paragraph says it.
 
 ## Replacing a hand-made block on a page you revise
 
-On a page that loads the parts (its module script imports the elements module of `@wakariyasu/session-status`, or it already contains `wk-` elements), a hand-made block that the reader uses for what a part is for takes that part. Judge by what the reader does with the block, not by how it looks, and match it with the table in "When a part fits and when it does not". A question answered by choosing among options takes `wk-decisions` with `answer` and one `wk-reply-tray`; a list takes `wk-tasks` only when its columns are the item, its state and notes; the line of work of one item inside hand-written content takes `wk-tag` with `kind="effort"`.
+On a page that loads the parts (its module script imports the elements module of `@wakariyasu/session-status`, or it already contains `wk-` elements), a hand-made block that you rework, and that the reader uses for what a part is for, takes that part. Judge by what the reader does with the block, not by how it looks, and match it with the table in "When a part fits and when it does not". A question answered by choosing among options takes `wk-decisions` with `answer` and one `wk-reply-tray`; a list takes `wk-tasks` only when its columns are the item, its state and notes; the line of work of one item inside hand-written content takes `wk-tag` with `kind="effort"`.
 
-On a page that loads no parts, keep the hand-written markup, unless readers are to answer and send the answers back: then move the page onto the template of `references/single-file-page.md`, because the parts carry the answers back and hand-written markup does not.
+On a page that loads no parts, keep the hand-written markup, unless readers are to answer and the page has no way to return what they enter: then move the page onto the template and use the parts.
 
 ## Fitting the parts to the page
 
 - Headings: a section part draws a heading only when it has the attribute `heading`. Write the page's section headings yourself, in the page's style, and give the part none. With `fold` the fold's summary names the section instead.
-- Colors: the parts draw with CSS custom properties, one per color role: `--color-page` (the page background), `--color-panel` (cards and tables), `--color-sunk` (table headers and recessed areas), `--color-ink` (text), `--color-muted` (secondary text), `--color-line` (borders), `--color-accent` (selected options, buttons, links), `--color-accent-soft` (the background of a selected option), `--color-accent-ink` (text on the accent), and `--color-decision` and `--color-decision-soft` (decision numbers and the notice of open decisions). Set each one the page uses in the page's own `<style>`, outside any `@layer` (the parts' defaults sit in a layer, and an unlayered value wins): the light value on `:root`, and the dark value in the page's dark blocks (`prefers-color-scheme: dark` and `[data-theme="dark"]`, as `references/single-file-page.md` shows). A property with no dark value keeps its light value in the dark appearance. To color one part apart from the rest, give it `accent`.
-- Styles: the `wk-` elements draw their content in the page's own document, without a shadow DOM, so that the copy button and the link cards the template installs (`installCopySelection` and `installLinkCard`) reach them and their colors follow the page's custom properties. The parts reset the browser's default styles only inside elements with the attribute `data-wk`, which every `wk-` element adds to itself, so the page keeps its own lists, headings, buttons and body colors. Because the parts' styles sit in layers, a rule of the page that targets an element by its tag (`a`, `table`, `button`) and is written outside any `@layer` overrides the parts' own styles for the elements inside the parts. Write such rules inside a layer, as the template `assets/single-file-page.html` does with `@layer base`, or scope them to a class or an element of the page that holds no part.
+- Colors: the parts draw with CSS custom properties, one per color role: `--color-page` (the page background), `--color-panel` (cards and tables), `--color-sunk` (table headers and recessed areas), `--color-ink` (text), `--color-muted` (secondary text), `--color-line` (borders), `--color-accent` (selected options, buttons, links), `--color-accent-soft` (the background of a selected option), `--color-accent-ink` (text on the accent), and `--color-decision` and `--color-decision-soft` (decision numbers and the notice of open decisions). Set them beside the roles in the template's plain `<style>`, in the same form; one left out keeps the color of the status page, wherever a part draws with it. To color one part apart from the rest, give it `accent`.
+- Styles: the `wk-` elements draw their content in the page's own document, without a shadow DOM, so that the template's copy button and link cards reach them and their colors follow the page's custom properties. The parts reset the browser's default styles only inside elements with the attribute `data-wk`, which every `wk-` element adds to itself, so the page keeps its own lists, headings, buttons and body colors. Style the page's own elements by class, not by tag: the parts' styles sit in layers, so a plain rule for a tag such as `a`, `table` or `button` overrides them inside the parts too.
 - Words: `words` replaces words of one part. An empty word hides the header row of the decision options.
 - Layout and fields: the attributes in the table below change a part's colors, words, form and inputs. Choose them by what the readers of the section do.
 
@@ -65,7 +65,7 @@ On a page that loads no parts, keep the hand-written markup, unless readers are 
 
 - Options are attributes in kebab-case. Lists and objects go in a child `<script type="application/json">`, read when the element connects and then removed. The name in parentheses in the table's JSON child column is also the JavaScript property of the element: setting that property gives the part the same data.
 - The JSON of a part has the shape of the same data in a report of the `session-status` skill; the `references/status-page.md` of that skill lists the required and optional fields.
-- Place `wk-page`, if used, before every other `wk-` part. The store is the shared state that keeps readers' answers in the browser's localStorage. Its name comes from the `pageId` of the report that `wk-page` holds, or is a default name when the page has no `wk-page`; the first element that connects creates the store, and its name cannot change afterwards.
+- Place `wk-page`, if used, before every other `wk-` part. The store is the shared state that keeps readers' answers in the browser's localStorage. Its name is the `pageId` in the template's call of `defineElements`, or in the report that `wk-page` holds. Pages opened as files on one computer share that storage, and a page erases saved answers to items it does not have, so two pages with one name erase each other's answers. Give each page a name of its own, and keep the name when you revise the page, so that what readers entered survives.
 - A part used without `wk-page` counts as placed alone, even when several are placed together. A part placed alone shows an input field only when the page gives it the attribute for one:
   - `messages` on `wk-tasks`, `wk-processes`, `wk-status`, `wk-deliverables` and `wk-deadlines`: a message field on each item;
   - `messages` on `wk-goal`, `wk-instruction`, and on a `wk-custom` with a `heading`: one message field for the whole section;
@@ -76,7 +76,7 @@ On a page that loads no parts, keep the hand-written markup, unless readers are 
 - Decision numbers run through the page, across efforts.
 - Saved answers are read back once when the page opens; a part added afterwards may lose its saved answers.
 - Keep Vue's mount point apart from the parts: Vue's template compiler drops the JSON children of elements it compiles. Put the parts in an element that Vue does not mount.
-- Words come from `defineElements`: `lang` names a language pack of the package, and `labels` adds or replaces words. An artifact has no import map, so only `labels` works there; `references/single-file-page.md` says how to import the pack by its URL and pass it as `labels`.
+- Words come from the `labels` passed to `defineElements`. The template imports them from the package's `dist/lang/<code>.js`; `en` and `ja` exist, and an import of a file that does not exist stops the whole module script. For another language, replace the import with an object that has the keys of `en.js` and words in that language. The option `lang` of `defineElements` and the attribute `lang` of `wk-page` need an import map, so they do not work on the template.
 
 ## Attributes and data
 
@@ -84,7 +84,7 @@ Attributes common to `wk-goal`, `wk-instruction`, `wk-status`, `wk-deliverables`
 
 | Element | Attributes | JSON child |
 |---|---|---|
-| `wk-page` | `lang`, `today` | the whole report (`data`) |
+| `wk-page` | `today` | the whole report (`data`) |
 | `wk-header` | `page-title`, `as-of` | tasks (`tasks`), used for the counts |
 | `wk-goal`, `wk-instruction` | `text`, `scope`, `messages` | text (`text`) |
 | `wk-status` | `scope`, `messages` | status items (`status`) |

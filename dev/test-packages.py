@@ -7,6 +7,7 @@ short form that loads the package, and every word key the package's sources use 
 import json
 from pathlib import Path
 import re
+import subprocess
 import sys
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -56,5 +57,9 @@ check('shared/package.json names every @wakariyasu/ package at its version in pa
 placeholders = set(re.findall(r'\{\{(\S+) version\}\}', (ROOT / 'skills' / 'compose-page' / 'assets' / 'single-file-page.html').read_text(encoding='utf-8')))
 missing = sorted(placeholders - set(pinned))
 check('compose-page: every version placeholder of the template has a version in shared/package.json' + (f' (missing: {", ".join(missing)})' if missing else ''), bool(placeholders) and not missing)
+for options in ([], ['--parts'], ['--data'], ['--parts', '--data']):
+    printed = subprocess.run(['sh', str(ROOT / 'skills' / 'compose-page' / 'scripts' / 'page-template'), *options], capture_output=True, text=True)
+    has = {'--parts': '<wk-reply-tray>' in printed.stdout, '--data': 'utfpackData' in printed.stdout}
+    check(f'compose-page: page-template {" ".join(options) or "without options"} prints what the options name and no marker line', printed.returncode == 0 and '{{#' not in printed.stdout and '{{/' not in printed.stdout and all(has[o] == (o in options) for o in has))
 
 sys.exit(1 if failures else 0)

@@ -50,6 +50,9 @@ export interface DefineElementsOptions {
   // False when the document draws the status page itself, so that every input field shows. True by default: a part
   // placed alone shows its input field only when it is given the attribute (I-28).
   standalone?: boolean
+  // The name the readers' answers are saved under when the page has no wk-page. Pages of one origin, such as files opened
+  // from one computer, share the browser's storage, and a page drops saved answers to items it does not have.
+  pageId?: string
 }
 
 type Words = Record<string, string>
@@ -76,10 +79,11 @@ function addWords (more: Words): void {
 }
 
 // The store is made by the first element that connects, because its saving name comes from the page's `pageId`, which
-// only a wk-page knows, and it cannot change afterwards.
+// a wk-page or the options of defineElements give, and it cannot change afterwards.
 let standaloneDefault = true
+let pageIdDefault: string | undefined
 function ensureStore (pageId?: string): void {
-  getStore({ pageId, standalone: standaloneDefault, labels: words.value })
+  getStore({ pageId: pageId || pageIdDefault, standalone: standaloneDefault, labels: words.value })
 }
 
 // The store is not reactive by itself; it tells its listeners, and this counter turns that into a dependency.
@@ -511,6 +515,7 @@ const SPECS: ElementSpec[] = [
 // returned promise settles when the elements are registered. A wk-page takes the language of its own `lang` attribute.
 export function defineElements (options: DefineElementsOptions = {}): Promise<void> {
   standaloneDefault = options.standalone ?? true
+  pageIdDefault = options.pageId
   peekStore()?.configure({ standalone: standaloneDefault })
   const define = (): void => {
     for (const spec of SPECS) {

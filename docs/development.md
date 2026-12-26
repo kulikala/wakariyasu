@@ -41,6 +41,7 @@ package.json                     The npm workspace of the page packages and thei
 evals/                           Cases for claude plugin eval that measure whether skills are called
 docs/                            Development guides
 docs/agreements.md               Agreements with the author (written as skills/writing-rules/references/agreements.md says)
+docs/viewpoints.md               The viewpoint and the axis each skill gives; read before writing or reviewing a skill
 CHANGELOG.md                     Changes for each version (CHANGELOG.ja.md is the Japanese version)
 ```
 

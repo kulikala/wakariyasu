@@ -7,13 +7,13 @@ description: Make material that people look at, on their own or while someone sp
 
 Make material so clear that its receivers can follow it from the opening and do what the occasion asks of them. They start with no shared background, and build the story in their heads page by page, as they read or listen to a speaker. They never only read: from what a page gives them they think, and consider in their heads what they will do.
 
-Whether the material works for them shows only when it is met the way they meet it, page by page, as images. One pass is not enough, because each fix changes what comes before and after it. So the skill consists of thorough repetition: the story is worked over, and every page is reviewed by eye, fixed and looked at again, until the conditions below hold.
+The skill consists of thorough repetition: the story is worked over, and every page is reviewed by eye, fixed and looked at again, until the conditions below hold for the whole.
 
 A page here is one slide, one printed page, or one section that is taken in as a unit. A cover and a divider are not counted.
 
 ## What the material as a whole must achieve
 
-1. **The story builds up from the opening.** The opening gives the receivers what they need to place the rest. Each page can be understood from what the pages before it have said, and leads to the next.
+1. **The story builds up from the opening.** The opening gives the receivers what they need to place the rest. Each page of the main story can be understood from what the pages before it have said, and leads to the next.
 2. **Each page of the main story takes it further.** After it, the receivers judge something, or consider doing something, that they could not before. A topic is told once, where they need it. A page that adds nothing to what they think or decide is merged or dropped, however different its words or figures are. The pages differ in weight, so that the receivers can tell which ones the story turns on.
 3. **It answers the questions the receivers bring.**
 
@@ -36,9 +36,9 @@ A page here is one slide, one printed page, or one section that is taken in as a
 The work is done when all of these hold:
 
 - The conditions hold to your own eye for the whole material as it stands after the last change.
-- They hold for receivers who have never seen the material: for each kind of receiver, a separate agent in the role of a real one, given the occasion, the images of the pages in order and, where it is known, what the speaker says, but not your intentions. What shows that they hold is what such an agent took from each page, what it thought from that and considered doing, which pages told it something again, and the story it tells back, not whether it was satisfied. After a change to the story or to what a page says, only a new agent can show this.
+- They hold for receivers who have never seen the material: for each kind of receiver, a separate agent in the role of a real receiver, given the occasion, the images of the pages in order and, where it is known, what the speaker says, but not your intentions. What shows that they hold is what such an agent took from each page, what it thought from that and considered doing, which pages told it something again, and the story it tells back, not whether it was satisfied. After a change to the story or to what a page says, only a new agent can show this.
 - The facts on the pages match the sources as they are now, compared by a separate agent, because the eye does not catch a wrong number.
 
 The finishing that `writing-documents.md` asks for applies too; the agents in the role of receivers take the place of the `review-for-readers` skill. When rounds no longer bring improvement, or the effort that the user allowed or the material warrants is spent, stop and report what still falls short.
 
-The material carries no explanation of the work done on it, and none is handed over with it. To the user who asked for the work, report how the structure changed, where the content of merged or dropped pages went, what still falls short, and what the receivers would want to know that the sources do not say.
+The material carries no explanation of the work done on it, and its receivers get none beside it. To the user who asked for the work, report how the structure changed, where the content of merged or dropped pages went, what still falls short, and what the receivers would want to know that the sources do not say.

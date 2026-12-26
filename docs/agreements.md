@@ -117,9 +117,9 @@ An entry belongs here only when the author explicitly specified the fixed part a
 
 ### Measures that an agent can take
 
-- Subject: the "What is measured" section and the condition on actions used often and actions with serious effects in `skills/clarify-uiux/SKILL.md`
-- Kept: the UI/UX is measured by what an agent can count or see in the app. The measures include the operations that users have to learn on a screen, the user scenarios that a screen serves at different times, the blocks into which its operations are separated by meaning, and whether the actions used often and the ones with serious effects are in separate places.
-- Agreement: on 2026-12-26, the author agreed to limit the measures to what an agent can take, and specified these four.
+- Subject: the "What is measured" section and the conditions on the place of each action and on the width of the screen in `skills/clarify-uiux/SKILL.md`
+- Kept: the UI/UX is measured by what an agent can count or see in the app. The measures include the operations that users have to learn on a screen, the user scenarios that a screen serves at different times, the blocks into which its operations are separated by meaning, and the place of the actions used often and of the ones with serious effects. The point about the place is that each action is where it suits: one used often within few steps, one with serious effects several steps away, with the three-dot menu and the detail screen as the author's examples. It is not that users could take one for the other. The layout holds down to a width of 320 px.
+- Agreement: on 2026-12-26, the author agreed to limit the measures to what an agent can take, and specified these four, the places with their examples, and the width.
 
 ### A change of text on the screen at once
 

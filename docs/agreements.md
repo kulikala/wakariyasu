@@ -78,9 +78,10 @@ An entry belongs here only when the author explicitly specified the fixed part a
 
 ### The conditions for every page
 
-- Subject: the "What every page must achieve" section of `skills/clarify-material/SKILL.md`
-- Kept: the three conditions, including the first 3 seconds and the next 30.
+- Subject: the "What every page must achieve" section of `skills/clarify-material/SKILL.md`, and the simulation in "Constraints"
+- Kept: the three conditions, including the first 3 seconds and the next 30. Every page leads the receivers to decide, where deciding covers what they conclude for their own position and the action they consider, not only a choice between options. A page that stops at information has no reason to be there. The agent simulates each page up to that action.
 - Agreement: on 2026-12-24, the author specified these three as what each page of a deck must achieve through repeated review by eye. On 2026-12-25, the author asked for a skill built on that request.
+- Agreement: on 2026-12-26, the author specified what deciding means here, that a page asking for no decision has no reason to exist, and the simulation up to the action.
 
 ### The story and the structure
 

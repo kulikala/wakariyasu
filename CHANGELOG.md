@@ -9,7 +9,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Added
 
-- Ask to make a deck, a page or a report thoroughly clear, and its chapters and pages are put in an order that can be followed from the opening, topics told twice are merged, and every page is reviewed by eye and improved again and again, until readers can tell at a glance what it says and what to decide. This takes time (new skill `clarify-material`).
+- Ask to make a deck, a page or a report thoroughly clear, and its chapters and pages are put in an order that can be followed from the opening, topics told twice are merged, pages that only pass on information are reworked or dropped, and every page is reviewed by eye and improved again and again, until readers can tell at a glance what it says and what to decide. This takes time (new skill `clarify-material`).
 - Ask to make a UI clearer, and its labels, messages and help are rewritten in the terms that users already know from other products, on every screen (new skill `clarify-ui`).
 
 ### Changed

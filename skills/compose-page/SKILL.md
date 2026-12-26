@@ -40,7 +40,7 @@ Text on a page is a document. Write it by the rules in `writing-documents.md` an
 
 ## Readers and what the page carries
 
-Before making the page, settle the readers and what they do after reading, as rule `writing-documents.md` says under "Writing the body of a document".
+Before making the page, settle the readers and what they will think and do from the page, as rule `writing-documents.md` says under "Writing the body of a document".
 
 - Group items the way readers group them in meetings and conversation, and call them by the readers' names, taken from the request and from materials the readers wrote or use.
 - Show what readers can now do, what was decided, and what remains, rather than what the authors did. Include the work process when readers ask for it.

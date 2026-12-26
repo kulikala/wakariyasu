@@ -12,6 +12,42 @@
 set -eu
 
 W="${CLAUDE_PLUGIN_ROOT}/skills/writing-rules"
+
+# The command of a tool call as hooks/written-md.awk reads it (a JSON string body): that of Bash as it is, and for a
+# script saved with Write or Edit, its text as if it ran. An agent that edits documents with a script it saved first
+# names the documents only in the script.
+written_by() {
+    call="$(cat)"
+    body="$(printf '%s' "$call" | sed -nE 's/.*"command" *: *"(([^"\\]|\\.)*)".*/\1/p')"
+    if [ -n "$body" ]; then printf '%s' "$body"; return 0; fi
+    body="$(printf '%s' "$call" | sed -nE 's/.*"(content|new_string)" *: *"(([^"\\]|\\.)*)".*/\2/p')"
+    [ -z "$body" ] || printf 'python3 - <<WAKARIYASU_END\\n%s\\nWAKARIYASU_END' "$body"
+}
+
+# For the files named on stdin, one per line, point to the reference of each kind of document that the session record $1
+# does not hold yet. The text of the first is given and the others are named, because a hook's output has a size limit.
+references_for() {
+    given=
+    while IFS= read -r file; do
+        case "$(basename "$file" | tr '[:lower:]' '[:upper:]')" in
+            CHANGELOG* | CHANGES* | HISTORY* | NEWS* | RELEASE_NOTES* | RELEASE-NOTES*) ref=changelog; kind="the changelog of a published tool" ;;
+            README*) ref=readme; kind="the top-level README of a repository that publishes a tool" ;;
+            SKILL.MD | AGENTS.MD | CLAUDE.MD) ref=writing-instructions; kind="a document that agents read and act on" ;;
+            *) continue ;;
+        esac
+        grep -qx "ref:$ref" "$1" 2>/dev/null && continue
+        mkdir -p "$(dirname "$1")" && printf 'ref:%s\n' "$ref" >>"$1"
+        body="$W/references/$ref.md"
+        printf '%s' "You are about to write $file. If it is $kind, rule writing-documents.md asks you to follow $ref.md; check the change against it and revise the change if it does not follow it. "
+        if [ -z "$given" ] && [ "$(wc -m <"$body" | tr -d ' ')" -le 8000 ]; then
+            given="$ref"
+        else
+            printf '%s\n\n' "Read $body now, unless its text is already in the conversation."
+        fi
+    done
+    [ -z "$given" ] || { printf 'The text of %s.md follows.\n\n' "$given"; cat "$W/references/$given.md"; }
+}
+
 case "${1:-}" in
     writing-to-user | writing-documents | polishing)
         printf '<!-- %s -->\n\n' "$1.md"
@@ -75,32 +111,17 @@ case "${1:-}" in
         input="$(tr -d '\n')"
         sid="$(printf '%s' "$input" | sed -n 's/.*"session_id" *: *"\([A-Za-z0-9_-]*\)".*/\1/p')"
         file="$(printf '%s' "$input" | sed -n 's/.*"file_path" *: *"\([^"]*\)".*/\1/p')"
-        if [ -z "$file" ]; then
-            cmd="$(printf '%s' "$input" | sed -nE 's/.*"command" *: *"(([^"\\]|\\.)*)".*/\1/p')"
+        case "$file" in '' | *.py | *.js | *.mjs | *.cjs | *.ts | *.rb | *.pl)
+            cmd="$(printf '%s' "$input" | written_by)"
             [ -n "$cmd" ] || exit 0
             file="$(printf '%s\n' "$cmd" | awk -f "${CLAUDE_PLUGIN_ROOT}/hooks/written-md.awk" |
-                grep -E '(^|/)(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES|README)[^/]*$|(^|/)(SKILL|AGENTS|CLAUDE)\.md$' | head -1)"
-        fi
-        [ -n "$sid" ] && [ -n "$file" ] || exit 0
-        name="$(basename "$file" | tr '[:lower:]' '[:upper:]')"
-        case "$name" in
-            CHANGELOG* | CHANGES* | HISTORY* | NEWS* | RELEASE_NOTES* | RELEASE-NOTES*) ref=changelog; kind="the changelog of a published tool" ;;
-            README*) ref=readme; kind="the top-level README of a repository that publishes a tool" ;;
-            SKILL.MD | AGENTS.MD | CLAUDE.MD) ref=writing-instructions; kind="a document that agents read and act on" ;;
-            *) exit 0 ;;
+                grep -E '(^|/)(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES|README)[^/]*$|(^|/)(SKILL|AGENTS|CLAUDE)\.md$' || true)"
+            ;;
         esac
+        [ -n "$sid" ] && [ -n "$file" ] || exit 0
         state="${TMPDIR:-/tmp}/wakariyasu-terms/$sid"
-        grep -qx "ref:$ref" "$state" 2>/dev/null && exit 0
-        mkdir -p "$(dirname "$state")" && printf 'ref:%s\n' "$ref" >>"$state"
-        body="$W/references/$ref.md"
-        head="You are about to write $file. If it is $kind, rule writing-documents.md asks you to follow $ref.md; check the change against it and revise the change if it does not follow it."
-        if [ "$(wc -m <"$body" | tr -d ' ')" -le 8000 ]; then
-            text="$head The text of $ref.md follows.
-
-$(cat "$body")"
-        else
-            text="$head Read $body now, unless its text is already in the conversation."
-        fi
+        text="$(printf '%s\n' "$file" | references_for "$state")"
+        [ -n "$text" ] || exit 0
         printf '%s' "$text" | awk 'BEGIN { ORS = "" } { gsub(/\\/, "\\\\"); gsub(/"/, "\\\""); gsub(/\t/, "\\t"); gsub(/\r/, ""); if (NR > 1) print "\\n"; print }' |
             { printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"'; cat; printf '"}}\n'; }
         ;;
@@ -133,13 +154,14 @@ $(cat "$body")"
         esac
         # A Bash command counts only the Markdown files it writes (hooks/written-md.awk); one that only reads counts none.
         files="$(printf '%s' "$input" | sed -n 's/.*"file_path" *: *"\([^"]*\)".*/\1/p')"
-        if [ -z "$files" ]; then
-            cmd="$(printf '%s' "$input" | sed -nE 's/.*"command" *: *"(([^"\\]|\\.)*)".*/\1/p')"
+        case "$files" in '' | *.py | *.js | *.mjs | *.cjs | *.ts | *.rb | *.pl)
+            cmd="$(printf '%s' "$input" | written_by)"
             [ -n "$cmd" ] || exit 0
             cwd="$(printf '%s' "$input" | sed -n 's/.*"cwd" *: *"\([^"]*\)".*/\1/p')"
             # written-md.awk prints a relative path from the folder of the last cd before the write, so it resolves from cwd.
             files="$(printf '%s\n' "$cmd" | awk -f "${CLAUDE_PLUGIN_ROOT}/hooks/written-md.awk")"
-        fi
+            ;;
+        esac
         printf '%s\n' "$files" | while IFS= read -r file; do
             case "$file" in '') continue ;; /*) ;; '~'*) file="$HOME${file#\~}" ;; *) file="${cwd:-.}/$file" ;; esac
             grep -qxF "$file" "$pending.done" 2>/dev/null && continue
@@ -180,7 +202,7 @@ $(cat "$body")"
         rm -f "$pending"
         text="You changed documents and have not finished them as rule writing-documents.md asks before you present them. Invoke each skill named below with the Skill tool and follow it; a reviewer prompt of your own leaves out the skill's questions, such as which sentences can be shorter."
         [ -n "$skills" ] && text="$text Files of a skill: $skills. Check the changed text against writing-instructions.md (state purposes, not lists of examples; remove sentences whose absence changes nothing) with the clarify-skill skill, then run remove-meta-narrative and review-for-readers on it."
-        [ -n "$logs" ] && text="$text Changelogs: $logs. Run review-for-readers on the changed entries with a reader who uses the tool and decides whether to update, against changelog.md; do not run remove-meta-narrative on them."
+        [ -n "$logs" ] && text="$text Changelogs: $logs. Run review-for-readers on the whole section of the version, as writing-documents.md says for a published changelog; do not run remove-meta-narrative on them."
         [ -n "$readmes" ] && text="$text READMEs: $readmes. Run remove-meta-narrative and review-for-readers on the changed text."
         [ -n "$page" ] && text="$text Pages: you made or revised a page with compose-page. Finish the text the reader sees as writing-documents.md says for a web page or artifact, with the checks the language pack gives for documents (check-terms for a language with phrase lists), then remove-meta-narrative and review-for-readers, and present the finished page again."
         text="$text Do it now. If the files are not ready to present, or the user asked you not to, say so in your reply instead."

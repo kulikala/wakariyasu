@@ -97,6 +97,17 @@ printf '%s' "$o" | grep -q 'writing-instructions.md' || ng "the PreToolUse hook 
     ng "the PreToolUse hook prints something for a Bash command that only reads a CHANGELOG"
 [ -z "$(printf '%s' '{"session_id":"test-ref6","tool_name":"Bash","tool_input":{"command":"grep -rn utfpack . 2>/dev/null | grep -v CHANGELOG | head; python3 -c \\"print(1)\\""}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)" ] ||
     ng "the PreToolUse hook prints something for a Bash command that names a CHANGELOG and a redirect but writes no CHANGELOG"
+# A script saved to a file first, by a heredoc or by the Write tool, counts as writing the documents it names.
+o="$(printf '%s' '{"session_id":"test-ref7","tool_name":"Bash","tool_input":{"command":"cat > /tmp/e.py <<PY\nsub(\"CHANGELOG.md\")\np.write_text(s)\nPY\npython3 /tmp/e.py"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)"
+printf '%s' "$o" | grep -q 'changelog.md' || ng "the PreToolUse hook does not add changelog.md for a script saved by a heredoc that writes CHANGELOG.md"
+o="$(printf '%s' '{"session_id":"test-ref8","tool_name":"Write","tool_input":{"file_path":"/tmp/e.py","content":"sub(\"CHANGELOG.md\")\np.write_text(s)\n"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)"
+printf '%s' "$o" | grep -q 'changelog.md' || ng "the PreToolUse hook does not add changelog.md for a script saved with Write that writes CHANGELOG.md"
+[ -z "$(printf '%s' '{"session_id":"test-ref9","tool_name":"Write","tool_input":{"file_path":"/tmp/e.py","content":"print(open(\"CHANGELOG.md\").read())\n"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)" ] ||
+    ng "the PreToolUse hook prints something for a script that only reads a CHANGELOG"
+# A command that writes documents of several kinds gets the reference of each.
+o="$(printf '%s' '{"session_id":"test-ref10","tool_name":"Bash","tool_input":{"command":"sed -i x skills/x/SKILL.md && sed -i x README.md && sed -i x CHANGELOG.md"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)"
+printf '%s' "$o" | python3 -c 'import json,sys; c=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; sys.exit(0 if len(c) < 10000 and all(r+".md" in c for r in ("writing-instructions","readme","changelog")) else 1)' ||
+    ng "the PreToolUse hook does not give or name the reference of each kind within 10,000 characters for a command that writes several documents"
 # 5a'''. The Stop hook's record of skill files counts the files a Bash command writes, not the files it only reads.
 track() { printf '%s' "{\"session_id\":\"test-fin\",\"tool_name\":\"Bash\",\"cwd\":\"$ROOT\",\"tool_input\":{\"command\":\"$1\"}}" | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh finish-track; }
 fin="$TMPDIR/wakariyasu-terms/test-fin.finish"

@@ -95,6 +95,12 @@ An entry belongs here only when the author explicitly specified the fixed part a
 - Kept: the skill also reworks the chapters and the order of the pages and removes topics told again in another way. The occasion covers who receives, conveys, reads and speaks to the material and the scene of use. The story is the one that receivers with nothing shared build in their heads while listening, from the opening on, and it is worked over repeatedly.
 - Agreement: on 2026-12-26, the author specified each of these.
 
+### Use when material is first made
+
+- Subject: the description of `skills/clarify-material/SKILL.md` and the row for web pages, slide decks and Office files in the finishing table of `skills/writing-rules/rules/writing-documents.md`
+- Kept: the skill is used without being asked when an agent has made material for the first time. The agent may skip it, by its own judgment, when the user wants an immediate answer or when the material does not warrant the time.
+- Agreement: on 2026-12-26, the author specified both.
+
 ## clarify-ui-text and clarify-uiux
 
 ### Two skills with completion conditions of their own
@@ -103,11 +109,11 @@ An entry belongs here only when the author explicitly specified the fixed part a
 - Kept: the text of an app and its UI/UX are separate skills, because a change of text does not call for going through the operations of the app, and an improvement of the UI/UX does. The names are `clarify-ui-text` and `clarify-uiux`.
 - Agreement: on 2026-12-26, the author pointed out that the completion condition for the UI/UX takes time and does not apply to labels, and chose the name `clarify-uiux`.
 
-### Good UI/UX as what its users have already learned
+### UI/UX that users have already been taught
 
 - Subject: the "Purpose of the skill" and "Conditions for the app" sections and the description of `skills/clarify-uiux/SKILL.md`
-- Kept: the skill rests on one idea: good UI/UX is the UI/UX that its users have already learned, because people use without getting lost what they know how to use. The skill is used without being asked when an agent builds a new app.
-- Agreement: on 2026-12-26, the author specified both.
+- Kept: the skill rests on one idea: users can start using at once, with nothing feeling strange, the UI/UX that they have already been taught. The idea adds no specification of its own: what users are used to is not a standard of what is right, because people can be taught a UI/UX that is hard to use and stop noticing it. The skill is used without being asked when an agent builds a new app.
+- Agreement: on 2026-12-26, the author specified the idea, corrected its reading as a standard, and specified the use without being asked.
 
 ### A change of text on the screen at once
 

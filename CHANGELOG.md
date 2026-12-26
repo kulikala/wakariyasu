@@ -9,9 +9,9 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Added
 
-- You can have a slide deck, a page or a report reworked, its structure included, until first-time readers can follow it to the end without getting lost (new skill `clarify-material`).
-- You can have the labels and messages of an app reworded in the terms people know from other apps (new skill `clarify-ui-text`).
-- Apps the agent builds, and apps whose UI/UX you ask it to improve, get screens and controls that people already know how to use (new skill `clarify-uiux`).
+- Slide decks, pages and reports that the agent makes, and ones you ask it to improve, are clear enough for first-time readers to follow to the end (new skill `clarify-material`).
+- UI labels and messages that the agent writes, and ones you ask it to fix, use the terms people know from other apps (new skill `clarify-ui-text`).
+- Apps that the agent builds, and ones whose UI/UX you ask it to improve, get screens and controls that people already know how to use (new skill `clarify-uiux`).
 
 ## [1.21.0] - 2026-12-22
 

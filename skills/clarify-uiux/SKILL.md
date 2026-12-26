@@ -15,7 +15,7 @@ It covers what is on each screen and how it is arranged, the flow of an operatio
 - **An operation asks only for what its result needs.** Users are not made to see, decide or enter anything that does not serve what they came to do.
 - **Each action is in the place that suits it.** An action used often is where users can take it at once, in few steps. An action with serious effects is where users need several steps to reach it, such as in a three-dot menu or deep in a detail screen. An action that is both is where widely used apps have it.
 - **Users can tell when something went wrong, and can go back.** The result of an action shows on the screen, and so does its failure. After a mistake users can return to where they were; where they cannot, the app tells them before they act.
-- **The layout holds at every width the app can be shown at, down to 320 px.** Nothing is cut off, overlaps or makes the whole screen scroll sideways, and users can do the same operations at each width.
+- **The layout holds at every width the app can be shown at, down to 320 px.** Nothing is cut off or overlaps, the screen as a whole does not scroll sideways, and users can do the same operations at each width. A block wider than the screen, such as a table or a list of tabs, scrolls sideways within itself.
 
 ## What is measured
 

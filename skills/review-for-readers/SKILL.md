@@ -22,7 +22,7 @@ Give the reviewer every point below, or the narrower set that rule `writing-docu
 - In the reviewer's own words, as the target reader: what the document concludes, and what they would do next, including what they are asked to do.
 - Words whose meaning is not settled: coined names, abbreviations without an explanation, abstract words with no definite content.
 - Words whose referent is unclear: pronouns and demonstratives, and general words with no "of what" or "of whom".
-- Sentences that need a premise the document does not state: matters decided in a conversation, the content of another document.
+- Sentences that need a premise the document does not state: matters decided in a conversation, the content of another document, an objection or an alternative that the wording answers.
 - Places where the reviewer went back to reread, with the reason.
 - What the reviewer still needs, after reading to the end, for the use the document serves and cannot infer.
 - Sentences, entries and sections the reviewer could do without for that use.

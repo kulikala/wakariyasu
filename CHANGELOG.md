@@ -18,7 +18,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 - A new page made with the skill `compose-page` works the same wherever you open it: as a file, in the chat or as an artifact.
 - On a phone or a tablet, a new diff page made with the skill `show-changes` shows more of the diff at once, and the columns of its side-by-side view are wide enough to read.
 - When you ask for a clearer page, not only its headings and colors but also its structure and figures are reworked, without changing what the page says (skill `clarify-page`).
-- Documents that the agent writes no longer repeat your instructions or explain how the agent worked things out (skill `remove-meta-narrative`).
+- Documents that the agent writes no longer repeat your instructions, explain how the agent worked things out or rely on things their readers were never told (skill `remove-meta-narrative`).
 - The agent less often uses words in ways that depart from their established meaning or usage.
 
 ### Fixed

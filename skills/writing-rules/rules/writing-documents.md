@@ -48,7 +48,7 @@ When a record of agreements covers the instructions you finish, read it first; e
 
 The finishing steps are as follows.
 
-1. With the `remove-meta-narrative` skill, find and fix what the text says from the writer's side: the work, the instructions, the writer's understanding, the document itself.
+1. With the `remove-meta-narrative` skill, fix what the text says from the writer's side: the work, the instructions, the writer's premises and understanding, the document itself.
 2. For a document you hand to people or publish, reread it from the viewpoint of a reader who does not know the history, with the `review-for-readers` skill.
 3. Polish it by rule `polishing.md`.
 

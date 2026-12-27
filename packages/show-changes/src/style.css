@@ -22,6 +22,18 @@
 }
 
 @layer components {
+  /* On a phone or a tablet a row that is wider than its place stays on one line and scrolls sideways, which leaves the height
+     to the diff. The side with more content fades (data-more is set by edges.ts). */
+  @media (width < 64rem) {
+    .scroll-x { overflow-x: auto; overscroll-behavior-x: contain; white-space: nowrap; scrollbar-width: none }
+    .scroll-x[data-more="right"] { mask-image: linear-gradient(to left, transparent, #000 1.5rem) }
+    .scroll-x[data-more="left"] { mask-image: linear-gradient(to right, transparent, #000 1.5rem) }
+    .scroll-x[data-more="left right"] { mask-image: linear-gradient(to right, transparent, #000 1.5rem calc(100% - 1.5rem), transparent) }
+  }
+  /* A mouse has no swipe, so it gets a scroll bar. */
+  @media (width < 64rem) and (pointer: fine) {
+    .scroll-x { scrollbar-width: thin }
+  }
   /* Whitespace marks are drawn by CSS so copying and searching still see the real characters. */
   .ws { color: var(--color-muted) }
   .ws-space { background: radial-gradient(circle, var(--color-muted) 0 1px, transparent 1.5px) left center / 1ch 1em repeat-x }

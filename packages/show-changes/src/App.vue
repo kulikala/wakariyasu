@@ -1,13 +1,15 @@
 <template>
   <div id="diff-app" class="flex h-dvh flex-col overflow-hidden bg-page text-sm text-ink" :class="dragging ? 'cursor-col-resize select-none' : ''" :data-ready="ready">
-    <header class="flex min-h-16 shrink-0 flex-wrap items-center gap-x-5 gap-y-2 border-b border-line bg-panel px-4 py-3">
-      <h1 class="min-w-0 break-all text-base font-bold">{{ data.title }}</h1>
-      <span id="version" class="rounded-full border border-line px-2 py-0.5 text-xs">{{ data.data_version }}</span>
-      <span id="totals" class="text-xs text-muted" aria-live="polite">{{ T(visible.length === 1 ? 'filesOne' : 'filesMany', { n: visible.length }) }}　<span class="text-emerald-600">+{{ totals.added }}</span> <span class="text-rose-500">−{{ totals.deleted }}</span></span>
+    <header class="flex shrink-0 items-center gap-3 border-b border-line bg-panel px-3 py-1.5 lg:min-h-16 lg:flex-wrap lg:gap-x-5 lg:gap-y-2 lg:px-4 lg:py-3">
+      <div v-edges class="scroll-x flex min-w-0 flex-1 items-center gap-2 lg:contents">
+        <h1 class="shrink-0 text-sm font-bold lg:min-w-0 lg:shrink lg:text-base lg:break-all">{{ data.title }}</h1>
+        <span id="version" class="shrink-0 rounded-full border border-line px-2 py-0.5 text-xs">{{ data.data_version }}</span>
+      </div>
+      <span id="totals" class="shrink-0 text-xs text-muted" aria-live="polite">{{ T(visible.length === 1 ? 'filesOne' : 'filesMany', { n: visible.length }) }}　<span class="text-emerald-600">+{{ totals.added }}</span> <span class="text-rose-500">−{{ totals.deleted }}</span></span>
     </header>
     <div ref="split" class="relative flex min-h-0 flex-1">
       <nav id="sidebar" :aria-label="T('sidebar')" class="h-full w-full shrink-0 overflow-y-auto border-r border-line" :class="!mobile && sidebarHidden ? 'md:hidden' : ''" :style="mobile ? null : { width: sidebarWidth + 'px' }" :inert="mobile && screen === 'diff'">
-        <div class="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-line bg-page p-3">
+        <div class="sticky top-0 z-10 flex flex-wrap items-center gap-2 border-b border-line bg-page p-2 md:p-3">
           <label v-if="data.sources.length > 1" for="source" class="flex shrink-0 items-center gap-1 text-xs">{{ T('source') }}
             <select id="source" v-model.number="source" :title="T('sourceTitle')" class="max-w-24 cursor-pointer rounded border border-line bg-panel p-2 text-ink" :aria-label="T('source')">
               <option :value="-1">{{ T('sourceAll') }}</option><option v-for="(item, i) in data.sources" :value="i">{{ item.name }}</option>
@@ -40,26 +42,28 @@
       </nav>
       <div v-if="!mobile && !sidebarHidden" id="resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="sidebar" :aria-label="T('resizer')" :aria-valuenow="sidebarWidth" :aria-valuemin="minWidth" :aria-valuemax="maxWidth()" :title="T('resizerTitle')" class="group relative -ml-1 hidden w-2 shrink-0 cursor-col-resize touch-none focus-visible:outline-none md:block" @pointerdown="startDrag" @dblclick="setWidth(defaultWidth)" @keydown.left.prevent="setWidth(sidebarWidth - 16)" @keydown.right.prevent="setWidth(sidebarWidth + 16)"><div class="mx-auto h-full w-0.5 transition-colors group-hover:bg-teal-500 group-focus-visible:bg-teal-500" :class="dragging ? 'bg-teal-500' : ''"></div></div>
       <section id="diff-screen" :data-screen="screen" class="absolute inset-0 z-30 md:z-auto flex min-w-0 flex-col bg-page transition-transform duration-200 motion-reduce:transition-none md:static md:flex-1 md:translate-x-0" :class="screen === 'diff' ? 'translate-x-0' : 'translate-x-full'" :inert="mobile && screen === 'list'">
-        <div role="toolbar" :aria-label="T('toolbar')" class="bar sticky top-0 z-20 flex shrink-0 flex-wrap items-center gap-2 border-b border-line bg-panel p-2 md:gap-4 md:px-4">
+        <div role="toolbar" :aria-label="T('toolbar')" class="bar sticky top-0 z-20 flex shrink-0 items-center gap-1 border-b border-line bg-panel px-1 py-1.5 lg:flex-wrap lg:gap-4 lg:px-4 lg:py-2">
           <button id="toggleSidebar" type="button" :aria-label="T(sidebarHidden ? 'showList' : 'hideList')" :title="T(sidebarHidden ? 'showList' : 'hideList')" :aria-expanded="!sidebarHidden" aria-controls="sidebar" class="hidden cursor-pointer rounded-md border border-line p-2 hover:bg-hover md:block" @click="sidebarHidden = !sidebarHidden"><div><Icon v-if="sidebarHidden" :node="panelLeftOpen" :size="16" /><Icon v-else :node="panelLeftClose" :size="16" /></div></button>
-          <button id="back" type="button" :aria-label="T('backToList')" :title="T('backToList')" class="cursor-pointer rounded p-2 hover:bg-hover md:hidden" @click="screen = 'list'"><div><Icon :node="arrowLeft" :size="18" /></div></button>
-          <div v-for="group in controls" :key="group.label" class="flex items-center gap-2">
-            <span class="hidden text-xs text-muted md:inline">{{ group.label }}</span>
-            <div class="flex overflow-hidden rounded-md border border-line">
-              <button v-for="control in group.items" :id="control.id" :key="control.id" type="button" :title="control.title || control.label" :aria-label="control.label" :aria-pressed="control.value ? selected(control) : undefined" class="flex cursor-pointer items-center gap-1 border-r border-line p-2 text-xs last:border-r-0 focus-visible:outline-2 focus-visible:outline-teal-500" :class="selected(control) ? 'bg-teal-700 text-white hover:bg-teal-800' : 'hover:bg-hover'" @click="activate(control)">
-                <div><Icon :node="icons[control.icon]" :size="16" /></div><span class="button-text hidden md:inline">{{ control.label }}</span>
-              </button>
+          <button id="back" type="button" :aria-label="T('backToList')" :title="T('backToList')" class="shrink-0 cursor-pointer rounded p-2 hover:bg-hover md:hidden" @click="screen = 'list'"><div><Icon :node="arrowLeft" :size="18" /></div></button>
+          <div v-edges class="scroll-x flex min-w-0 flex-1 items-center gap-2 lg:contents">
+            <div v-for="group in controls" :key="group.label" class="flex shrink-0 items-center gap-2">
+              <span class="hidden text-xs text-muted lg:inline">{{ group.label }}</span>
+              <div class="flex overflow-hidden rounded-md border border-line">
+                <button v-for="control in group.items" :id="control.id" :key="control.id" type="button" :title="control.title || control.label" :aria-label="control.label" :aria-pressed="control.value ? selected(control) : undefined" class="flex cursor-pointer items-center gap-1 border-r border-line p-2 text-xs last:border-r-0 focus-visible:outline-2 focus-visible:outline-teal-500" :class="selected(control) ? 'bg-teal-700 text-white hover:bg-teal-800' : 'hover:bg-hover'" @click="activate(control)">
+                  <div><Icon :node="icons[control.icon]" :size="16" /></div><span class="button-text hidden lg:inline">{{ control.label }}</span>
+                </button>
+              </div>
             </div>
-          </div>
-          <div v-if="layout === 'inline'" id="legend" role="note" class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted" :title="T('legendTitle')">
-            <span class="flex items-center gap-1"><span class="inline-block h-3 w-4 rounded-sm bg-add-word"></span>{{ T('legendAdd') }}</span>
-            <span class="flex items-center gap-1"><span class="inline-block h-3 w-4 rounded-sm bg-chg underline decoration-2"></span>{{ T('legendChange') }}</span>
-            <span class="flex items-center gap-1"><span class="inline-block h-3.5 w-[3px] rounded-sm bg-del-mark"></span>{{ T('legendDelete') }}</span>
+            <div v-if="layout === 'inline'" id="legend" role="note" class="flex shrink-0 items-center gap-x-3 gap-y-1 text-xs text-muted lg:shrink lg:flex-wrap" :title="T('legendTitle')">
+              <span class="flex items-center gap-1"><span class="inline-block h-3 w-4 rounded-sm bg-add-word"></span>{{ T('legendAdd') }}</span>
+              <span class="flex items-center gap-1"><span class="inline-block h-3 w-4 rounded-sm bg-chg underline decoration-2"></span>{{ T('legendChange') }}</span>
+              <span class="flex items-center gap-1"><span class="inline-block h-3.5 w-[3px] rounded-sm bg-del-mark"></span>{{ T('legendDelete') }}</span>
+            </div>
           </div>
         </div>
         <main id="main" class="min-h-0 min-w-0 flex-1 overflow-y-auto [overflow-anchor:none]">
           <!-- Padding sits inside the scroll container so sticky headers stop at its top edge. -->
-          <div class="p-2 md:px-4 md:py-3">
+          <div class="py-1 md:px-4 md:py-3">
           <template v-if="!query">
             <CommitList v-for="(item, i) in data.sources" v-show="(source === -1 || source === i) && (item.kind || 'git') === 'git'" :key="i" :item="item" :open="!!commits[i]" @toggle="commits[i] = !commits[i]"></CommitList>
           </template>
@@ -83,6 +87,7 @@ import CommitList from './CommitList.vue'
 import FilePanel from './FilePanel.vue'
 import StatusBadge from './StatusBadge.vue'
 import Icon from './Icon.vue'
+import { vEdges } from './edges.ts'
 import type { Counts, DiffData, DiffFile, FileItem, Layout, Scope, Theme, Whitespace } from './types.ts'
 
 import arrowLeft from 'lucide/dist/esm/icons/arrow-left.mjs'
@@ -331,6 +336,8 @@ const data = props.data
       const target = before !== null && before >= 0 && before < main.clientHeight ? before : 0
       main.scrollTop += next.getBoundingClientRect().top - top() - target
     }
+    /** The space left above a file that is scrolled to; none on a small screen. */
+    const gap = () => mobile.value ? 0 : 12
     const jump = async (id: string) => {
       opened[id] = true
       screen.value = 'diff'
@@ -338,7 +345,7 @@ const data = props.data
       const node = document.getElementById(id)
       const main = document.getElementById('main')
       if (!node || !main) return
-      main.scrollTop += node.getBoundingClientRect().top - main.getBoundingClientRect().top - 12
+      main.scrollTop += node.getBoundingClientRect().top - main.getBoundingClientRect().top - gap()
       node.querySelector('button')?.focus({ preventScroll: true })
     }
     // Enter and Shift+Enter move between the lines (or file headings) that match the search.
@@ -366,7 +373,7 @@ const data = props.data
       await nextTick()
       const main = document.getElementById('main')!
       const node = document.getElementById(id)!
-      const place = (target: Element, middle: boolean) => { main.scrollTop += target.getBoundingClientRect().top - main.getBoundingClientRect().top - (middle ? (main.clientHeight - (target as HTMLElement).offsetHeight) / 2 : 12) }
+      const place = (target: Element, middle: boolean) => { main.scrollTop += target.getBoundingClientRect().top - main.getBoundingClientRect().top - (middle ? (main.clientHeight - (target as HTMLElement).offsetHeight) / 2 : gap()) }
       place(node, false)
       if (line < 0) {
         node.querySelector('.file-header-row')!.classList.add('hit-current')

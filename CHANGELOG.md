@@ -16,6 +16,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 ### Changed
 
 - A page made with the skill `compose-page` works the same wherever you open it: as a file, in the chat or as an artifact.
+- On a phone or a tablet, a diff page made with the skill `show-changes` shows more of the diff at once, and its side-by-side view is wide enough to read.
 - When you ask for a clearer page, not only its headings and colors but also its structure and figures are reworked, without changing what the page says (skill `clarify-page`).
 
 ### Fixed

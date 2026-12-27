@@ -6,6 +6,9 @@ import type { DiffFile } from './types.ts'
 
 const tokenClasses: Record<string, string> = { keyword: 'text-purple-600', string: 'text-emerald-700', number: 'text-orange-600', comment: 'text-slate-500 italic', title: 'text-blue-600', attr: 'text-blue-600', built_in: 'text-cyan-700' }
 
+// On a phone or a tablet the split layout scrolls sideways in a box of its own, where a sticky heading would not follow the page.
+const hunkClass = 'hunk z-[5] bg-hunk px-2 py-1 text-muted whitespace-pre-wrap break-all'
+
 type InlineDiff = Pick<WordDiff, 'changes' | 'dels'>
 
 /**
@@ -106,7 +109,7 @@ export function renderDiff (file: DiffFile, layout: string, scope: string, query
   if (layout === 'inline') {
     const inlineCell = (row: DiffRow, inline: InlineDiff | null, whole: boolean) => `<td class="px-1 align-top whitespace-pre-wrap break-all ${whole ? 'bg-add' : ''}"><span class="line-text">${textHTML(row.text, file.path, query, null, row.kind === 'context' ? 'context' : 'inline', undefined, inline)}</span></td>`
     const lines = plan(rows, layout).map(entry => {
-      if (entry.kind === 'hunk') return `<tr><td colspan="2" class="hunk sticky top-[var(--head,0px)] z-[5] bg-hunk px-2 py-1 text-muted whitespace-pre-wrap break-all">${esc(entry.row.text)}</td></tr>`
+      if (entry.kind === 'hunk') return `<tr><td colspan="2" class="${hunkClass} sticky top-[var(--head,0px)]"><div class="scroll-x">${esc(entry.row.text)}</div></td></tr>`
       if (entry.kind === 'band') return `<tr><td colspan="2" class="px-1 py-0"><div class="inline-band-mark" tabindex="0" data-old="${esc(entry.old || '↵')}"></div></td></tr>`
       if (entry.kind === 'inline') return `<tr>${ln(entry.row.current)}${inlineCell(entry.row, entry.diff, false)}</tr>`
       if (entry.kind === 'line') return `<tr>${ln(entry.row.current)}${inlineCell(entry.row, { changes: entry.row.text ? [[0, entry.row.text.length, '']] : [], dels: [] }, true)}</tr>`
@@ -116,7 +119,7 @@ export function renderDiff (file: DiffFile, layout: string, scope: string, query
     return lines.length ? `<table data-layout="inline" data-scope="${scope}" class="w-full table-fixed border-collapse font-mono text-xs leading-relaxed"><colgroup>${gutter('current')}<col></colgroup><tbody>${lines.join('')}</tbody></table>` : '<p class="p-3 text-muted">' + T('noTextRows') + '</p>'
   }
   const output = plan(rows, layout).map(entry => {
-    if (entry.kind === 'hunk') return `<tr><td colspan="${layout === 'split' ? 4 : 3}" class="hunk sticky top-[var(--head,0px)] z-[5] bg-hunk px-2 py-1 text-muted whitespace-pre-wrap break-all">${esc(entry.row.text)}</td></tr>`
+    if (entry.kind === 'hunk') return `<tr><td colspan="${layout === 'split' ? 4 : 3}" class="${hunkClass} ${layout === 'split' ? 'lg:sticky lg:top-[var(--head,0px)]' : 'sticky top-[var(--head,0px)]'}"><div class="scroll-x">${esc(entry.row.text)}</div></td></tr>`
     if (entry.kind === 'context') {
       const row = entry.row
       // Lines matched while ignoring whitespace keep each side's own text in the split layout.
@@ -128,7 +131,7 @@ export function renderDiff (file: DiffFile, layout: string, scope: string, query
     return row.kind === 'del' ? `<tr class="bg-del">${ln(row.old)}${ln()}${code(row, entry.range)}</tr>` : `<tr class="bg-add">${ln()}${ln(row.current)}${code(row, entry.range)}</tr>`
   })
   const cols = layout === 'split' ? `${gutter('old')}<col>${gutter('current')}<col>` : `${gutter('old')}${gutter('current')}<col>`
-  return output.length ? `<table data-layout="${layout}" data-scope="${scope}" class="w-full table-fixed border-collapse font-mono text-xs leading-relaxed"><colgroup>${cols}</colgroup><tbody>${output.join('')}</tbody></table>` : '<p class="p-3 text-muted">' + T('noTextRows') + '</p>'
+  return output.length ? `<table data-layout="${layout}" data-scope="${scope}" class="${layout === 'split' ? 'max-lg:min-w-[30rem] ' : ''}w-full table-fixed border-collapse font-mono text-xs leading-relaxed"><colgroup>${cols}</colgroup><tbody>${output.join('')}</tbody></table>` : '<p class="p-3 text-muted">' + T('noTextRows') + '</p>'
 }
 
 const modeNames: Record<string, string> = { 100644: 'modeRegular', 100755: 'modeExecutable', 120000: 'modeSymlink', 160000: 'modeSubmodule' }

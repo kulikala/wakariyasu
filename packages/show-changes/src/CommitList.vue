@@ -1,6 +1,6 @@
 <template>
-  <section class="mb-2 overflow-hidden rounded-lg border border-line bg-panel">
-    <button type="button" :title="T(open ? 'commitsClose' : 'commitsOpen')" class="commit-header flex w-full cursor-pointer flex-wrap items-center gap-x-3 gap-y-1 p-3 text-left text-xs focus-visible:outline-2 focus-visible:outline-teal-500" :aria-expanded="open" @click="$emit('toggle')">
+  <section class="mb-2 overflow-hidden border-y border-line bg-panel md:rounded-lg md:border-x">
+    <div v-edges class="scroll-x"><button type="button" :title="T(open ? 'commitsClose' : 'commitsOpen')" class="commit-header flex min-w-full cursor-pointer items-center gap-x-3 gap-y-1 px-2 py-2.5 text-left text-xs focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-teal-500 lg:w-full lg:flex-wrap lg:p-3 lg:focus-visible:outline-offset-0" :aria-expanded="open" @click="$emit('toggle')">
       <div class="text-muted"><Icon v-if="open" :node="chevronDown" :size="16" /><Icon v-else :node="chevronRight" :size="16" /></div>
       <div class="text-teal-600"><Icon :node="gitCommitHorizontal" :size="16" /></div>
       <span class="font-bold">{{ item.name }}</span>
@@ -11,7 +11,7 @@
         <span class="rounded bg-hunk px-1.5 py-0.5" :title="item.target">{{ item.target_ref }}</span>
       </span>
       <span class="ml-auto flex items-center gap-2 text-muted"><span v-if="span">{{ span }}</span><span class="rounded-full bg-teal-600 px-2 py-0.5 font-bold text-white">{{ T(item.commits.length === 1 ? 'commitsOne' : 'commitsMany', { n: item.commits.length }) }}</span></span>
-    </button>
+    </button></div>
     <div v-if="open" class="commit-body border-t border-line px-3 pb-3 text-xs">
       <p class="py-2 font-mono text-muted">{{ short(item.base) }} → {{ short(item.target) }}<span class="ml-2 font-sans">{{ T('newestFirst') }}</span></p>
       <div v-for="group in days" :key="group.day" class="mb-2">
@@ -36,6 +36,7 @@ import { ref, computed, reactive } from 'vue'
 import { dayLabel, monthDay } from './render.ts'
 import { T } from './labels.ts'
 import Icon from './Icon.vue'
+import { vEdges } from './edges.ts'
 import type { DiffSource } from './types.ts'
 
 import chevronDown from 'lucide/dist/esm/icons/chevron-down.mjs'

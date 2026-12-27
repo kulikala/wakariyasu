@@ -1,6 +1,6 @@
 ---
 name: clarify-uiux
-description: Build or improve the UI/UX of an app so that its users can use it without getting lost, because its screens, controls, operations and responses are ones they already know how to use. Use without being asked when you build a new app or a web tool, and use when asked to improve the UI/UX or the usability of one, or told that a screen is confusing, that an operation takes too many steps, or that users get lost or do not know whether something worked. Not for a change of the color theme or the brand. For the wording alone, and for text added in other work, use clarify-ui-text. For a page that people read as a document, use compose-page or clarify-page. Also applies when the user says the same thing in another language.
+description: Build or improve the UI/UX of an app so that its users can use it without getting lost, because its screens, controls, operations and responses are ones they already know how to use. Use without being asked when you build a new app or a web tool, and use when asked to improve the UI/UX or the usability of one, or told that a screen is confusing or cluttered, that an operation takes too many steps, or that users get lost or do not know whether something worked. Not for a change of the color theme or the brand. For the wording alone, and for text added in other work, use clarify-ui-text. For a page that people read as a document, use compose-page or clarify-page. Also applies when the user says the same thing in another language.
 ---
 
 # Purpose of the skill
@@ -12,7 +12,8 @@ It covers what is on each screen and how it is arranged, the flow of an operatio
 ## Conditions for the app
 
 - **Users can start at once.** For each purpose, the screen, the controls, the flow and the response are ones they know from the platform and widely used apps, wherever such ones serve the purpose, and behave as they do there.
-- **An operation asks only for what its result needs.** Users are not made to see, decide or enter anything that does not serve what they came to do.
+- **What users came for leads the screen.** What they decide on or act on there meets the eye first and has the largest share of the room, and among items of one kind the ones that need attention stand out. Each further thing on the screen, decoration included, takes attention and room from what users came for, however helpful that thing is by itself, and is there only when users need it to decide or act.
+- **An operation asks only for what its result needs.** Users are not made to decide or enter anything that does not serve what they came to do.
 - **Each action is in the place that suits it.** An action used often is where users can take it at once, in few steps. An action with serious effects is where users need several steps to reach it, such as in a three-dot menu or deep in a detail screen. An action that is both is where widely used apps have it.
 - **Users can tell when something went wrong, and can go back.** The result of an action shows on the screen, and so does its failure. After a mistake users can return to where they were; where they cannot, the app tells them before they act.
 - **The layout holds at every width the app can be shown at, down to 320 px.** Nothing is cut off or overlaps, the screen as a whole does not scroll sideways, and users can do the same operations at each width. A block wider than the screen, such as a table or a list of tabs, scrolls sideways within itself.
@@ -25,6 +26,7 @@ For each screen that the work builds or changes, measure what can be counted or 
 |---|---|
 | The operations on the screen that someone new to the app has to learn, because the platform and widely used apps do not have them | How far users are from starting at once |
 | The user scenarios that the screen serves, counted apart when users come to them at different times | How much of the screen users do not need at the moment they are using it |
+| What the eye meets first on the screen, how much of the screen it has, and what is shown that no decision or operation there uses | Whether what users came for leads the screen |
 | The blocks into which the operations are separated by meaning | Whether operations that belong together stand together, and apart from the others |
 | The steps and the inputs of each operation, from start to end | What the operation asks of its users |
 | The steps it takes to reach the actions used often, and the ones with serious effects | Whether each is in the place that suits it |

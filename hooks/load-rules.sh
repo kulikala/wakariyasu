@@ -25,27 +25,32 @@ written_by() {
 }
 
 # For the files named on stdin, one per line, point to the reference of each kind of document that the session record $1
-# does not hold yet. The text of the first is given and the others are named, because a hook's output has a size limit.
+# does not hold yet. The texts are given as long as they fit together, and the others are named, because a hook's output
+# has a size limit.
 references_for() {
     given=
+    size=0
     while IFS= read -r file; do
         case "$(basename "$file" | tr '[:lower:]' '[:upper:]')" in
             CHANGELOG* | CHANGES* | HISTORY* | NEWS* | RELEASE_NOTES* | RELEASE-NOTES*) ref=changelog; kind="the changelog of a published tool" ;;
             README*) ref=readme; kind="the top-level README of a repository that publishes a tool" ;;
             SKILL.MD | AGENTS.MD | CLAUDE.MD) ref=writing-instructions; kind="a document that agents read and act on" ;;
+            AGREEMENTS.MD) ref=agreements; kind="a record of agreements" ;;
             *) continue ;;
         esac
         grep -qx "ref:$ref" "$1" 2>/dev/null && continue
         mkdir -p "$(dirname "$1")" && printf 'ref:%s\n' "$ref" >>"$1"
         body="$W/references/$ref.md"
         printf '%s' "You are about to write $file. If it is $kind, rule writing-documents.md asks you to follow $ref.md; check the change against it and revise the change if it does not follow it. "
-        if [ -z "$given" ] && [ "$(wc -m <"$body" | tr -d ' ')" -le 8000 ]; then
-            given="$ref"
+        length="$(wc -m <"$body" | tr -d ' ')"
+        if [ $((size + length)) -le 8000 ]; then
+            given="$given $ref"
+            size=$((size + length))
         else
             printf '%s\n\n' "Read $body now, unless its text is already in the conversation."
         fi
     done
-    [ -z "$given" ] || { printf 'The text of %s.md follows.\n\n' "$given"; cat "$W/references/$given.md"; }
+    for ref in $given; do printf 'The text of %s.md follows.\n\n' "$ref"; cat "$W/references/$ref.md"; printf '\n'; done
 }
 
 case "${1:-}" in
@@ -115,7 +120,7 @@ case "${1:-}" in
             cmd="$(printf '%s' "$input" | written_by)"
             [ -n "$cmd" ] || exit 0
             file="$(printf '%s\n' "$cmd" | awk -f "${CLAUDE_PLUGIN_ROOT}/hooks/written-md.awk" |
-                grep -E '(^|/)(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES|README)[^/]*$|(^|/)(SKILL|AGENTS|CLAUDE)\.md$' || true)"
+                grep -E '(^|/)(CHANGELOG|CHANGES|HISTORY|NEWS|RELEASE[_-]NOTES|README)[^/]*$|(^|/)(SKILL|AGENTS|CLAUDE|AGREEMENTS|agreements)\.md$' || true)"
             ;;
         esac
         [ -n "$sid" ] && [ -n "$file" ] || exit 0

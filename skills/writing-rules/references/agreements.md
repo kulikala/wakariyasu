@@ -2,7 +2,7 @@
 
 A record of agreements lists the places in the instructions of a repository or project that the user decided reviews and rewrites leave as they are: places where the user fixed a wording, a format, a list or a prohibition that a review would otherwise flag or remove. Its readers are the agents and people who later review or rewrite those instructions, with any skill, without the conversation in which the user decided. The record is not part of the instructions: the agent that follows the instructions does not read it, so what the instructions must convey is written in them. From the record alone, a reader can tell which places to leave and what exactly stays. The record is complete when every such place in force has an entry and every entry describes a place in force.
 
-Keep one record in the repository or project that holds the instructions, where its development documents say; when they say nothing, add the record's location to them.
+Keep one record in the repository or project that holds the instructions, where its development documents say; when they say nothing, name the file `agreements.md` and add its location to them.
 
 ## What belongs in the record
 

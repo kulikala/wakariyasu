@@ -78,7 +78,7 @@ for d in skills/check-terms/lang/*/; do
         ng "the UserPromptSubmit hook prints the list of $code for a message in another language"
 done
 # 5a'. The PreToolUse hook adds the reference for a file with a conventional name once per session, as valid JSON.
-for pair in CHANGELOG.md:changelog README.ja.md:readme SKILL.md:writing-instructions; do
+for pair in CHANGELOG.md:changelog README.ja.md:readme SKILL.md:writing-instructions agreements.md:agreements; do
     in="{\"session_id\":\"test-ref\",\"tool_input\":{\"file_path\":\"/x/${pair%%:*}\"}}"
     o="$(printf '%s' "$in" | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)"
     printf '%s' "$o" | python3 -c 'import json,sys; c=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; sys.exit(0 if sys.argv[1]+".md" in c else 1)' "${pair#*:}" ||
@@ -108,6 +108,10 @@ printf '%s' "$o" | grep -q 'changelog.md' || ng "the PreToolUse hook does not ad
 o="$(printf '%s' '{"session_id":"test-ref10","tool_name":"Bash","tool_input":{"command":"sed -i x skills/x/SKILL.md && sed -i x README.md && sed -i x CHANGELOG.md"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)"
 printf '%s' "$o" | python3 -c 'import json,sys; c=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; sys.exit(0 if len(c) < 10000 and all(r+".md" in c for r in ("writing-instructions","readme","changelog")) else 1)' ||
     ng "the PreToolUse hook does not give or name the reference of each kind within 10,000 characters for a command that writes several documents"
+# A change to a skill usually changes its entry in the record of agreements in the same command: both texts are given.
+o="$(printf '%s' '{"session_id":"test-ref11","tool_name":"Bash","tool_input":{"command":"sed -i x skills/x/SKILL.md && sed -i x docs/agreements.md"}}' | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh references)"
+printf '%s' "$o" | python3 -c 'import json,sys; c=json.load(sys.stdin)["hookSpecificOutput"]["additionalContext"]; r="skills/writing-rules/references/"; sys.exit(0 if len(c) < 10000 and all(open(r+n+".md",encoding="utf-8").readline().strip() in c for n in ("writing-instructions","agreements")) else 1)' ||
+    ng "the PreToolUse hook does not give the text of both references for a command that writes a SKILL.md and a record of agreements"
 # 5a'''. The Stop hook's record of skill files counts the files a Bash command writes, not the files it only reads.
 track() { printf '%s' "{\"session_id\":\"test-fin\",\"tool_name\":\"Bash\",\"cwd\":\"$ROOT\",\"tool_input\":{\"command\":\"$1\"}}" | CLAUDE_PLUGIN_ROOT="$ROOT" sh hooks/load-rules.sh finish-track; }
 fin="$TMPDIR/wakariyasu-terms/test-fin.finish"

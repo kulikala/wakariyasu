@@ -11,18 +11,18 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 - New slide decks, pages and reports that the agent makes, and existing ones you ask it to improve, are clear enough for first-time readers to follow to the end (new skill `clarify-material`).
 - The labels and messages of an app, whether the agent writes them or you ask it to reword them, use terms people know from other apps (new skill `clarify-ui-text`).
-- New apps that the agent builds, and existing ones whose UI/UX you ask it to improve, have screens and controls that people can start using at once, without an explanation (new skill `clarify-uiux`).
+- New apps that the agent builds, and existing ones whose UI/UX you ask it to improve, can be used at once, without an explanation (new skill `clarify-uiux`).
 
 ### Changed
 
-- A page made with the skill `compose-page` works the same wherever you open it: as a file, in the chat or as an artifact.
-- On a phone or a tablet, a diff page made with the skill `show-changes` shows more of the diff at once, and its side-by-side view is wide enough to read.
+- A new page made with the skill `compose-page` works the same wherever you open it: as a file, in the chat or as an artifact.
+- On a phone or a tablet, a new diff page made with the skill `show-changes` shows more of the diff at once, and the columns of its side-by-side view are wide enough to read.
 - When you ask for a clearer page, not only its headings and colors but also its structure and figures are reworked, without changing what the page says (skill `clarify-page`).
 
 ### Fixed
 
-- On pages with questions made with the skill `compose-page`, the message box fixed to the bottom of the screen no longer hides the last question.
-- Answers you entered on a page made with the skill `compose-page` stay there after you open another page made with it.
+- On new pages with questions made with the skill `compose-page`, the message box fixed to the bottom of the screen no longer hides the last question.
+- Answers you enter on a new page made with the skill `compose-page` stay on that page after you open another page made with the skill.
 
 ## [1.21.0] - 2026-12-22
 

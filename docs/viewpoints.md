@@ -5,10 +5,9 @@ Every skill started from trouble: what agents made kept leaving the people who u
 - **Viewpoint**: what to look at, so that the trouble does not arise.
 - **Axis**: the direction in which to improve, from what the agent considers good without the skill to what the user expects.
 
-The plugin's author decides the rows of the table below. Before writing a skill, settle its row with the author: name the trouble first, then the viewpoint and the axis that would have prevented it. Write the skill's contract (its goal, constraints and completion condition) from the row: the goal and the completion condition state the end of the axis, not its start, and the constraints hold what the agent would miss without the viewpoint. When a skill disagrees with its row, change the skill. A review of a skill against its row looks for two faults:
+The plugin's author decides the rows of the table below. Before writing a skill, settle its row with the author: name the trouble first, then the viewpoint and the axis that would have prevented it. Write the skill's contract (its goal, constraints and completion condition) from the row: the goal and the completion condition state the end of the axis, not its start, and the constraints hold what the agent would miss without the viewpoint.
 
-- **Drift**: following the skill leads the agent away from the viewpoint or the axis, through what the skill says, leaves out, puts first or spends most of its text on.
-- **Excess**: the skill states what an agent with the viewpoint and the axis would do anyway. Keep such an instruction only for a reason given in "What a rewrite removes and keeps" of the `clarify-skill` skill.
+When you review a skill, check it against its row as well: whether following the skill leads the agent away from the viewpoint or the axis, through what the skill says, leaves out, puts first or spends most of its text on. If it does, change the skill; a row changes only when the author decides so.
 
 | Skill | Trouble it started from | Viewpoint | Axis |
 |---|---|---|---|

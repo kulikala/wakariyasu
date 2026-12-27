@@ -21,6 +21,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Fixed
 
+- On a phone, the title and the toolbar of a new diff page made with the skill `show-changes` stay at the top of the screen when you scroll.
 - On a new page made with the skill `compose-page`, the input box fixed to the bottom of the screen no longer hides the last question.
 - Answers you enter on a new page made with the skill `compose-page` are no longer lost when you open another page made with the skill.
 

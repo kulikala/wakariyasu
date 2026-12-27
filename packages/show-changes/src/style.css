@@ -22,6 +22,9 @@
 }
 
 @layer components {
+  /* The page is as tall as the screen and only its panes scroll. Where it runs under the phone's status bar and home bar,
+     the root element is padded by their height, which would make the whole page scroll if it were not taken off here. */
+  .app-height { height: calc(100dvh - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)) }
   /* On a phone or a tablet a row that is wider than its place stays on one line and scrolls sideways, which leaves the height
      to the diff. The side with more content fades (data-more is set by edges.ts). */
   @media (width < 64rem) {

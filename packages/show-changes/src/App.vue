@@ -1,5 +1,5 @@
 <template>
-  <div id="diff-app" class="flex h-dvh flex-col overflow-hidden bg-page text-sm text-ink" :class="dragging ? 'cursor-col-resize select-none' : ''" :data-ready="ready">
+  <div id="diff-app" class="app-height flex flex-col overflow-hidden bg-page text-sm text-ink" :class="dragging ? 'cursor-col-resize select-none' : ''" :data-ready="ready">
     <header class="flex shrink-0 items-center gap-3 border-b border-line bg-panel px-3 py-1.5 lg:min-h-16 lg:flex-wrap lg:gap-x-5 lg:gap-y-2 lg:px-4 lg:py-3">
       <div v-edges class="scroll-x flex min-w-0 flex-1 items-center gap-2 lg:contents">
         <h1 class="shrink-0 text-sm font-bold lg:min-w-0 lg:shrink lg:text-base lg:break-all">{{ data.title }}</h1>

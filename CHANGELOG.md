@@ -11,7 +11,7 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 - New slide decks, pages and reports that the agent makes, and existing ones you ask it to improve, are clear enough for first-time readers to follow to the end (new skill `clarify-material`).
 - The labels and messages of an app, whether the agent writes them or you ask it to reword them, use terms people know from other apps (new skill `clarify-ui-text`).
-- New apps that the agent builds, and existing ones whose UI/UX you ask it to improve, can be used at once, without an explanation (new skill `clarify-uiux`).
+- New apps that the agent builds, and existing ones whose UI/UX you ask it to improve, can be used right away, without an explanation (new skill `clarify-uiux`).
 
 ### Changed
 
@@ -21,8 +21,8 @@ A change to how the rules or skills are written that changes the agent's behavio
 
 ### Fixed
 
-- On new pages with questions made with the skill `compose-page`, the message box fixed to the bottom of the screen no longer hides the last question.
-- Answers you enter on a new page made with the skill `compose-page` stay on that page after you open another page made with the skill.
+- On a new page made with the skill `compose-page`, the input box fixed to the bottom of the screen no longer hides the last question.
+- Answers you enter on a new page made with the skill `compose-page` are no longer lost when you open another page made with the skill.
 
 ## [1.21.0] - 2026-12-22
 

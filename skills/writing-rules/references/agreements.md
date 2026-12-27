@@ -1,38 +1,17 @@
 # How to write a record of agreements
 
-A record of agreements lists the places in the instructions of a repository or project that the user decided reviews and rewrites leave as they are: places where the user fixed a wording, a format, a list or a prohibition that a review would otherwise flag or remove. Its readers are the agents and people who later review or rewrite those instructions, with any skill, without the conversation in which the user decided. The record is not part of the instructions: the agent that follows the instructions does not read it, so what the instructions must convey is written in them. From the record alone, a reader can tell which places to leave and what exactly stays. The record is complete when every such place in force has an entry and every entry describes a place in force.
+A reviewer of a skill, a rule or a prompt does not know what the user has decided about it, and may remove what the user wants to keep. A record of agreements tells the reviewer what to leave as it is.
 
-Keep one record in the repository or project that holds the instructions, where its development documents say; when they say nothing, name the file `agreements.md` and add its location to them.
+Record the parts of the instructions that the user explicitly decided and a review would otherwise change, because they look too strict or too detailed. What the agent that follows the instructions must know goes into the instructions, because that agent does not read the record.
 
-## What belongs in the record
+Write each decision as one row of a table:
 
-- A wording, a format, a list or a prohibition that the user explicitly specified, or explicitly decided to keep after a review flagged it, and that a review would otherwise flag: as over-constraining, as a list of examples, as a fixed form for a deliverable, or as a prohibition.
-- Not something the instructions must convey but lack; write it into the instructions.
-- Not a rule that only states a purpose and leaves the means to the agent; a review does not flag it. When a rule does both, the entry covers only the fixed part.
-- Not something the agent chose and the user did not object to. Approval of a whole draft does not fix its wording.
-- Not a format that other people or tools already read in that exact form; the instructions keep it for that reason without an agreement.
+| What stays | Where | Decided on |
+|---|---|---|
+| The decision itself, clear to someone who has not opened the file | The file and the section | The date |
 
-## An entry
+Above the table, tell the reviewer what to do: leave what the table lists as it is, and ask the user before changing it. Say who the user is when a reader cannot tell.
 
-An entry gives three things. Choose a label for each, name the labels at the top of the record, and use them in every entry.
+A row is added, changed or deleted together with the text it is about, and only on the user's decision.
 
-- The place: the file and section, so that the reader finds the sentence.
-- What stays: what is fixed, stated so that a reader can tell whether a later text still meets it without opening the place.
-- The agreement: the date, and what the user specified. When the user specified it over several days, give one agreement per date.
-
-Leave out the exchange that led to the agreement: what was proposed, tried or rejected, and who pointed out what. When the user changed what is fixed, the entry states what stays now and the specifications it rests on, and what they replaced is removed.
-
-## When an entry changes
-
-- Add an entry in the same change that writes the fixed part into the instructions.
-- Change what an entry fixes only after agreeing on it with the user, and update the entry in the same change.
-- Remove an entry when the user withdraws the agreement or the place it applies to no longer exists. When the place moves or is renamed, update the place.
-
-## The top of the record
-
-The top of the record states the following, so that a reader of the record alone can use it.
-
-- What the record lists, and who the user is when the role is not obvious.
-- What a reviewer does with a listed place: leaves it as it is, does not flag it, and changes it only after agreeing with the user.
-- What belongs in the record and what does not.
-- What each entry gives.
+Keep one record in the repository or project that holds the instructions, where its development documents say. When they say nothing, name the file `agreements.md` and add its location to them.

@@ -5,7 +5,7 @@ description: Build a page for people (an HTML file, an artifact, or HTML, a figu
 
 # Purpose of the skill
 
-A page written from nothing fails to open in some of the places it is shown, grows large, and lacks what earlier pages had solved. Build every page on one architecture instead: a small HTML file that opens by itself, in the conversation and as an artifact, that can be handed over as it is, and that brings what its readers choose or write back to the agent's session.
+A page written from nothing fails to open in some of the places it is shown, grows large, and has to solve again the problems that all such pages share. Build every page on one architecture instead: a small HTML file that opens by itself, in the conversation and as an artifact, that can be handed over as it is, and that brings what its readers choose or write back to the agent's session.
 
 A page here is any HTML made for people to look at, including a figure or a table drawn inside the conversation. What the page says, and to whom, follows `writing-documents.md` of the `writing-rules` skill; how the content is ordered, shown and marked apart follows the `clarify-page` skill. The agent's report on its own work, to the user who directs it, belongs to `session-status`.
 
@@ -13,7 +13,7 @@ Rules that the environment, the user, the team or the project has for building p
 
 ## What a page is built from
 
-Start every page you make, a short one too, from the template that `scripts/page-template` prints, and add only what the page needs. A page that exists keeps its code and its place, unless its readers are now to answer on it and it cannot return what they enter; `clarify-page` says how to return a page that is not the user's.
+Start every page you make, whatever its length, from the template that `scripts/page-template` prints, and add only what the page needs. A page that exists keeps its code and its place, unless its readers are now to answer on it and it cannot return what they enter; `clarify-page` says how to return a page that is not the user's.
 
 | What the page does | What it is built from | Read |
 |---|---|---|

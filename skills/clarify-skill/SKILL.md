@@ -21,7 +21,7 @@ The rules to apply are in the repository's or project's instruction files and de
 
 ## Division of work with review-for-readers and remove-meta-narrative
 
-review-for-readers rereads a document meant for people from the viewpoint of a reader who did not follow its history. remove-meta-narrative removes sentences in which a document talks about itself or how it was made. This skill reads the skill as instructions for agents: whether the contract can be read, whether it over-constrains, and whether each piece is in the right place.
+review-for-readers rereads a document meant for people from the viewpoint of a reader who did not follow its history. remove-meta-narrative rewrites what a document says from its writer's side into what its readers take from the subject. This skill reads the skill as instructions for agents: whether the contract can be read, whether it over-constrains, and whether each piece is in the right place.
 
 - Checkpoints 1, 3, 4, 8, and 16 overlap with `writing-instructions.md`; follow it for them.
 - The records of events and origins in checkpoint 2, and the writer's coined names in checkpoint 16, also overlap with meta-narrative and reader-stuck places. Fix meta-narrative with remove-meta-narrative and reader-stuck places with review-for-readers.
